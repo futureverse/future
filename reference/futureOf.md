@@ -70,12 +70,12 @@ print(f)
 #> Actions: [n=1] ‘run’
 #> State: ‘finished’ ("Future was resolved successfully")
 #> Resolved: TRUE
-#> Unique identifier: 82cfb48890ffe1fa835e2111cbcd9da2-12
-#> Owner process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Unique identifier: 4d0747c16f7de36333594075a37cb164-12
+#> Owner process: 4d0747c16f7de36333594075a37cb164
 #> Class: ‘SequentialFuture’, ‘UniprocessFuture’, ‘Future’
 #> Value: 39 bytes of class ‘numeric’
-#> Duration: 0.003176451 secs (started 2026-11-27 17:20:19.52925)
-#> Worker process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Duration: 0.003111124 secs (started 2026-11-29 08:30:17.590262)
+#> Worker process: 4d0747c16f7de36333594075a37cb164
 
 b %<-% { 2 }
 
@@ -99,12 +99,12 @@ print(f)
 #> Actions: [n=1] ‘run’
 #> State: ‘finished’ ("Future was resolved successfully")
 #> Resolved: TRUE
-#> Unique identifier: 82cfb48890ffe1fa835e2111cbcd9da2-13
-#> Owner process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Unique identifier: 4d0747c16f7de36333594075a37cb164-13
+#> Owner process: 4d0747c16f7de36333594075a37cb164
 #> Class: ‘SequentialFuture’, ‘UniprocessFuture’, ‘Future’
 #> Value: 39 bytes of class ‘numeric’
-#> Duration: 0.00325346 secs (started 2026-11-27 17:20:19.543186)
-#> Worker process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Duration: 0.003305912 secs (started 2026-11-29 08:30:17.601836)
+#> Worker process: 4d0747c16f7de36333594075a37cb164
 
 ## All futures
 fs <- futureOf()
@@ -128,12 +128,12 @@ print(fs)
 #> Actions: [n=1] ‘run’
 #> State: ‘finished’ ("Future was resolved successfully")
 #> Resolved: TRUE
-#> Unique identifier: 82cfb48890ffe1fa835e2111cbcd9da2-12
-#> Owner process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Unique identifier: 4d0747c16f7de36333594075a37cb164-12
+#> Owner process: 4d0747c16f7de36333594075a37cb164
 #> Class: ‘SequentialFuture’, ‘UniprocessFuture’, ‘Future’
 #> Value: 39 bytes of class ‘numeric’
-#> Duration: 0.003176451 secs (started 2026-11-27 17:20:19.52925)
-#> Worker process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Duration: 0.003111124 secs (started 2026-11-29 08:30:17.590262)
+#> Worker process: 4d0747c16f7de36333594075a37cb164
 #> 
 #> $b
 #> SequentialFuture:
@@ -154,12 +154,12 @@ print(fs)
 #> Actions: [n=1] ‘run’
 #> State: ‘finished’ ("Future was resolved successfully")
 #> Resolved: TRUE
-#> Unique identifier: 82cfb48890ffe1fa835e2111cbcd9da2-13
-#> Owner process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Unique identifier: 4d0747c16f7de36333594075a37cb164-13
+#> Owner process: 4d0747c16f7de36333594075a37cb164
 #> Class: ‘SequentialFuture’, ‘UniprocessFuture’, ‘Future’
 #> Value: 39 bytes of class ‘numeric’
-#> Duration: 0.00325346 secs (started 2026-11-27 17:20:19.543186)
-#> Worker process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Duration: 0.003305912 secs (started 2026-11-29 08:30:17.601836)
+#> Worker process: 4d0747c16f7de36333594075a37cb164
 #> 
 #> $f
 #> SequentialFuture:
@@ -180,12 +180,12 @@ print(fs)
 #> Actions: [n=1] ‘run’
 #> State: ‘finished’ ("Future was resolved successfully")
 #> Resolved: TRUE
-#> Unique identifier: 82cfb48890ffe1fa835e2111cbcd9da2-13
-#> Owner process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Unique identifier: 4d0747c16f7de36333594075a37cb164-13
+#> Owner process: 4d0747c16f7de36333594075a37cb164
 #> Class: ‘SequentialFuture’, ‘UniprocessFuture’, ‘Future’
 #> Value: 39 bytes of class ‘numeric’
-#> Duration: 0.00325346 secs (started 2026-11-27 17:20:19.543186)
-#> Worker process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Duration: 0.003305912 secs (started 2026-11-29 08:30:17.601836)
+#> Worker process: 4d0747c16f7de36333594075a37cb164
 #> 
 
 
@@ -213,12 +213,12 @@ print(f)
 #> Actions: [n=1] ‘run’
 #> State: ‘finished’ ("Future was resolved successfully")
 #> Resolved: TRUE
-#> Unique identifier: 82cfb48890ffe1fa835e2111cbcd9da2-14
-#> Owner process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Unique identifier: 4d0747c16f7de36333594075a37cb164-14
+#> Owner process: 4d0747c16f7de36333594075a37cb164
 #> Class: ‘SequentialFuture’, ‘UniprocessFuture’, ‘Future’
 #> Value: 39 bytes of class ‘numeric’
-#> Duration: 0.002995491 secs (started 2026-11-27 17:20:19.557319)
-#> Worker process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Duration: 0.003154755 secs (started 2026-11-29 08:30:17.616665)
+#> Worker process: 4d0747c16f7de36333594075a37cb164
 
 f2 <- futureOf(c, envir = env)
 print(f2)
@@ -240,12 +240,12 @@ print(f2)
 #> Actions: [n=1] ‘run’
 #> State: ‘finished’ ("Future was resolved successfully")
 #> Resolved: TRUE
-#> Unique identifier: 82cfb48890ffe1fa835e2111cbcd9da2-14
-#> Owner process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Unique identifier: 4d0747c16f7de36333594075a37cb164-14
+#> Owner process: 4d0747c16f7de36333594075a37cb164
 #> Class: ‘SequentialFuture’, ‘UniprocessFuture’, ‘Future’
 #> Value: 39 bytes of class ‘numeric’
-#> Duration: 0.002995491 secs (started 2026-11-27 17:20:19.557319)
-#> Worker process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Duration: 0.003154755 secs (started 2026-11-29 08:30:17.616665)
+#> Worker process: 4d0747c16f7de36333594075a37cb164
 
 f3 <- futureOf("c", envir = env)
 print(f3)
@@ -267,12 +267,12 @@ print(f3)
 #> Actions: [n=1] ‘run’
 #> State: ‘finished’ ("Future was resolved successfully")
 #> Resolved: TRUE
-#> Unique identifier: 82cfb48890ffe1fa835e2111cbcd9da2-14
-#> Owner process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Unique identifier: 4d0747c16f7de36333594075a37cb164-14
+#> Owner process: 4d0747c16f7de36333594075a37cb164
 #> Class: ‘SequentialFuture’, ‘UniprocessFuture’, ‘Future’
 #> Value: 39 bytes of class ‘numeric’
-#> Duration: 0.002995491 secs (started 2026-11-27 17:20:19.557319)
-#> Worker process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Duration: 0.003154755 secs (started 2026-11-29 08:30:17.616665)
+#> Worker process: 4d0747c16f7de36333594075a37cb164
 
 fs <- futureOf(envir = env)
 print(fs)
@@ -295,11 +295,11 @@ print(fs)
 #> Actions: [n=1] ‘run’
 #> State: ‘finished’ ("Future was resolved successfully")
 #> Resolved: TRUE
-#> Unique identifier: 82cfb48890ffe1fa835e2111cbcd9da2-14
-#> Owner process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Unique identifier: 4d0747c16f7de36333594075a37cb164-14
+#> Owner process: 4d0747c16f7de36333594075a37cb164
 #> Class: ‘SequentialFuture’, ‘UniprocessFuture’, ‘Future’
 #> Value: 39 bytes of class ‘numeric’
-#> Duration: 0.002995491 secs (started 2026-11-27 17:20:19.557319)
-#> Worker process: 82cfb48890ffe1fa835e2111cbcd9da2
+#> Duration: 0.003154755 secs (started 2026-11-29 08:30:17.616665)
+#> Worker process: 4d0747c16f7de36333594075a37cb164
 #> 
 ```

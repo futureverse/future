@@ -30,6 +30,19 @@
 
 ### Bug Fixes
 
+- `plan(cluster)` defaulted to `gc = TRUE` (instead of `gc = FALSE`),
+  causing [`gc()`](https://rdrr.io/r/base/gc.html) to be called on the
+  parallel worker for every future. This regression was introduced in
+  **future** 1.76.0 (2026-09-23).
+
+- `immediateCondition` conditions were never relayed for future backends
+  that do not relay such conditions as soon as possible,
+  e.g. [`future.mirai::mirai_cluster`](https://future.mirai.futureverse.org/reference/mirai_cluster.html)
+  and `cluster` with R option `future.psock.relay.immediate = FALSE`.
+  Now they are relayed by
+  [`value()`](https://future.futureverse.org/reference/value.md), but
+  only once.
+
 - [`tweak()`](https://future.futureverse.org/reference/plan.md), and
   therefore
   [`plan()`](https://future.futureverse.org/reference/plan.md), ignored
