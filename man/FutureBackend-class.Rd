@@ -48,7 +48,7 @@ MultiprocessFutureBackend(
 
 ClusterFutureBackend(
   workers = availableWorkers(constraints = "connections"),
-  gc = TRUE,
+  gc = FALSE,
   earlySignal = FALSE,
   interrupts = FALSE,
   persistent = FALSE,

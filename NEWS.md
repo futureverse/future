@@ -30,6 +30,11 @@
 
 ## Bug Fixes
 
+ * `plan(cluster)` defaulted to `gc = TRUE` (instead of `gc = FALSE`),
+   causing `gc()` to be called on the parallel worker for every
+   future. This regression was introduced in **future** 1.76.0
+   (2026-09-23).
+
  * `immediateCondition` conditions were never relayed for future
    backends that do not relay such conditions as soon as possible,
    e.g. `future.mirai::mirai_cluster` and `cluster` with R option
