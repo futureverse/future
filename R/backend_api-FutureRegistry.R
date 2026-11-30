@@ -24,6 +24,14 @@
 #' @param future ([Future] object; optional) Required when `action` is
 #' `"add"`, `"remove"`, or `"contains"`. Ignored otherwise.
 #'
+#' @param mustWork (logical) If TRUE (default), an error is produced if
+#' the action cannot be performed. If FALSE, the action is skipped
+#' silently instead.
+#' Currently, only `action = "remove"` supports `mustWork = FALSE`,
+#' where it skips the removal if `future` is not registered. This is
+#' useful in cleanup code that might be reached more than once for the
+#' same future. Ignored for other actions.
+#'
 #' @param earlySignal (logical) If TRUE (default), the results of all
 #' resolved futures are collected for futures that are set up for early
 #' signalling (deprecated).
@@ -102,10 +110,7 @@ FutureRegistry <- local({
 
         ## (b) Make sure future is removed from registry, unless
         ##     already done via above value() call.
-        idx <- indexOf(db[[where]], future = future)
-        if (!is.na(idx)) {
-          FutureRegistry(where, action = "remove", future = future, earlySignal = FALSE, debug = debug)
-        }
+        FutureRegistry(where, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE, debug = debug)
 
         ## (c) Collect only the first resolved future?
         if (firstOnly) {
@@ -122,7 +127,7 @@ FutureRegistry <- local({
   } ## collectValues()
 
 
-  function(where, action = c("add", "remove", "list", "contains", "collect-first", "collect-all", "reset"), future = NULL, earlySignal = TRUE, ..., debug = FALSE) {
+  function(where, action = c("add", "remove", "list", "contains", "collect-first", "collect-all", "reset"), future = NULL, mustWork = TRUE, earlySignal = TRUE, ..., debug = FALSE) {
     stop_if_not(length(where) == 1, nzchar(where))
 
     if (debug) {
@@ -170,6 +175,11 @@ FutureRegistry <- local({
     } else if (action == "remove") {
       idx <- indexOf(futures, future = future)
       if (is.na(idx)) {
+        ## Nothing to remove?
+        if (!mustWork) {
+          if (debug) mdebug("Future not registered; skipping removal")
+          return(futures)
+        }
         msg <- sprintf("INTERNAL ERROR: Cannot remove from %s registry. %s not registered.", sQuote(where), class(future)[1])
         if (debug) mdebug(msg)
         stop(FutureError(msg, future = future))

@@ -512,11 +512,8 @@ result.MulticoreFuture <- local({
       ## Remove future from FutureRegistry?
       if (!is.na(alive) && !alive) {
         reg <- sprintf("multicore-%s", session_uuid())
-        exists <- FutureRegistry(reg, action = "contains", future = future)
-        if (exists) {
-          if (debug) mdebugf("Removing %s from FutureRegistry (%s)", class(future)[1], reg)
-          FutureRegistry(reg, action = "remove", future = future, earlySignal = TRUE)
-        }
+        if (debug) mdebugf("Removing %s from FutureRegistry (%s), if registered", class(future)[1], reg)
+        FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = TRUE)
       }
 
       if (debug) mdebugf_pop()

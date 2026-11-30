@@ -1555,11 +1555,7 @@ handleInterruptedFuture <- local({
   
     ## Remove from backend
     reg <- backend[["reg"]]
-    exists <- FutureRegistry(reg, action = "contains", future = future, debug = debug)
-    if (exists) {
-      FutureRegistry(reg, action = "remove", future = future, earlySignal = FALSE, debug = debug)
-      if (debug) mdebug("Erased future from future backend")
-    }
+    FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE, debug = debug)
 
     if (debug) {
       mdebug("Future workers after handling interrupted future:")
