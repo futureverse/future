@@ -802,10 +802,10 @@ result.ClusterFuture <- function(future, ...) {
       future[["result"]] <- result
       ## Assert result is for the expected future
       assertFutureResult(future)
-      ## Remove future from registry
+      ## Remove future from registry, if registered
       backend <- future[["backend"]]
       reg <- backend[["reg"]]
-      FutureRegistry(reg, action = "remove", future = future, earlySignal = FALSE, debug = debug)
+      FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE, debug = debug)
       stop(result)
     }
   })
@@ -978,6 +978,9 @@ receiveMessageFromWorker <- local({
       if (debug) mdebugf("Received %s", class(msg)[1])
       future[["result"]] <- msg
       future[["state"]] <- "failed"
+
+      ## Remove future from registry, if registered
+      FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE, debug = debug)
     } else if (inherits(msg, "condition")) {
       condition <- msg
       

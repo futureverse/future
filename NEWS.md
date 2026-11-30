@@ -86,6 +86,11 @@
    `FutureInterruptError` was returned from the worker, leaking a
    worker slot in `nbrOfFreeWorkers()`.
 
+ * A `cluster` or `multisession` future that failed to launch would
+   occupy a worker slot in `nbrOfFreeWorkers()` indefinitely, if
+   `resolved()` was called before `value()`, or if `value()` was
+   called on a list of futures.
+
 ## Deprecated and Defunct
 
  * Remove internal R option `future.Future.envir.keep`, which was a
