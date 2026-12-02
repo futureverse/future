@@ -515,7 +515,7 @@ evalFutureInternal <- function(data) {
         condition = cond,
         signaled = as.integer(signal && isOwner)
       )
-      if (length(immediateConditionClasses) > 0 && !split && !signal) {
+      if (!split && !signal) {
         muffleCondition(cond, pattern = muffleInclude)
       }
     } else {

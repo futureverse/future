@@ -30,6 +30,9 @@
 
 ## Bug Fixes
 
+ * Captured conditions were not muffled during evaluation when
+   `immediateConditionClasses` was empty.
+
  * `evalFuture()` could silently abort a future and return `NULL`
    when two or more `immediateConditionHandlers` were registered and a
    condition did not match the first handler.

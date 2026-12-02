@@ -307,4 +307,19 @@ stopifnot(
 )
 message("* Multiple immediateConditionHandlers in evalFuture() ... DONE")
 
+message("* Empty immediateConditionClasses still muffles captured conditions ...")
+plan(sequential)
+msgs_create <- recordMessages({
+  f <- future({
+    message("M")
+    42L
+  }, conditions = structure("condition", immediateConditionClasses = character(0L)))
+})
+stopifnot(length(msgs_create) == 0L)
+msgs_value <- recordMessages({
+  v <- value(f)
+})
+stopifnot(identical(v, 42L), identical(msgs_value, "M\n"))
+message("* Empty immediateConditionClasses still muffles captured conditions ... DONE")
+
 message("*** immediateCondition:s ... DONE")
