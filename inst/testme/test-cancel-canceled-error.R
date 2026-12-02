@@ -43,6 +43,24 @@ for (strategy in strategies) {
   ## Canceled futures always release their workers
   stopifnot(nbrOfFreeWorkers() == n0)
 
+  ## Shutting down the backend via plan(sequential) cancels active futures
+  ## and resets the registry; querying value()/result() afterward must not
+  ## fail with an internal registry-removal error
+  f <- future({ Sys.sleep(5.0); 42 })
+  plan(sequential)
+  v <- tryCatch(value(f), error = identity)
+  print(class(v))
+  stopifnot(inherits(v, "FutureCanceledError"))
+
+  ## Also test when a future has already finished before stopWorkers()
+  ## resets the registry
+  plan(strategy)
+  f <- future(42L)
+  while (!resolved(f)) Sys.sleep(0.05)
+  plan(sequential)
+  v <- tryCatch(value(f), error = identity)
+  stopifnot(identical(v, 42L) || inherits(v, "FutureCanceledError"))
+
   message(sprintf("plan('%s') ... done", strategy))
 }
 

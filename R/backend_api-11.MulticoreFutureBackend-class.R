@@ -442,7 +442,7 @@ result.MulticoreFuture <- local({
           ## Remove from backend
           backend <- future[["backend"]]
           reg <- backend[["reg"]]
-          FutureRegistry(reg, action = "remove", future = future, earlySignal = FALSE)
+          FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE)
           if (debug) {
             mdebug("Erased future from future backend")
             mdebugf_pop()
@@ -539,7 +539,7 @@ result.MulticoreFuture <- local({
   
     ## Remove from registry
     reg <- sprintf("multicore-%s", session_uuid())
-    FutureRegistry(reg, action = "remove", future = future, earlySignal = TRUE)
+    FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = TRUE)
 
     ## Assert result is for the expected future
     assertFutureResult(future)

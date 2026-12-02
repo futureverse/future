@@ -30,6 +30,10 @@
 
 ## Bug Fixes
 
+ * Querying `value()` or `result()` on a `MulticoreFuture` after
+   shutting down the backend (e.g. via `plan(sequential)`) failed with
+   an internal error (`MulticoreFuture not registered`).
+
  * Option `future.plan.disallow` was bypassed when a disallowed
    strategy was tweaked, e.g. `plan(multisession, workers = 2)` with
    `options(future.plan.disallow = "multisession")`.
