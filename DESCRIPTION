@@ -103,7 +103,6 @@ Collate:
     'utils-registerClusterTypes.R'
     'utils-rng_utils.R'
     'utils-signalEarly.R'
-    'utils-stealth_sample.R'
     'utils-sticky_globals.R'
     'utils-tweakExpression.R'
     'utils-uuid.R'

@@ -15,6 +15,14 @@ id <- session_uuid()
 print(id)
 stopifnot(id != id0)
 
+r0 <- attr(id0, "source")[["random"]]
+r1 <- attr(id, "source")[["random"]]
+stopifnot(
+  is.integer(r0), length(r0) == 1L, !is.na(r0), r0 >= 1L,
+  is.integer(r1), length(r1) == 1L, !is.na(r1), r1 >= 1L,
+  !(r0 == .Machine[["integer.max"]] && r1 == .Machine[["integer.max"]])
+)
+
 ## Assert that forked child processes get a unique session id
 ## Issue: https://github.com/futureverse/future/issues/187
 if (parallelly::supportsMulticore()) {
