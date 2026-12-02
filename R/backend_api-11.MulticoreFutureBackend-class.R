@@ -425,13 +425,13 @@ result.MulticoreFuture <- local({
         label <- sQuoteLabel(future)
 
         ## HEURISTICS: If the forked process is no longer alive, assume it was interrupted
-        if (is.numeric(pid) && !is.na(alive) && !alive) {
+        if (future[["state"]] != "canceled" && is.numeric(pid) && !is.na(alive) && !alive) {
           future[["state"]] <- "interrupted"
         }
 
         if (future[["state"]] %in% c("canceled", "interrupted")) {
-          if (debug) mdebugf("Detected interrupted %s whose result cannot be retrieved", sQuote(class(future)[1]))
-          msg <- sprintf("A future (%s) of class %s was interrupted, while running on localhost (pid %d)", label, class(future)[1], pid)
+          if (debug) mdebugf("Detected %s %s whose result cannot be retrieved", future[["state"]], sQuote(class(future)[1]))
+          msg <- sprintf("A future (%s) of class %s was %s, while running on localhost (pid %d)", label, class(future)[1], future[["state"]], pid)
           if (future[["state"]] %in% "canceled") {
             result <- FutureCanceledError(msg, future = future)
           } else {

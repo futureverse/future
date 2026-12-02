@@ -30,9 +30,15 @@ for (strategy in strategies) {
 
   ## Canceled futures always triggers a FutureCanceledError,
   ## regardless whether they were interrupted or not
+  r <- tryCatch(result(f), error = identity)
+  print(class(r))
+  stopifnot(inherits(r, "FutureCanceledError"))
+  stopifnot(f[["state"]] == "canceled")
+
   v <- tryCatch(value(f), error = identity)
   print(class(v))
   stopifnot(inherits(v, "FutureCanceledError"))
+  stopifnot(f[["state"]] == "canceled")
 
   ## Canceled futures always release their workers
   stopifnot(nbrOfFreeWorkers() == n0)

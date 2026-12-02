@@ -86,6 +86,10 @@
    `FutureInterruptError` was returned from the worker, leaking a
    worker slot in `nbrOfFreeWorkers()`.
 
+ * Calling `result()` on a canceled `MulticoreFuture` overwrote its
+   internal state from `"canceled"` to `"interrupted"` and signaled a
+   `FutureInterruptError` instead of a `FutureCanceledError`.
+
  * A `cluster` or `multisession` future that failed to launch would
    occupy a worker slot in `nbrOfFreeWorkers()` indefinitely, if
    `resolved()` was called before `value()`, or if `value()` was
