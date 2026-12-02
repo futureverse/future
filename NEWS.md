@@ -30,6 +30,10 @@
 
 ## Bug Fixes
 
+ * Option `future.plan.disallow` was bypassed when a disallowed
+   strategy was tweaked, e.g. `plan(multisession, workers = 2)` with
+   `options(future.plan.disallow = "multisession")`.
+
  * `plan(cluster)` defaulted to `gc = TRUE` (instead of `gc = FALSE`),
    causing `gc()` to be called on the parallel worker for every
    future. This regression was introduced in **future** 1.76.0

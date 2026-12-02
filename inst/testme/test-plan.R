@@ -382,6 +382,27 @@ plan(sequential)
 message("*** plan() - print() ... DONE")
 
 
+message("*** plan() - future.plan.disallow ...")
+
+oopt <- options(future.plan.disallow = "multisession")
+res <- tryCatch(plan(multisession), error = identity)
+stopifnot(inherits(res, "FutureError"))
+res <- tryCatch(plan(multisession, workers = 2L), error = identity)
+stopifnot(inherits(res, "FutureError"))
+res <- tryCatch(plan(tweak(multisession, workers = 2L)), error = identity)
+stopifnot(inherits(res, "FutureError"))
+res <- tryCatch(plan(tweak(tweak(multisession, workers = 2L), gc = TRUE)), error = identity)
+stopifnot(inherits(res, "FutureError"))
+res <- tryCatch(plan(list(sequential, tweak(multisession, workers = 2L))), error = identity)
+stopifnot(inherits(res, "FutureError"))
+## Allowed strategies still work
+plan(sequential)
+plan(cluster, workers = cl)
+options(oopt)
+
+message("*** plan() - future.plan.disallow ... DONE")
+
+
 message("*** plan() - odds'n'ends ...")
 
 plan(sequential, split = FALSE)

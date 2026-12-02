@@ -108,10 +108,10 @@ all.equal.FutureStrategyList <- function(target, current, ..., debug = FALSE) {
     for (kk in seq_along(stack)) {
       evaluator <- stack[[kk]]
       if (!inherits(evaluator, noplans)) next
-      clazz <- class(evaluator)[1]
+      clazz <- setdiff(class(evaluator), c("FutureStrategy", "tweaked"))[1L]
       if (!clazz %in% noplans) next  ## <== sic!
 
-      stop(FutureError(sprintf("Can not use %s in the future plan because it is on the list of future strategies that are not allow per option 'future.plan.disallow': %s", sQuote(clazz), commaq(noplans))))
+      stop(FutureError(sprintf("Can not use %s in the future plan because it is on the list of future strategies that are not allowed per option 'future.plan.disallow': %s", sQuote(clazz), commaq(noplans))))
     }
   }
 
