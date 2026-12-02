@@ -30,6 +30,10 @@
 
 ## Bug Fixes
 
+ * `MulticoreFuture` could leak a worker slot in the internal future
+   registry (and break subsequent queries) if `parallel::mcparallel()`
+   failed to launch the forked process.
+
  * Querying `value()` or `result()` on a `MulticoreFuture` after
    shutting down the backend (e.g. via `plan(sequential)`) failed with
    an internal error (`MulticoreFuture not registered`).

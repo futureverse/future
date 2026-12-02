@@ -216,9 +216,6 @@ launchFuture.MulticoreFutureBackend <- local({
       )
     }
   
-    ## Add to registry
-    FutureRegistry(reg, action = "add", future = future, earlySignal = TRUE)
-  
     job <- local({
       oopts <- options(mc.cores = NULL)
       on.exit(options(oopts))
@@ -227,6 +224,9 @@ launchFuture.MulticoreFutureBackend <- local({
   
     future[["job"]] <- job
     future[["state"]] <- "running"
+
+    ## Add to registry
+    FutureRegistry(reg, action = "add", future = future, earlySignal = TRUE)
   
     if (debug) mdebugf("%s started", class(future)[1])
     
