@@ -30,6 +30,10 @@
 
 ## Bug Fixes
 
+ * `evalFuture()` could silently abort a future and return `NULL`
+   when two or more `immediateConditionHandlers` were registered and a
+   condition did not match the first handler.
+
  * `MulticoreFuture` could leak a worker slot in the internal future
    registry (and break subsequent queries) if `parallel::mcparallel()`
    failed to launch the forked process.

@@ -439,9 +439,10 @@ evalFutureInternal <- function(data) {
     if (length(immediateConditionHandlers) > 0) {
       ## Handle immediateCondition:s?
       idxs <- inherits(cond, names(immediateConditionHandlers), which = TRUE)
-  
-      if (length(idxs) > 0 && !identical(idxs, 0L)) {
-        class <- class(cond)[idxs[[1]]]
+      idxs <- idxs[idxs > 0L]
+
+      if (length(idxs) > 0L) {
+        class <- class(cond)[idxs[[1L]]]
   
         handler <- immediateConditionHandlers[[class]]
         record <- handler(cond)
