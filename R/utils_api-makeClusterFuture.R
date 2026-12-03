@@ -514,7 +514,7 @@ called_via_clusterSetRNGStream <- function(calls = sys.calls()) {
       return(FALSE)
     }
   }
-  if (!found) return(FALSE)
+  if (!found || jj <= 1L) return(FALSE)
   jj <- jj - 1L
 
   call <- calls[[jj]][[1]]
@@ -564,7 +564,7 @@ called_via_clusterExport <- function(calls = sys.calls()) {
       return(FALSE)
     }
   }
-  if (!found) return(FALSE)
+  if (!found || jj <= 1L) return(FALSE)
   jj <- jj - 1L
 
   call <- calls[[jj]][[1]]
@@ -612,7 +612,7 @@ called_via_clusterEvalQ <- function(calls = sys.calls()) {
       return(FALSE)
     }
   }
-  if (!found) return(FALSE)
+  if (!found || jj <= 1L) return(FALSE)
   jj <- jj - 1L
 
   call <- calls[[jj]][[1]]

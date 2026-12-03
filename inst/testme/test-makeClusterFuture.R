@@ -33,4 +33,19 @@ if (getRversion() >= "4.4.0") {
   plan(sequential)
   
   stopifnot(identical(y, y_truth))
+
+  ## Regression test: top-level clusterCall()/sendCall() must not underflow calls[[0L]]
+  top_calls <- list(
+    quote(clusterCall(cl, identity, 1L)),
+    quote(sendCall(cl[[1]], identity, list(1L))),
+    quote(postNode(con, "EXEC", list())),
+    quote(sendData(con, list())),
+    quote(sendData.FutureNode(con, list())),
+    quote(called_via_clusterExport())
+  )
+  stopifnot(
+    identical(future:::called_via_clusterExport(top_calls), FALSE),
+    identical(future:::called_via_clusterEvalQ(top_calls), FALSE),
+    identical(future:::called_via_clusterSetRNGStream(top_calls[-1]), FALSE)
+  )
 }

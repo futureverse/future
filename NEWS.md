@@ -111,6 +111,10 @@
  * Calling `clusterEvalQ()` with a non-supported expression on a
    `makeClusterFuture()` cluster produced a warning, instead of an
    error as documented.
+   
+ * Calling `clusterCall()` at the top level on a `makeClusterFuture()`
+   cluster threw an error (`attempt to select less than one element in
+   integerOneIndex`).
 
  * Internal `FutureRegistry` failed with a "Cannot reset a running
    future" error when collecting a future whose backend signaled a
