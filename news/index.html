@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">future</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.82.0-9038</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.82.0-9047</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,7 +97,13 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p><code>plan(cluster)</code> defaulted to <code>gc = TRUE</code> (instead of <code>gc = FALSE</code>), causing <code><a href="https://rdrr.io/r/base/gc.html" class="external-link">gc()</a></code> to be called on the parallel worker for every future. This regression was introduced in <strong>future</strong> 1.76.0 (2026-09-23).</p></li>
+<ul><li><p><code><a href="../reference/cancel.html">cancel()</a></code> on a <code>listenv</code> or <code>environment</code> evaluated <code>%&lt;-%</code> future assignments (promises) instead of canceling them, and returned a <code>list</code> instead of returning the input container invisibly. <code><a href="../reference/cancel.html">cancel()</a></code> on a <code>list</code> with attributes (e.g. a list-matrix) also dropped attributes on its return value.</p></li>
+<li><p>Captured conditions were not muffled during evaluation when <code>immediateConditionClasses</code> was empty.</p></li>
+<li><p><code>evalFuture()</code> could silently abort a future and return <code>NULL</code> when two or more <code>immediateConditionHandlers</code> were registered and a condition did not match the first handler.</p></li>
+<li><p><code>MulticoreFuture</code> could leak a worker slot in the internal future registry (and break subsequent queries) if <code><a href="https://rdrr.io/r/parallel/mcparallel.html" class="external-link">parallel::mcparallel()</a></code> failed to launch the forked process.</p></li>
+<li><p>Querying <code><a href="../reference/value.html">value()</a></code> or <code><a href="../reference/result.html">result()</a></code> on a <code>MulticoreFuture</code> after shutting down the backend (e.g. via <code>plan(sequential)</code>) failed with an internal error (<code>MulticoreFuture not registered</code>).</p></li>
+<li><p>Option <code>future.plan.disallow</code> was bypassed when a disallowed strategy was tweaked, e.g. <code>plan(multisession, workers = 2)</code> with <code>options(future.plan.disallow = "multisession")</code>.</p></li>
+<li><p><code>plan(cluster)</code> defaulted to <code>gc = TRUE</code> (instead of <code>gc = FALSE</code>), causing <code><a href="https://rdrr.io/r/base/gc.html" class="external-link">gc()</a></code> to be called on the parallel worker for every future. This regression was introduced in <strong>future</strong> 1.76.0 (2026-09-23).</p></li>
 <li><p><code>immediateCondition</code> conditions were never relayed for future backends that do not relay such conditions as soon as possible, e.g. <code><a href="https://future.mirai.futureverse.org/reference/mirai_cluster.html" class="external-link">future.mirai::mirai_cluster</a></code> and <code>cluster</code> with R option <code>future.psock.relay.immediate = FALSE</code>. Now they are relayed by <code><a href="../reference/value.html">value()</a></code>, but only once.</p></li>
 <li><p><code><a href="../reference/plan.html">tweak()</a></code>, and therefore <code><a href="../reference/plan.html">plan()</a></code>, ignored the <code>tweakable</code> and <code>untweakable</code> attributes of a future strategy if its package was not attached. For example, <code>plan(future.batchtools::batchtools_custom, cluster.functions = cf)</code> would produce a warning on “Detected 1 unknown future arguments: ‘cluster.functions’”, unless <strong>future.batchtools</strong> was attached.</p></li>
 <li><p>If <code><a href="../reference/plan.html">plan()</a></code> fails to initiate the new backend, it did not reset to the default <code>sequential</code> plan.</p></li>
@@ -108,6 +114,8 @@
 <li><p>Calling <code>clusterEvalQ()</code> with a non-supported expression on a <code><a href="../reference/makeClusterFuture.html">makeClusterFuture()</a></code> cluster produced a warning, instead of an error as documented.</p></li>
 <li><p>Internal <code>FutureRegistry</code> failed with a “Cannot reset a running future” error when collecting a future whose backend signaled a <code>FutureError</code> or <code>FutureInterruptError</code> without first updating the future’s state from <code>"submitted"</code> or <code>"running"</code>.</p></li>
 <li><p><code><a href="../reference/result.html">result()</a></code> for <code>multicore</code> futures did not remove the future from the internal <code>FutureRegistry</code> when a <code>FutureLaunchError</code> or <code>FutureInterruptError</code> was returned from the worker, leaking a worker slot in <code><a href="../reference/nbrOfWorkers.html">nbrOfFreeWorkers()</a></code>.</p></li>
+<li><p>Calling <code><a href="../reference/result.html">result()</a></code> on a canceled <code>MulticoreFuture</code> overwrote its internal state from <code>"canceled"</code> to <code>"interrupted"</code> and signaled a <code>FutureInterruptError</code> instead of a <code>FutureCanceledError</code>.</p></li>
+<li><p>A <code>cluster</code> or <code>multisession</code> future that failed to launch would occupy a worker slot in <code><a href="../reference/nbrOfWorkers.html">nbrOfFreeWorkers()</a></code> indefinitely, if <code><a href="../reference/resolved.html">resolved()</a></code> was called before <code><a href="../reference/value.html">value()</a></code>, or if <code><a href="../reference/value.html">value()</a></code> was called on a list of futures.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="deprecated-and-defunct-development-version">Deprecated and Defunct<a class="anchor" aria-label="anchor" href="#deprecated-and-defunct-development-version"></a></h3>

@@ -29,7 +29,7 @@ Nothing.
 plan(multisession, workers = 2)
 futureSessionInfo()
 #> *** Package versions
-#> future 1.82.0.9038, parallelly 1.50.0.9001, parallel 4.6.2, globals 0.20.0, listenv 1.1.0
+#> future 1.82.0.9047, parallelly 1.50.0.9003, parallel 4.6.2, globals 0.20.0, listenv 1.1.0
 #> 
 #> *** Allocations
 #> availableCores():
@@ -76,16 +76,16 @@ futureSessionInfo()
 #> 
 #> *** Basic tests
 #> Main R session details:
-#>     pid     r sysname          release
-#> 1 55621 4.6.2   Linux 7.0.0-43-generic
+#>       pid     r sysname          release
+#> 1 2122232 4.6.2   Linux 7.0.0-43-generic
 #>                                                            version nodename
 #> 1 #43~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 31 06:52:47 UTC 2  host001
 #>   machine   login    user effective_user
 #> 1  x86_64 user001 user001        user001
 #> Worker R session details:
-#>   worker   pid     r sysname          release
-#> 1      1 56857 4.6.2   Linux 7.0.0-43-generic
-#> 2      2 56858 4.6.2   Linux 7.0.0-43-generic
+#>   worker     pid     r sysname          release
+#> 1      1 2123984 4.6.2   Linux 7.0.0-43-generic
+#> 2      2 2123983 4.6.2   Linux 7.0.0-43-generic
 #>                                                            version nodename
 #> 1 #43~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 31 06:52:47 UTC 2  host001
 #> 2 #43~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 31 06:52:47 UTC 2  host001

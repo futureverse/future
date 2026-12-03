@@ -30,6 +30,37 @@
 
 ### Bug Fixes
 
+- [`cancel()`](https://future.futureverse.org/reference/cancel.md) on a
+  `listenv` or `environment` evaluated `%<-%` future assignments
+  (promises) instead of canceling them, and returned a `list` instead of
+  returning the input container invisibly.
+  [`cancel()`](https://future.futureverse.org/reference/cancel.md) on a
+  `list` with attributes (e.g. a list-matrix) also dropped attributes on
+  its return value.
+
+- Captured conditions were not muffled during evaluation when
+  `immediateConditionClasses` was empty.
+
+- `evalFuture()` could silently abort a future and return `NULL` when
+  two or more `immediateConditionHandlers` were registered and a
+  condition did not match the first handler.
+
+- `MulticoreFuture` could leak a worker slot in the internal future
+  registry (and break subsequent queries) if
+  [`parallel::mcparallel()`](https://rdrr.io/r/parallel/mcparallel.html)
+  failed to launch the forked process.
+
+- Querying
+  [`value()`](https://future.futureverse.org/reference/value.md) or
+  [`result()`](https://future.futureverse.org/reference/result.md) on a
+  `MulticoreFuture` after shutting down the backend (e.g. via
+  `plan(sequential)`) failed with an internal error
+  (`MulticoreFuture not registered`).
+
+- Option `future.plan.disallow` was bypassed when a disallowed strategy
+  was tweaked, e.g. `plan(multisession, workers = 2)` with
+  `options(future.plan.disallow = "multisession")`.
+
 - `plan(cluster)` defaulted to `gc = TRUE` (instead of `gc = FALSE`),
   causing [`gc()`](https://rdrr.io/r/base/gc.html) to be called on the
   parallel worker for every future. This regression was introduced in
@@ -92,6 +123,22 @@
   `FutureRegistry` when a `FutureLaunchError` or `FutureInterruptError`
   was returned from the worker, leaking a worker slot in
   [`nbrOfFreeWorkers()`](https://future.futureverse.org/reference/nbrOfWorkers.md).
+
+- Calling
+  [`result()`](https://future.futureverse.org/reference/result.md) on a
+  canceled `MulticoreFuture` overwrote its internal state from
+  `"canceled"` to `"interrupted"` and signaled a `FutureInterruptError`
+  instead of a `FutureCanceledError`.
+
+- A `cluster` or `multisession` future that failed to launch would
+  occupy a worker slot in
+  [`nbrOfFreeWorkers()`](https://future.futureverse.org/reference/nbrOfWorkers.md)
+  indefinitely, if
+  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
+  was called before
+  [`value()`](https://future.futureverse.org/reference/value.md), or if
+  [`value()`](https://future.futureverse.org/reference/value.md) was
+  called on a list of futures.
 
 ### Deprecated and Defunct
 

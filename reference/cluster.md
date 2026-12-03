@@ -101,11 +101,9 @@ print(a)
 #> [1] 7
 
 v <- value(f)
-#> Error: future::evalFuture() failed on hb-x1-2023 (pid 56219) at 2026-11-29T08:30:09. Package 'future' is not available (worker library path: ‘/home/hb/R/ubuntu24_04-x86_64-pc-linux-gnu-library/4.6-CBI-gcc13’, ‘/home/hb/R/ubuntu24_04-x86_64-pc-linux-gnu-library/4.6-CBI-gcc13/_bioc-3.24’, ‘/home/hb/shared/software/CBI/_ubuntu24_04/R-4.6.2-gcc13/lib/R/library’). Possible other reasons: could not find function "evalFutureInternal" [in evalFutureInternal(data)]
 print(v)
-#> Error: object 'v' not found
+#> [1] 0
 stopifnot(v == 0)
-#> Error: object 'v' not found
 
 ## CLEANUP
 parallel::stopCluster(cl)
