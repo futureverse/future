@@ -30,13 +30,32 @@
 
 ### Bug Fixes
 
-- [`cancel()`](https://future.futureverse.org/reference/cancel.md) on a
-  `listenv` or `environment` evaluated `%<-%` future assignments
-  (promises) instead of canceling them, and returned a `list` instead of
-  returning the input container invisibly.
-  [`cancel()`](https://future.futureverse.org/reference/cancel.md) on a
-  `list` with attributes (e.g. a list-matrix) also dropped attributes on
-  its return value.
+- [`getGlobalsAndPackages()`](https://future.futureverse.org/reference/getGlobalsAndPackages.md)
+  could falsely drop an unexported package object from `globals` if
+  another attached package further down the search path exported a
+  symbol with the same name.
+
+- [`validateFutureGlobals()`](https://future.futureverse.org/reference/FutureBackend-class.md)
+  for `FutureBackend` failed with `argument is of length zero` when
+  `maxSizeOfObjects` was finite and `globals` lacked a `"total_size"`
+  attribute.
+
+- [`value()`](https://future.futureverse.org/reference/value.md) on a
+  list with `recursive = TRUE` (or `recursive >= 1`) relayed stdout and
+  conditions twice for `Future` elements and signaled a
+  `FutureDroppedError` when `drop = TRUE`.
+
+- [`resolve()`](https://future.futureverse.org/reference/resolve.md) on
+  a `list`, `environment`, or `listenv` with `recursive >= 1` (or
+  `recursive = TRUE`) relayed stdout and conditions twice for `Future`
+  elements. Also,
+  [`resolve()`](https://future.futureverse.org/reference/resolve.md) on
+  a `Future` ignored `force = FALSE` and always re-relayed stdout and
+  conditions.
+
+- [`result()`](https://future.futureverse.org/reference/result.md) for
+  the base `Future` class could enter infinite recursion if result
+  collections had already been collected.
 
 - Captured conditions were not muffled during evaluation when
   `immediateConditionClasses` was empty.
@@ -65,6 +84,10 @@
   causing [`gc()`](https://rdrr.io/r/base/gc.html) to be called on the
   parallel worker for every future. This regression was introduced in
   **future** 1.76.0 (2026-09-23).
+
+- Tweaking a future strategy argument to `NULL` (e.g.
+  `plan(multisession, rscript_libs = NULL)`) was silently dropped by
+  `makeFutureBackend()`.
 
 - `immediateCondition` conditions were never relayed for future backends
   that do not relay such conditions as soon as possible,
@@ -113,6 +136,15 @@
   [`makeClusterFuture()`](https://future.futureverse.org/reference/makeClusterFuture.md)
   cluster produced a warning, instead of an error as documented.
 
+- Calling `clusterCall()` at the top level on a
+  [`makeClusterFuture()`](https://future.futureverse.org/reference/makeClusterFuture.md)
+  cluster threw an error
+  (`attempt to select less than one element in integerOneIndex`).
+
+- Calling `clusterExport()` on a
+  [`makeClusterFuture()`](https://future.futureverse.org/reference/makeClusterFuture.md)
+  cluster silently dropped variables whose value was `NULL`.
+
 - Internal `FutureRegistry` failed with a “Cannot reset a running
   future” error when collecting a future whose backend signaled a
   `FutureError` or `FutureInterruptError` without first updating the
@@ -124,11 +156,24 @@
   was returned from the worker, leaking a worker slot in
   [`nbrOfFreeWorkers()`](https://future.futureverse.org/reference/nbrOfWorkers.md).
 
+- [`cancel()`](https://future.futureverse.org/reference/cancel.md) on a
+  `listenv` or `environment` evaluated `%<-%` future assignments
+  (promises) instead of canceling them, and returned a `list` instead of
+  returning the input container invisibly.
+  [`cancel()`](https://future.futureverse.org/reference/cancel.md) on a
+  `list` with attributes (e.g. a list-matrix) also dropped attributes on
+  its return value.
+
 - Calling
   [`result()`](https://future.futureverse.org/reference/result.md) on a
   canceled `MulticoreFuture` overwrote its internal state from
   `"canceled"` to `"interrupted"` and signaled a `FutureInterruptError`
   instead of a `FutureCanceledError`.
+
+- [`reset()`](https://future.futureverse.org/reference/reset.md) and
+  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
+  on an `environment` containing hidden variables threw an error
+  (`'names' attribute [...] must be the same length as the vector [...]`).
 
 - A `cluster` or `multisession` future that failed to launch would
   occupy a worker slot in
@@ -139,6 +184,17 @@
   [`value()`](https://future.futureverse.org/reference/value.md), or if
   [`value()`](https://future.futureverse.org/reference/value.md) was
   called on a list of futures.
+
+- With journaling enabled (`options(future.journal = TRUE)`), querying
+  [`value()`](https://future.futureverse.org/reference/value.md) or
+  [`result()`](https://future.futureverse.org/reference/result.md) on a
+  canceled or interrupted future failed in `journal()` and masked the
+  `FutureCanceledError` / `FutureInterruptError`.
+
+- [`summary()`](https://rspatial.github.io/terra/reference/summary.html)
+  on a `FutureJournal` produced incorrect `walltime`, `evaluate_ratio`,
+  and `overhead_ratio` values for futures lasting longer than 60
+  seconds.
 
 ### Deprecated and Defunct
 
