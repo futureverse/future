@@ -44,11 +44,12 @@ get_random_seed <- function() {
 #' @rdname random_seed_utils
 #' @noRd
 next_random_seed <- function(seed = get_random_seed()) {
+  force(seed)
   sample.int(n = 1L, size = 1L, replace = FALSE)
   seed_next <- get_random_seed()
   
   ## Assert RNG state changed
-  stop_if_not(identical(seed_next, seed))
+  stop_if_not(!identical(seed_next, seed))
   
   invisible(seed_next)
 }

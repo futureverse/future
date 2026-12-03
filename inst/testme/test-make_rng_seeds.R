@@ -121,6 +121,10 @@ message("*** next_random_seed() ...")
 seed <- next_random_seed()
 stopifnot(!is.null(seed), identical(seed, get_random_seed()))
 
+## Explicit 'seed' argument must work and advance the RNG state
+seed2 <- next_random_seed(seed)
+stopifnot(!is.null(seed2), !identical(seed2, seed), identical(seed2, get_random_seed()))
+
 message("*** next_random_seed() ... DONE")
 
 
