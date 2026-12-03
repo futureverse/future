@@ -142,6 +142,10 @@
    failed in `journal()` and masked the `FutureCanceledError` /
    `FutureInterruptError`.
 
+ * `summary()` on a `FutureJournal` produced incorrect `walltime`,
+   `evaluate_ratio`, and `overhead_ratio` values for futures lasting
+   longer than 60 seconds.
+
 ## Deprecated and Defunct
 
  * Remove internal R option `future.Future.envir.keep`, which was a
