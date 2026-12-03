@@ -159,3 +159,40 @@ if (!covr_testing && parallelly::supportsMulticore() &&
 }
 
 message("*** MulticoreFutureBackend() ... DONE")
+
+
+message("*** FutureBackend(hooks = TRUE) ...")
+
+local({
+  on.exit({
+    setHook("future::launchFuture::begin", NULL, action = "replace")
+    setHook("future::launchFuture::end", NULL, action = "replace")
+    plan(sequential)
+  })
+
+  ## Works with no hooks registered
+  plan(sequential, hooks = TRUE)
+  stopifnot(identical(value(future(42L)), 42L))
+
+  ## Invokes registered begin and end hooks
+  events <- character(0L)
+  setHook("future::launchFuture::begin", function(backend, future, ...) {
+    events <<- c(events, "begin")
+  }, action = "replace")
+  setHook("future::launchFuture::end", function(backend, future, ...) {
+    events <<- c(events, "end")
+  }, action = "replace")
+
+  stopifnot(identical(value(future(42L)), 42L))
+  stopifnot(identical(events, c("begin", "end")))
+
+  if (!covr_testing && parallelly::supportsMulticore() &&
+      parallelly::availableCores("multicore") >= 2L) {
+    events <- character(0L)
+    plan(multicore, workers = 2L, hooks = TRUE)
+    stopifnot(identical(value(future(42L)), 42L))
+    stopifnot(identical(events, c("begin", "end")))
+  }
+})
+
+message("*** FutureBackend(hooks = TRUE) ... DONE")

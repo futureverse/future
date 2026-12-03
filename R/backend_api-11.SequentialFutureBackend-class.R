@@ -29,10 +29,10 @@ launchFuture.SequentialFutureBackend <- function(backend, future, ...) {
     on.exit(mdebugf_pop())
   }
 
-  hooks <- backend[["hooks"]]
-  if (hooks) {
-     hook <- getHook("future::launchFuture::begin")
-     hook(backend, future = future, ...)
+  if (isTRUE(backend[["hooks"]])) {
+    for (hook in getHook("future::launchFuture::begin")) {
+      hook(backend, future = future, ...)
+    }
   }
   
   ## Get future
@@ -74,10 +74,10 @@ launchFuture.SequentialFutureBackend <- function(backend, future, ...) {
   ## Signal conditions early, iff specified for the given future
   signalEarly(future)
 
-  hooks <- backend[["hooks"]]
-  if (hooks) {
-     hook <- getHook("future::launchFuture::end")
-     hook(backend, future = future, ...)
+  if (isTRUE(backend[["hooks"]])) {
+    for (hook in getHook("future::launchFuture::end")) {
+      hook(backend, future = future, ...)
+    }
   }
 
   future

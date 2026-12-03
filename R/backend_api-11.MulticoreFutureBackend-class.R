@@ -184,10 +184,10 @@ launchFuture.MulticoreFutureBackend <- local({
       on.exit(mdebug_pop())
     }
 
-    hooks <- backend[["hooks"]]
-    if (hooks) {
-       hook <- getHook("future::launchFuture::begin")
-       hook(backend, future = future, ...)
+    if (isTRUE(backend[["hooks"]])) {
+      for (hook in getHook("future::launchFuture::begin")) {
+        hook(backend, future = future, ...)
+      }
     }
 
     data <- getFutureData(future, mc.cores = 1L, debug = debug)
@@ -229,7 +229,13 @@ launchFuture.MulticoreFutureBackend <- local({
     FutureRegistry(reg, action = "add", future = future, earlySignal = TRUE)
   
     if (debug) mdebugf("%s started", class(future)[1])
-    
+
+    if (isTRUE(backend[["hooks"]])) {
+      for (hook in getHook("future::launchFuture::end")) {
+        hook(backend, future = future, ...)
+      }
+    }
+
     future
   }
 }) ## launchFuture()
