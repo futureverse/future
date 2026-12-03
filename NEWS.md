@@ -137,6 +137,11 @@
    `resolved()` was called before `value()`, or if `value()` was
    called on a list of futures.
 
+ * With journaling enabled (`options(future.journal = TRUE)`),
+   querying `value()` or `result()` on a canceled or interrupted future
+   failed in `journal()` and masked the `FutureCanceledError` /
+   `FutureInterruptError`.
+
 ## Deprecated and Defunct
 
  * Remove internal R option `future.Future.envir.keep`, which was a

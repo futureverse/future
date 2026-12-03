@@ -63,6 +63,17 @@ stopifnot(inherits(jl2, "FutureJournal"), nrow(jl2) == nrow(jl))
 message("*** journal() - list ... DONE")
 
 
+message("*** journal() - canceled future ...")
+
+f_can <- cancel(future(42L, lazy = TRUE))
+res_can <- tryCatch(value(f_can), error = identity)
+stopifnot(inherits(res_can, "FutureCanceledError"))
+j_can <- journal(f_can)
+stopifnot(inherits(j_can, "FutureJournal"), !is.element("evaluate", j_can[["event"]]))
+
+message("*** journal() - canceled future ... DONE")
+
+
 message("*** summary() - FutureJournal ...")
 
 s <- summary(j)

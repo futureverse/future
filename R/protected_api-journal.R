@@ -78,7 +78,7 @@ journal.Future <- function(x, ...) {
   session_uuid <- rep(session_uuid, times = nrow(data))
   
   ## Backward compatibility (until all backends does this)
-  if (!is.element("evaluate", data[["event"]]) && !is.null(x[["result"]])) {
+  if (!is.element("evaluate", data[["event"]]) && inherits(x[["result"]], "FutureResult")) {
     stop_if_not(is.character(session_uuid))
     x <- appendToFutureJournal(x,
          event = "evaluate",
