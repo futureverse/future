@@ -30,6 +30,10 @@
 
 ## Bug Fixes
 
+ * `value()` on a list with `recursive = TRUE` (or `recursive >= 1`)
+   relayed stdout and conditions twice for `Future` elements and
+   signaled a `FutureDroppedError` when `drop = TRUE`.
+
  * Captured conditions were not muffled during evaluation when
    `immediateConditionClasses` was empty.
 

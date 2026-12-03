@@ -825,7 +825,7 @@ value.list <- function(x, idxs = NULL, recursive = 0, reduce = NULL, stdout = TR
             }          
           }
         } else {
-          if (relay) signalConditionsASAP(obj, resignal = FALSE, pos = ii)
+          relay_ok <- relay && signalConditionsASAP(obj, resignal = FALSE, pos = ii)
           value <- obj
           resolved[ii] <- TRUE
           x[ii] <- list(NULL)
@@ -856,17 +856,17 @@ value.list <- function(x, idxs = NULL, recursive = 0, reduce = NULL, stdout = TR
           }
         }
 
-        relay_ok <- relay && signalConditionsASAP(obj, resignal = FALSE, exclude = "error", pos = ii)
-        
-        ## In all other cases, try to resolve
-        resolve(
-          obj,
-          recursive = recursive - 1,
-          result = TRUE,
-          stdout = stdout && relay_ok,
-          signal = signal && relay_ok,
-          sleep = sleep, ...
-        )
+        ## Resolve nested futures recursively, if requested
+        if (recursive > 0 && !is.atomic(value)) {
+          resolve(
+            value,
+            recursive = recursive - 1,
+            result = TRUE,
+            stdout = stdout && relay_ok,
+            signal = signal && relay_ok,
+            sleep = sleep, ...
+          )
+        }
       }
 
       ## Assume resolved at this point
