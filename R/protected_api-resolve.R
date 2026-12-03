@@ -159,12 +159,29 @@ subset_list <- function(x, idxs = NULL) {
   if (is.matrix(idxs)) {
     idxs <- whichIndex(idxs, dim = dim(x), dimnames = dimnames(x))
   }
+
+  if (is.logical(idxs)) {
+    nx <- .length(x)
+    if (anyNA(idxs)) {
+      stop("Logical indices must not contain missing values (NA)")
+    }
+    if (length(idxs) == 1L) {
+      idxs <- if (idxs) seq_len(nx) else integer(0L)
+    } else if (length(idxs) != nx) {
+      stopf("Number of logical indices (%d) does not match the number of elements (%d)", length(idxs), nx)
+    } else {
+      idxs <- which(idxs)
+    }
+    if (length(idxs) == 0L) return(NULL)
+    return(idxs)
+  }
+
   if (length(idxs) > 1L) idxs <- unique(idxs)
 
   if (is.numeric(idxs)) {
     idxs <- as.numeric(idxs)
     nx <- .length(x)
-    if (any(idxs < 1 | idxs > nx)) {
+    if (anyNA(idxs) || any(idxs < 1 | idxs > nx)) {
       stopf("Indices out of range [1,%d]: %s", nx, hpaste(idxs))
     }
   } else {
@@ -496,11 +513,28 @@ subset_listenv <- function(x, idxs = NULL) {
     if (is.matrix(idxs)) {
       idxs <- whichIndex(idxs, dim = dim(x), dimnames = dimnames(x))
     }
+
+    if (is.logical(idxs)) {
+      nx <- length(x)
+      if (anyNA(idxs)) {
+        stop("Logical indices must not contain missing values (NA)")
+      }
+      if (length(idxs) == 1L) {
+        idxs <- if (idxs) seq_len(nx) else integer(0L)
+      } else if (length(idxs) != nx) {
+        stopf("Number of logical indices (%d) does not match the number of elements (%d)", length(idxs), nx)
+      } else {
+        idxs <- which(idxs)
+      }
+      if (length(idxs) == 0L) return(NULL)
+      return(idxs)
+    }
+
     if (length(idxs) > 1L) idxs <- unique(idxs)
 
     if (is.numeric(idxs)) {
       nx <- length(x)
-      if (any(idxs < 1 | idxs > nx)) {
+      if (anyNA(idxs) || any(idxs < 1 | idxs > nx)) {
         stopf("Indices out of range [1,%d]: %s", nx, hpaste(idxs))
       }
     } else {

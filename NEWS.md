@@ -48,6 +48,9 @@
    `Future` ignored `force = FALSE` and always re-relayed stdout and
    conditions.
 
+ * `resolve()` and `value()` on a `list` or `listenv` failed when
+   `idxs` was a logical vector.
+
  * `result()` for the base `Future` class could enter infinite
    recursion if result collections had already been collected.
 
