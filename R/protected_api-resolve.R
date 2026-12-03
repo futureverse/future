@@ -123,7 +123,10 @@ resolve.Future <- function(x, idxs = NULL, recursive = 0, result = FALSE, stdout
     }
     result <- NULL     ## Not needed anymore
 
-    if (stdout) value(future, stdout = TRUE, signal = FALSE)
+    if (stdout && (force || !isTRUE(future[[".stdout_relayed"]]))) {
+      value(future, stdout = TRUE, signal = FALSE)
+      future[[".stdout_relayed"]] <- TRUE
+    }
     if (signal) {
       ## Always signal immediateCondition:s and as soon as possible.
       ## They will always be signaled if they exist.
@@ -136,7 +139,7 @@ resolve.Future <- function(x, idxs = NULL, recursive = 0, result = FALSE, stdout
       signalImmediateConditions(future, include = immediateConditionClasses)
 
       ## Signal all other types of condition
-      signalConditions(future, exclude = immediateConditionClasses, resignal = TRUE, force = TRUE)
+      signalConditions(future, exclude = immediateConditionClasses, resignal = force)
     }
   } else {
     if (debug) msg <- sprintf("%s (result was not collected)", msg)
@@ -265,15 +268,36 @@ resolve.list <- function(x, idxs = NULL, recursive = 0, result = FALSE, stdout =
 
         relay_ok <- relay && signalConditionsASAP(obj, resignal = FALSE, pos = ii)
 
-        ## In all other cases, try to resolve
-        if (debug) mdebug_push("resolve(obj, ...) ...")
-        resolve(obj,
-                recursive = recursive - 1,
-                result = result,
-                stdout = stdout && relay_ok,
-                signal = signal && relay_ok,
-                sleep = sleep, ...)
-        if (debug) mdebug_pop()
+        ## Resolve nested futures recursively, if requested
+        if (recursive > 0) {
+          if (inherits(obj, "Future")) {
+            if (result && inherits(obj[["result"]], "FutureResult")) {
+              val <- obj[["result"]][["value"]]
+              if (!is.atomic(val)) {
+                if (debug) mdebug_push("resolve(val, ...) ...")
+                resolve(val,
+                        recursive = recursive - 1,
+                        result = result,
+                        stdout = stdout && relay_ok,
+                        signal = signal && relay_ok,
+                        force = force,
+                        sleep = sleep, ...)
+                if (debug) mdebug_pop()
+              }
+              val <- NULL
+            }
+          } else {
+            if (debug) mdebug_push("resolve(obj, ...) ...")
+            resolve(obj,
+                    recursive = recursive - 1,
+                    result = result,
+                    stdout = stdout && relay_ok,
+                    signal = signal && relay_ok,
+                    force = force,
+                    sleep = sleep, ...)
+            if (debug) mdebug_pop()
+          }
+        }
       }
 
       ## Check if resolved
@@ -411,13 +435,32 @@ resolve.environment <- function(x, idxs = NULL, recursive = 0, result = FALSE, s
 
         relay_ok <- relay && signalConditionsASAP(obj, resignal = FALSE, pos = ii)
 
-        ## In all other cases, try to resolve
-        resolve(obj,
-                recursive = recursive - 1,
-                result = result,
-                stdout = stdout && relay_ok,
-                signal = signal && relay_ok,
-                sleep = sleep, ...)
+        ## Resolve nested futures recursively, if requested
+        if (recursive > 0) {
+          if (inherits(obj, "Future")) {
+            if (result && inherits(obj[["result"]], "FutureResult")) {
+              val <- obj[["result"]][["value"]]
+              if (!is.atomic(val)) {
+                resolve(val,
+                        recursive = recursive - 1,
+                        result = result,
+                        stdout = stdout && relay_ok,
+                        signal = signal && relay_ok,
+                        force = force,
+                        sleep = sleep, ...)
+              }
+              val <- NULL
+            }
+          } else {
+            resolve(obj,
+                    recursive = recursive - 1,
+                    result = result,
+                    stdout = stdout && relay_ok,
+                    signal = signal && relay_ok,
+                    force = force,
+                    sleep = sleep, ...)
+          }
+        }
       }
 
       ## Assume resolved at this point
@@ -560,13 +603,32 @@ resolve.listenv <- function(x, idxs = NULL, recursive = 0, result = FALSE, stdou
 
         relay_ok <- relay && signalConditionsASAP(obj, resignal = FALSE, pos = ii)
 
-        ## In all other cases, try to resolve
-        resolve(obj,
-                recursive = recursive - 1,
-                result = result,
-                stdout = stdout && relay_ok,
-                signal = signal && relay_ok,
-                sleep = sleep, ...)
+        ## Resolve nested futures recursively, if requested
+        if (recursive > 0) {
+          if (inherits(obj, "Future")) {
+            if (result && inherits(obj[["result"]], "FutureResult")) {
+              val <- obj[["result"]][["value"]]
+              if (!is.atomic(val)) {
+                resolve(val,
+                        recursive = recursive - 1,
+                        result = result,
+                        stdout = stdout && relay_ok,
+                        signal = signal && relay_ok,
+                        force = force,
+                        sleep = sleep, ...)
+              }
+              val <- NULL
+            }
+          } else {
+            resolve(obj,
+                    recursive = recursive - 1,
+                    result = result,
+                    stdout = stdout && relay_ok,
+                    signal = signal && relay_ok,
+                    force = force,
+                    sleep = sleep, ...)
+          }
+        }
       }
 
       ## Assume resolved at this point

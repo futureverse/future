@@ -34,6 +34,12 @@
    relayed stdout and conditions twice for `Future` elements and
    signaled a `FutureDroppedError` when `drop = TRUE`.
 
+ * `resolve()` on a `list`, `environment`, or `listenv` with
+   `recursive >= 1` (or `recursive = TRUE`) relayed stdout and
+   conditions twice for `Future` elements. Also, `resolve()` on a
+   `Future` ignored `force = FALSE` and always re-relayed stdout and
+   conditions.
+
  * Captured conditions were not muffled during evaluation when
    `immediateConditionClasses` was empty.
 

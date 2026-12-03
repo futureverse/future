@@ -309,6 +309,75 @@ x <- resolve(x)
 message("*** resolve() - globals with non-trustful length() ... DONE")
 
 
+message("*** resolve() - recursive and force relaying ...")
+
+local({
+  oopts <- options(future.debug = FALSE)
+  on.exit(options(oopts))
+  plan(sequential)
+
+  ## resolve() on containers with recursive >= 1 must not double-relay
+  for (kind in c("list", "environment", "listenv")) {
+    f <- future({ cat("HELLO\n"); warning("WARN"); 42L })
+    x <- switch(kind,
+      list = list(a = f),
+      environment = { e <- new.env(parent = emptyenv()); e$a <- f; e },
+      listenv = { le <- listenv(); le$a <- f; le }
+    )
+    warns <- character(0L)
+    out <- capture.output({
+      withCallingHandlers({
+        y <- resolve(x, recursive = 1, stdout = TRUE, signal = TRUE)
+      }, warning = function(w) {
+        warns <<- c(warns, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      })
+    })
+    stopifnot(
+      identical(out, "HELLO"),
+      identical(warns, "WARN")
+    )
+  }
+
+  ## resolve.Future() honors force = FALSE vs force = TRUE
+  f <- future({ cat("OUT\n"); warning("W1"); 42L })
+  warns1 <- character(0L)
+  out1 <- capture.output({
+    withCallingHandlers({
+      y <- resolve(f, stdout = TRUE, signal = TRUE, force = FALSE)
+    }, warning = function(w) {
+      warns1 <<- c(warns1, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    })
+  })
+  stopifnot(identical(out1, "OUT"), identical(warns1, "W1"))
+
+  warns2 <- character(0L)
+  out2 <- capture.output({
+    withCallingHandlers({
+      y <- resolve(f, stdout = TRUE, signal = TRUE, force = FALSE)
+    }, warning = function(w) {
+      warns2 <<- c(warns2, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    })
+  })
+  stopifnot(length(out2) == 0L, length(warns2) == 0L)
+
+  warns3 <- character(0L)
+  out3 <- capture.output({
+    withCallingHandlers({
+      y <- resolve(f, stdout = TRUE, signal = TRUE, force = TRUE)
+    }, warning = function(w) {
+      warns3 <<- c(warns3, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    })
+  })
+  stopifnot(identical(out3, "OUT"), identical(warns3, "W1"))
+})
+
+message("*** resolve() - recursive and force relaying ... DONE")
+
+
 message("*** resolved() - default ...")
 
 res <- resolved(42L)
