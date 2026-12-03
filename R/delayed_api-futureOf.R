@@ -51,7 +51,7 @@ futureOf <- function(var = NULL, envir = parent.frame(), mustExist = TRUE, defau
   } else {
     ## names(x) is only supported in R (>= 3.2.0)
     vars <- ls(envir = envir, all.names = TRUE)
-    vars <- grep("^.future_", vars, invert = TRUE, value = TRUE)
+    vars <- grep("^[.]future_", vars, invert = TRUE, value = TRUE)
     res <- lapply(vars, FUN = function(var) {
       target <- parse_env_subset(var, envir = envir, substitute = FALSE)
       get_future(target, mustExist = FALSE, default = default)
