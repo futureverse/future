@@ -45,8 +45,10 @@ launchFuture.SequentialFutureBackend <- function(backend, future, ...) {
   future[["backend"]] <- backend
 
   ## Inherit 'earlySignal' from backend?
-  earlySignal <- backend[["earlySignal"]]
-  if (!is.null(earlySignal)) future[["earlySignal"]] <- earlySignal
+  if (is.null(future[["earlySignal"]])) {
+    earlySignal <- backend[["earlySignal"]]
+    if (!is.null(earlySignal)) future[["earlySignal"]] <- earlySignal
+  }
 
   ## Launch future
   future[["state"]] <- "running"

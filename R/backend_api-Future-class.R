@@ -616,10 +616,14 @@ run.Future <- function(future, ...) {
     future2 <- tryCatch({
       launchFuture(backend, future = future)
     }, FutureError = function(ex) {
-      future[["state"]] <- "failed"
+      if (future[["state"]] != "finished") future[["state"]] <- "failed"
       ## Known error caught by the future backend
       stop(ex)
     }, error = function(ex) {
+      ## Early-signaled runtime error from an already-finished future
+      if (future[["state"]] == "finished") {
+        stop(ex)
+      }
       ## Unexpected error
       msg <- conditionMessage(ex)
       label <- sQuoteLabel(future)

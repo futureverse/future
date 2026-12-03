@@ -72,6 +72,10 @@ result.Future <- function(future, ...) {
   future[["actions"]] <- c(future[["actions"]], "result")
   
   if (future[["state"]] == "created") {
+    ## Make sure that run() does not signal errors
+    earlySignal <- future[["earlySignal"]]
+    future[["earlySignal"]] <- FALSE
+    on.exit(future[["earlySignal"]] <- earlySignal, add = TRUE)
     future <- run(future)
   }
 

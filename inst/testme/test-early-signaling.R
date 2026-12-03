@@ -31,7 +31,14 @@ if (!identical(getOption("future.plan.earlySignal"), "defunct")) {
   ## plan(..., earlySignal = TRUE) is deprecated as of future (> 1.68.0)
   plan(sequential, earlySignal = TRUE)
   f <- tryCatch(future({ stop("bang!") }), error = identity)
-  stopifnot(inherits(f, "error"))
+  stopifnot(inherits(f, "error"), !inherits(f, "FutureLaunchError"),
+            grepl("bang!", conditionMessage(f)))
+
+  ## result() on a lazy sequential future with earlySignal = TRUE must return
+  ## the FutureResult without signaling the error
+  f_res <- future({ stop("bang!") }, lazy = TRUE)
+  res_obj <- result(f_res)
+  stopifnot(inherits(res_obj, "FutureResult"), identical(f_res[["state"]], "finished"))
   
   message("- with lazy evaluation ...")
   
