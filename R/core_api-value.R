@@ -759,6 +759,9 @@ value.list <- function(x, idxs = NULL, recursive = 0, reduce = NULL, stdout = TR
             if (failed) {
               if (debug) mdebugf_push("signal %s ...", class(value)[1])
 
+              ## Exclude the already-handled failing future from remaining futures
+              x[ii] <- list(NULL)
+
               if (debug) mdebug_push("futures(x) ...")
               y <- futures(x)
               if (debug) mdebug_pop()
@@ -788,6 +791,14 @@ value.list <- function(x, idxs = NULL, recursive = 0, reduce = NULL, stdout = TR
                 tryCatch(resolve(f, result = TRUE, stdout = stdout, signal = signal, force = !drop), error = identity)
               }
               if (debug) mdebug_pop()
+
+              ## Flush any queued stdout/conditions (e.g. from the failing future
+              ## if an earlier future was still running when it failed)
+              if (inorder && (relay || (force && !drop))) {
+                if (debug) mdebugf_push("Relaying remaining futures ...")
+                tryCatch(signalConditionsASAP(resignal = FALSE, exclude = "error", pos = 0L), error = identity)
+                if (debug) mdebug_pop()
+              }
 
               if (debug) {
                 mdebugf("stop(value) in 3, 2, 1 ...")

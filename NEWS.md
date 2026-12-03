@@ -42,6 +42,9 @@
    relayed stdout and conditions twice for `Future` elements and
    signaled a `FutureDroppedError` when `drop = TRUE`.
 
+ * `value()` on a list relayed stdout and warnings of a failing future
+   twice before signaling its error.
+
  * `resolve()` on a `list`, `environment`, or `listenv` with
    `recursive >= 1` (or `recursive = TRUE`) relayed stdout and
    conditions twice for `Future` elements. Also, `resolve()` on a
