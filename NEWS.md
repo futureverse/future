@@ -34,6 +34,10 @@
    object from `globals` if another attached package further down the
    search path exported a symbol with the same name.
 
+ * `validateFutureGlobals()` for `FutureBackend` failed with
+   `argument is of length zero` when `maxSizeOfObjects` was finite and
+   `globals` lacked a `"total_size"` attribute.
+
  * `value()` on a list with `recursive = TRUE` (or `recursive >= 1`)
    relayed stdout and conditions twice for `Future` elements and
    signaled a `FutureDroppedError` when `drop = TRUE`.

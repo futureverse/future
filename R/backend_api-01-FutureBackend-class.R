@@ -328,8 +328,8 @@ validateFutureGlobals.FutureBackend <- function(backend, future, ..., debug = FA
   }
       
   ## Calculate the total size of globals, unless already done
-  total_size <- attr(globals, "total_size")
-  if (is.na(total_size)) {
+  total_size <- attr(globals, "total_size", exact = TRUE)
+  if (is.null(total_size) || is.na(total_size)) {
     sizes <- lapply(globals, FUN = objectSize)
     sizes <- unlist(sizes, use.names = TRUE)
     total_size <- sum(sizes, na.rm = TRUE)
