@@ -61,18 +61,11 @@ result.Future <- function(future, ...) {
   result <- future[["result"]]
   if (!is.null(result)) {
     result <- discardResultOfCanceledFuture(future, result)
-
-    ## A canceled future has no conditions to signal
-    if (inherits(result, "FutureCanceledError")) stop(result)
+    if (inherits(result, "FutureError")) stop(result)
 
     ## Assert result is for the expected future
     assertFutureResult(future)
-    
-    ## Always signal immediateCondition:s and as soon as possible.
-    ## They will always be signaled if they exist.
-    signalImmediateConditions(future)
 
-    if (inherits(result, "FutureError")) stop(result)
     return(result)
   }
 

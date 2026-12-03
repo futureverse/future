@@ -40,6 +40,9 @@
    `Future` ignored `force = FALSE` and always re-relayed stdout and
    conditions.
 
+ * `result()` for the base `Future` class could enter infinite
+   recursion if result collections had already been collected.
+
  * Captured conditions were not muffled during evaluation when
    `immediateConditionClasses` was empty.
 
