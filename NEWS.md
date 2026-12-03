@@ -30,12 +30,6 @@
 
 ## Bug Fixes
 
- * `cancel()` on a `listenv` or `environment` evaluated `%<-%` future
-   assignments (promises) instead of canceling them, and returned a
-   `list` instead of returning the input container invisibly.
-   `cancel()` on a `list` with attributes (e.g. a list-matrix) also
-   dropped attributes on its return value.
-
  * Captured conditions were not muffled during evaluation when
    `immediateConditionClasses` was empty.
 
@@ -111,9 +105,19 @@
    `FutureInterruptError` was returned from the worker, leaking a
    worker slot in `nbrOfFreeWorkers()`.
 
+ * `cancel()` on a `listenv` or `environment` evaluated `%<-%` future
+   assignments (promises) instead of canceling them, and returned a
+   `list` instead of returning the input container invisibly.
+   `cancel()` on a `list` with attributes (e.g. a list-matrix) also
+   dropped attributes on its return value.
+
  * Calling `result()` on a canceled `MulticoreFuture` overwrote its
    internal state from `"canceled"` to `"interrupted"` and signaled a
    `FutureInterruptError` instead of a `FutureCanceledError`.
+
+ * `reset()` and `resolved()` on an `environment` containing hidden
+   variables threw an error (`'names' attribute [...]  must be the
+   same length as the vector [...]`).
 
  * A `cluster` or `multisession` future that failed to launch would
    occupy a worker slot in `nbrOfFreeWorkers()` indefinitely, if
