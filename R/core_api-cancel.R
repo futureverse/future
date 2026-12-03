@@ -93,17 +93,23 @@ cancel.default <- function(x, ...) {
 
 #' @export
 cancel.list <- function(x, ...) {
-  invisible(lapply(x, FUN = cancel, ...))
+  void <- lapply(x, FUN = cancel, ...)
+  invisible(x)
 }
 
 #' @export
-cancel.listenv <- cancel.list
+cancel.listenv <- function(x, ...) {
+  fs <- futures(x)
+  void <- lapply(as.list(fs, all.names = TRUE), FUN = cancel, ...)
+  invisible(x)
+}
 
 
-#' @importFrom listenv as.listenv
 #' @export
 cancel.environment <- function(x, ...) {
-  invisible(cancel(as.listenv(x), ...))
+  fs <- futures(x)
+  void <- lapply(as.list(fs, all.names = TRUE), FUN = cancel, ...)
+  invisible(x)
 }
 
 

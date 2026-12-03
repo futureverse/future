@@ -30,6 +30,12 @@
 
 ## Bug Fixes
 
+ * `cancel()` on a `listenv` or `environment` evaluated `%<-%` future
+   assignments (promises) instead of canceling them, and returned a
+   `list` instead of returning the input container invisibly.
+   `cancel()` on a `list` with attributes (e.g. a list-matrix) also
+   dropped attributes on its return value.
+
  * Captured conditions were not muffled during evaluation when
    `immediateConditionClasses` was empty.
 
