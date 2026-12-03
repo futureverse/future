@@ -1416,9 +1416,10 @@ getPsockImmediateConditionHandler <- local({
       parallel_sendData <- get("sendData", mode = "function", envir = ns)
 
       ## Find the 'master' argument of the worker's {slave,work}Loop()
-      envir <- sys.frame(frame)
+      nframes <- sys.nframe()
       master <- NULL
-      while (!identical(envir, .GlobalEnv) && !identical(envir, emptyenv())) {
+      while (frame <= nframes) {
+        envir <- sys.frame(frame)
         if (exists("master", mode = "list", envir = envir, inherits = FALSE)) {
           master <- get("master", mode = "list", envir = envir, inherits = FALSE)
           if (inherits(master, c("SOCKnode", "SOCK0node"))) {
@@ -1430,12 +1431,11 @@ getPsockImmediateConditionHandler <- local({
           }
         }
         frame <- frame + 1L
-        envir <- sys.frame(frame)
       }
-    }  
+    }
 
     ## Failed to locate 'master' or 'parallel:::sendData()',
-    ## so just ignore immedicate conditions
+    ## so just ignore immediate conditions
     sendCondition <<- function(cond) NULL
   }
 }) ## getPsockImmediateConditionHandler()

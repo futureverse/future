@@ -55,4 +55,10 @@ if ("makeClusterSequential" %in% getNamespaceExports("parallelly")) {
 plan(sequential)
 options(oopts)
 
+## getPsockImmediateConditionHandler() falls back cleanly when no PSOCK
+## 'master' object exists on the call stack (instead of throwing an
+## out-of-bounds sys.frame() error)
+handler <- future:::getPsockImmediateConditionHandler()
+stopifnot(is.function(handler), is.null(handler(cond)))
+
 message("*** immediateCondition:s without a relay handler ... DONE")
