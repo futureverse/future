@@ -372,7 +372,7 @@ getGlobalsAndPackages <- function(expr, envir = parent.frame(), tweak = tweakExp
       pkg <- gsub("^package:", "", pkg)
       if (pkg %in% pkgs) {
         ## Only drop exported objects
-        if (exists(name, envir = asPkgEnvironment(pkg)))
+        if (exists(name, envir = asPkgEnvironment(pkg), inherits = FALSE))
           keep[name] <- FALSE
       }
     }
