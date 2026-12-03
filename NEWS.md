@@ -124,6 +124,9 @@
    cluster threw an error (`attempt to select less than one element in
    integerOneIndex`).
 
+ * Calling `clusterExport()` on a `makeClusterFuture()` cluster
+   silently dropped variables whose value was `NULL`.
+
  * Internal `FutureRegistry` failed with a "Cannot reset a running
    future" error when collecting a future whose backend signaled a
    `FutureError` or `FutureInterruptError` without first updating the

@@ -313,7 +313,7 @@ sendData.FutureNode <- function(node, data) {
         ## Append <name>=<value> to 'exports'
         name <- args[[1]]
         value <- args[[2]]
-        exports[[name]] <- value
+        exports[name] <- list(value)
         cluster_env[["exports"]] <- exports
       }
 
