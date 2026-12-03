@@ -196,3 +196,15 @@ local({
 })
 
 message("*** FutureBackend(hooks = TRUE) ... DONE")
+
+
+message("*** makeFutureBackend() preserves NULL tweaked arguments ...")
+
+local({
+  on.exit(plan(sequential))
+  plan(multisession, workers = 2L, rscript_libs = NULL)
+  backend <- plan("backend")
+  stopifnot("rscript_libs" %in% names(backend), is.null(backend[["rscript_libs"]]))
+})
+
+message("*** makeFutureBackend() preserves NULL tweaked arguments ... DONE")

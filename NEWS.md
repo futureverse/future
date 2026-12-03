@@ -75,6 +75,10 @@
    future. This regression was introduced in **future** 1.76.0
    (2026-09-23).
 
+ * Tweaking a future strategy argument to `NULL` (e.g.
+   `plan(multisession, rscript_libs = NULL)`) was silently dropped by
+   `makeFutureBackend()`.
+
  * `immediateCondition` conditions were never relayed for future
    backends that do not relay such conditions as soon as possible,
    e.g. `future.mirai::mirai_cluster` and `cluster` with R option

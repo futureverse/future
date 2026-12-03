@@ -271,7 +271,7 @@ makeFutureBackend <- function(evaluator, ..., debug = FALSE) {
   }
 
   ## Merge tweaked arguments and future-backend evaluator arguments
-  for (name in names(args2)) args[[name]] <- args2[[name]]
+  for (name in names(args2)) args[name] <- list(args2[[name]])
   if (debug) {
     mdebugf("Arguments passed to the future-backend factory: [n=%d]", length(args))
     mstr(args)
