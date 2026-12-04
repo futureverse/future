@@ -85,7 +85,6 @@ FutureRegistry <- local({
           if (debug) mdebugf_pop()
           stop(ex)
         }, FutureInterruptError = function(ex) {
-          if (debug) mdebugf_pop()
           ## At a minimum, reset the future
           if (future[["state"]] %in% c("submitted", "running")) {
             future[["state"]] <- "interrupted"
@@ -94,7 +93,6 @@ FutureRegistry <- local({
           msg <- sprintf("[FUTURE INTERRUPTED]: Caught %s with error message: %s", class(ex)[1], conditionMessage(ex))
           warning(msg, call. = TRUE, immediate. = TRUE)
         }, FutureError = function(ex) {
-          if (debug) mdebugf_pop()
           ## At a minimum, reset the future
           if (future[["state"]] %in% c("submitted", "running")) {
             future[["state"]] <- "failed"

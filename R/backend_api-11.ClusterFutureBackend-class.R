@@ -459,7 +459,7 @@ nbrOfFreeWorkers.ClusterFutureBackend <- function(evaluator, ...) {
   Sys.unsetenv("R_FUTURE_PLAN")
   on.exit({
     if (!is.na(oenv)) Sys.setenv(R_FUTURE_PLAN = oenv)
-  })
+  }, add = TRUE)
   
   args <- list(...)
   
