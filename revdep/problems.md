@@ -11,7 +11,53 @@ Run `revdepcheck::revdep_details(, "altdoc")` for more info
 *   checking for non-standard things in the check directory ... NOTE
      ```
      Found the following files/directories:
-       ‘testpkgaf02769874c60’
+       ‘testpkg252dc814230fed’
+     ```
+
+# batchtools (0.9.18)
+
+* GitHub: <https://github.com/mlr-org/batchtools>
+* Email: <mailto:michellang@gmail.com>
+* GitHub mirror: <https://github.com/cran/batchtools>
+
+Run `revdepcheck::revdep_details(, "batchtools")` for more info
+
+## In both
+
+*   checking dependencies in R code ... NOTE
+     ```
+     ...
+     dev3.wynton.ucsf.edu:pid2492673.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid2492673: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid2492673.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid2492673.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     --------------------------------------------------------------------------
+     No OpenFabrics connection schemes reported that they were able to be
+     used on a specific port.  As such, the openib BTL (OpenFabrics
+     support) will be disabled for this port.
+     
+       Local host:           dev3
+       Local device:         mlx5_0
+       Local port:           1
+       CPCs attempted:       rdmacm, udcm
+     --------------------------------------------------------------------------
+     dev3.wynton.ucsf.edu:pid2492673: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid2492673.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid2492673.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     --------------------------------------------------------------------------
+     Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
+     unusual; your job may behave unpredictably (and/or abort) after this.
+     
+       Local host: dev3
+       Location: mtl_ofi_component.c:513
+       Error: Invalid argument (22)
+     --------------------------------------------------------------------------
+     ```
+
+*   checking for detritus in the temp directory ... NOTE
+     ```
+     Found the following files/directories:
+       ‘ompi.dev3.34002’
      ```
 
 # bayesian (1.0.1)
@@ -35,7 +81,7 @@ Run `revdepcheck::revdep_details(, "bayesian")` for more info
      manual.
      ```
 
-# ceRNAnetsim (1.24.0)
+# ceRNAnetsim (1.26.0)
 
 * GitHub: <https://github.com/selcenari/ceRNAnetsim>
 * Email: <mailto:selcenarii@gmail.com>
@@ -73,7 +119,7 @@ Run `revdepcheck::revdep_details(, "ceRNAnetsim")` for more info
        perturbed_count
      ```
 
-# chevreulShiny (1.4.0)
+# chevreulShiny (1.6.0)
 
 * GitHub: <https://github.com/cobriniklab/chevreulShiny>
 * Email: <mailto:kevin.stachelek@gmail.com>
@@ -87,12 +133,40 @@ Run `revdepcheck::revdep_details(, "chevreulShiny")` for more info
      License stub is invalid DCF.
      ```
 
-# ChromSCape (1.22.0)
+# ChromSCape (1.24.0)
 
 * GitHub: <https://github.com/vallotlab/ChromSCape>
 * Email: <mailto:pacome.pr@gmail.com>
 
 Run `revdepcheck::revdep_details(, "ChromSCape")` for more info
+
+## Newly fixed
+
+*   checking examples ... ERROR
+     ```
+     Running examples in ‘ChromSCape-Ex.R’ failed
+     The error most likely occurred in:
+     
+     > ### Name: enrich_TF_ChEA3_scExp
+     > ### Title: Find the TF that are enriched in the differential genes using
+     > ###   ChEA3 database
+     > ### Aliases: enrich_TF_ChEA3_scExp
+     > 
+     > ### ** Examples
+     > 
+     > data("scExp")
+     > 
+     > scExp = enrich_TF_ChEA3_scExp(
+     +  scExp,
+     +  qval.th = 0.01,
+     +  logFC.th = 1,
+     +  min.percent = 0.01)
+     TF enrichment for C1...
+     No encoding supplied: defaulting to UTF-8.
+     Error in results[, -1] : incorrect number of dimensions
+     Calls: enrich_TF_ChEA3_scExp -> enrich_TF_ChEA3_genes
+     Execution halted
+     ```
 
 ## In both
 
@@ -160,7 +234,7 @@ Run `revdepcheck::revdep_details(, "conformalInference.fd")` for more info
      manual.
      ```
 
-# CrcBiomeScreen (1.0.0)
+# CrcBiomeScreen (1.2.0)
 
 * GitHub: <https://github.com/omicsForestry/CrcBiomeScreen>
 * Email: <mailto:ngzh5554@leeds.ac.uk>
@@ -169,10 +243,15 @@ Run `revdepcheck::revdep_details(, "CrcBiomeScreen")` for more info
 
 ## In both
 
-*   checking for non-standard things in the check directory ... NOTE
+*   checking package subdirectories ... NOTE
      ```
-     Found the following files/directories:
-       ‘roc.curve.rf.RF_TSS_toydata_Validation.pdf’
+     Problems with news in ‘NEWS.md’:
+       Cannot extract version info from the following section titles:
+         Overview
+         New Features
+         Documentation and Testing
+         Technical and Compliance Updates
+         Future Plans
      ```
 
 # cSEM (0.7.1)
@@ -189,6 +268,27 @@ Run `revdepcheck::revdep_details(, "cSEM")` for more info
      ```
      Namespace in Imports field not imported from: ‘Rdpack’
        All declared Imports should be used.
+     ```
+
+# doppelgangR (1.42.0)
+
+* GitHub: <https://github.com/lwaldron/doppelgangR>
+* Email: <mailto:lwaldron.research@gmail.com>
+
+Run `revdepcheck::revdep_details(, "doppelgangR")` for more info
+
+## In both
+
+*   checking package subdirectories ... NOTE
+     ```
+     Found the following CITATION file in a non-standard place:
+       CITATION.cff
+     Most likely ‘inst/CITATION’ should be used instead.
+     ```
+
+*   checking Rd files ... NOTE
+     ```
+     checkRd: (-1) mst.mle.Rd:118: Escaped LaTeX specials: \&
      ```
 
 # envi (1.0.1)
@@ -208,7 +308,7 @@ Run `revdepcheck::revdep_details(, "envi")` for more info
      See ‘/scratch/henrik/revdep/future/checks/envi/new/envi.Rcheck/00install.out’ for details.
      ```
 
-# flowGraph (1.20.0)
+# flowGraph (1.22.0)
 
 * GitHub: <https://github.com/aya49/flowGraph>
 * Email: <mailto:aya43@sfu.ca>
@@ -245,7 +345,7 @@ Run `revdepcheck::revdep_details(, "flowGraph")` for more info
        ‘temp’ ‘tmp’
      ```
 
-# future.batchtools (0.31.0)
+# future.batchtools (0.32.0)
 
 * GitHub: <https://github.com/futureverse/future.batchtools>
 * Email: <mailto:henrikb@braju.com>
@@ -311,7 +411,156 @@ Run `revdepcheck::revdep_details(, "googleTagManageR")` for more info
        All declared Imports should be used.
      ```
 
-# infercnv (1.28.0)
+# GSVA (3.0.4)
+
+* GitHub: <https://github.com/rcastelo/GSVA>
+* Email: <mailto:robert.castelo@upf.edu>
+
+Run `revdepcheck::revdep_details(, "GSVA")` for more info
+
+## In both
+
+*   checking examples ... ERROR
+     ```
+     ...
+     ℹ Reading the metadata of '/scratch/hb/Rtmp39dvBa/working_dir/RtmppDjonv/file23db4d161f9590.h5'
+     ℹ Restored a SummarizedExperiment object with 10 rows and 30 columns
+     > 
+     > ## check that the loaded ranks provide the
+     > ## same scores as the original ranks
+     > loaded_es <- gsvaColScores(loaded_gsvacolranks)
+     ℹ GSVA version 3.0.4
+     ℹ GSVA dense (classical) algorithm
+     ℹ Maximum available memory of the job (90%): 43.200 GiB
+     ℹ Calculations with on-disk input data loaded in main memory fit in the maximum available main memory
+     ℹ Loading input expression data into main memory
+     ✔ Calculations finished
+     > identical(es, loaded_es)
+     [1] TRUE
+     > 
+     > ## the same using Apache Parquet files
+     > if (requireNamespace("arrow", quietly=TRUE)) {
+     +     ranksfile <- tempfile(fileext=".parquet")
+     +     saveParquetGSVA(gsvacolranks, ranksfile)
+     +     loaded_gsvacolranks <- loadParquetGSVA(ranksfile)
+     +     loaded_es <- gsvaColScores(loaded_gsvacolranks)
+     +     all.equal(es, loaded_es, check.attributes=FALSE)
+     + }
+     Error: NotImplemented: Support for codec 'zstd' not built
+     Execution halted
+     ```
+
+*   checking tests ...
+     ```
+     ...
+       
+       ERROR in test_parquetduckdbbackend: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_parquetreplacefile: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_parquetserialization: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_serializationpaths: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_serializationscoresandeset: Error : NotImplemented: Support for codec 'zstd' not built
+       
+       Test files with failing tests
+       
+          test_mapReduce.R 
+            test_mapReduceParquet 
+            test_mapReduceRedo 
+            test_mapReduceScoresOutput 
+       
+          test_serialization.R 
+            test_parquetduckdbbackend 
+            test_parquetreplacefile 
+            test_parquetserialization 
+            test_serializationpaths 
+            test_serializationscoresandeset 
+       
+       
+       Error in BiocGenerics:::testPackage("GSVA") : 
+         unit tests failed for package GSVA
+       Execution halted
+     ```
+
+# gtfs2emis (0.1.2)
+
+* GitHub: <https://github.com/ipeaGIT/gtfs2emis>
+* Email: <mailto:joao.bazzo@gmail.com>
+* GitHub mirror: <https://github.com/cran/gtfs2emis>
+
+Run `revdepcheck::revdep_details(, "gtfs2emis")` for more info
+
+## In both
+
+*   checking re-building of vignette outputs ... ERROR
+     ```
+     ...
+     [WARNING] Deprecated: --mathjax. Use --math-method=mathjax[:URL] instead.
+     --- finished re-building ‘gtfs2emis_fleet_data.Rmd’
+     
+     --- re-building ‘gtfs2emis_intro_vignette.Rmd’ using rmarkdown
+     [WARNING] Deprecated: --mathjax. Use --math-method=mathjax[:URL] instead.
+     --- finished re-building ‘gtfs2emis_intro_vignette.Rmd’
+     
+     --- re-building ‘gtfs2emis_non_exhaust_ef.Rmd’ using rmarkdown
+     
+     Quitting from gtfs2emis_non_exhaust_ef.Rmd:253-282 [unnamed-chunk-7]
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     <error/rlang_error>
+     Error in `setDT()`:
+     ! could not find function "setDT"
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     
+     Error: processing vignette 'gtfs2emis_non_exhaust_ef.Rmd' failed with diagnostics:
+     could not find function "setDT"
+     --- failed re-building ‘gtfs2emis_non_exhaust_ef.Rmd’
+     
+     SUMMARY: processing the following file failed:
+       ‘gtfs2emis_non_exhaust_ef.Rmd’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
+# important (0.2.1)
+
+* GitHub: <https://github.com/tidymodels/important>
+* Email: <mailto:max@posit.co>
+* GitHub mirror: <https://github.com/cran/important>
+
+Run `revdepcheck::revdep_details(, "important")` for more info
+
+## In both
+
+*   checking tests ...
+     ```
+     ...
+         'test-step_predictor_desirability.R:207:1',
+         'test-step_predictor_desirability.R:213:1',
+         'test-step_predictor_desirability.R:241:1',
+         'test-step_predictor_retain.R:118:1', 'test-step_predictor_retain.R:151:1',
+         'test-step_predictor_retain.R:195:1', 'test-step_predictor_retain.R:204:1'
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Error ('test-step_predictor_best.R:13:3'): step works ───────────────────────
+       Error in `eval(code, test_env)`: attempt to apply non-function
+       ── Error ('test-step_predictor_desirability.R:15:3'): step works ───────────────
+       Error in `S7::S7_dispatch()`: attempt to apply non-function
+       Backtrace:
+           ▆
+        1. ├─dplyr::mutate(...) at test-step_predictor_desirability.R:15:3
+        2. └─filtro::fill_safe_values(...)
+        3.   └─S7::S7_dispatch()
+       ── Error ('test-step_predictor_retain.R:12:3'): step works ─────────────────────
+       Error in `eval(code, test_env)`: attempt to apply non-function
+       ── Error ('test-step_predictor_retain.R:101:3'): allows for one score ──────────
+       Error in `eval(code, test_env)`: attempt to apply non-function
+       
+       [ FAIL 4 | WARN 0 | SKIP 24 | PASS 234 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+# infercnv (1.30.0)
 
 * GitHub: <https://github.com/broadinstitute/inferCNV>
 * Email: <mailto:cgeorges@broadinstitute.org>
@@ -333,7 +582,7 @@ Run `revdepcheck::revdep_details(, "infercnv")` for more info
             |                                                                                                                                                                                                                     ^
      ```
 
-# InPAS (2.20.0)
+# InPAS (2.22.0)
 
 * Email: <mailto:jou@morgridge.org>
 
@@ -341,32 +590,10 @@ Run `revdepcheck::revdep_details(, "InPAS")` for more info
 
 ## In both
 
-*   checking dependencies in R code ... NOTE
-     ```
-     There are ::: calls to the package's namespace in its code. A package
-       almost never needs to use ::: for its own objects:
-       ‘adjust_distalCPs’ ‘adjust_proximalCPs’ ‘adjust_proximalCPsByNBC’
-       ‘adjust_proximalCPsByPWM’ ‘calculate_mse’ ‘find_valleyBySpline’
-       ‘get_PAscore’ ‘get_PAscore2’ ‘remove_convergentUTR3s’
-       ‘search_distalCPs’ ‘search_proximalCPs’
-     ```
-
 *   checking Rd metadata ... NOTE
      ```
      Invalid package aliases in Rd file 'InPAS.Rd':
        ‘-package’
-     ```
-
-*   checking Rd \usage sections ... NOTE
-     ```
-     Documented arguments not in \usage in Rd file 'get_UTR3TotalCov.Rd':
-       ‘gcCompensationensation’
-     
-     Functions with \usage entries need to have the appropriate \alias
-     entries, and all their arguments documented.
-     The \usage entries must correspond to syntactically valid R code.
-     See chapter ‘Writing R documentation files’ in the ‘Writing R
-     Extensions’ manual.
      ```
 
 # ivmte (1.4.0)
@@ -388,7 +615,7 @@ Run `revdepcheck::revdep_details(, "ivmte")` for more info
             |                                               ^
      ```
 
-# MAI (1.18.0)
+# MAI (1.20.0)
 
 * GitHub: <https://github.com/KechrisLab/MAI>
 * Email: <mailto:Jonathan.Dekermanjian@CUAnschutz.edu>
@@ -404,7 +631,47 @@ Run `revdepcheck::revdep_details(, "MAI")` for more info
      is not mentioned in the DESCRIPTION file.
      ```
 
-# mistyR (1.20.0)
+# mikropml (1.7.1)
+
+* GitHub: <https://github.com/SchlossLab/mikropml>
+* Email: <mailto:sovacool@umich.edu>
+* GitHub mirror: <https://github.com/cran/mikropml>
+
+Run `revdepcheck::revdep_details(, "mikropml")` for more info
+
+## In both
+
+*   checking tests ...
+     ```
+     ...
+       + expected$performance[1, ] 0.6063513
+       
+         `actual$performance$prAUC`: 0.633
+       `expected$performance$prAUC`: 0.606
+       
+       Backtrace:
+            ▆
+         1. ├─... %>% suppressMessages() at test-run_ml.R:231:3
+         2. ├─base::suppressMessages(.)
+         3. │ └─base::withCallingHandlers(...)
+         4. ├─testthat::expect_warning(., "`caret::train\\(\\)` issued the following warning:")
+         5. │ └─testthat:::expect_condition_matching_(...)
+         6. │   └─testthat:::quasi_capture(...)
+         7. │     ├─testthat (local) .capture(...)
+         8. │     │ └─base::withCallingHandlers(...)
+         9. │     └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+        10. └─mikropml (local) expect_equal_ml_results(...)
+        11.   ├─base::eval(...) at test-run_ml.R:16:3
+        12.   │ └─base::eval(...)
+        13.   └─testthat::expect_equal(...)
+       
+       [ FAIL 5 | WARN 0 | SKIP 13 | PASS 323 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+# mistyR (1.22.0)
 
 * GitHub: <https://github.com/saezlab/mistyR>
 * Email: <mailto:jovan.tanevski@uni-heidelberg.de>
@@ -469,10 +736,10 @@ Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
 *   checking dependencies in R code ... NOTE
      ```
      ...
-     dev3.wynton.ucsf.edu:pid2216280.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
-     dev3.wynton.ucsf.edu:pid2216280: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid2216280.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid2216280.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid2549944.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid2549944: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid2549944.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid2549944.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      No OpenFabrics connection schemes reported that they were able to be
      used on a specific port.  As such, the openib BTL (OpenFabrics
@@ -483,9 +750,9 @@ Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
        Local port:           1
        CPCs attempted:       rdmacm, udcm
      --------------------------------------------------------------------------
-     dev3.wynton.ucsf.edu:pid2216280: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid2216280.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid2216280.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid2549944: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid2549944.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid2549944.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
      unusual; your job may behave unpredictably (and/or abort) after this.
@@ -586,28 +853,6 @@ Run `revdepcheck::revdep_details(, "photosynthesis")` for more info
          ‘simulate_error.R’ ‘simulate_error.Rd’ ‘utils.R’
      ```
 
-# PINstimation (0.2.0)
-
-* GitHub: <https://github.com/monty-se/PINstimation>
-* Email: <mailto:montasser.ghachem@pinstimation.com>
-* GitHub mirror: <https://github.com/cran/PINstimation>
-
-Run `revdepcheck::revdep_details(, "PINstimation")` for more info
-
-## In both
-
-*   checking whether the namespace can be loaded with stated dependencies ... NOTE
-     ```
-     Warning in warn_future_reexport_deprecation("availableCores") :
-       future::availableCores() is deprecated. Please use the identical parallelly::availableCores() instead [tools:::.load_namespace_rather_quietly() -> base::withCallingHandlers() -> base::suppressMessages() -> base::withCallingHandlers() -> base::eval() -> eval() -> base::loadNamespace() -> runHook() -> base::tryCatch() -> tryCatchList() -> tryCatchOne() -> doTryCatch() -> PINstimation::fun() -> PINstimation::ux$get_cores() -> base::tryCatch() -> tryCatchList() -> tryCatchOne() -> doTryCatch() -> future::availableCores()]
-     
-     A namespace must be able to be loaded with just the base namespace
-     loaded: otherwise if the namespace gets loaded by a saved object, the
-     session will be unable to start.
-     
-     Probably some imports need to be declared in the NAMESPACE file.
-     ```
-
 # powRICLPM (0.2.1)
 
 * GitHub: <https://github.com/JeroenDMulder/powRICLPM>
@@ -626,22 +871,7 @@ Run `revdepcheck::revdep_details(, "powRICLPM")` for more info
          ‘save.R’
      ```
 
-# projpred (2.11.0)
-
-* GitHub: <https://github.com/stan-dev/projpred>
-* Email: <mailto:aloctavodia@gmail.com>
-* GitHub mirror: <https://github.com/cran/projpred>
-
-Run `revdepcheck::revdep_details(, "projpred")` for more info
-
-## In both
-
-*   checking dependencies in R code ... WARNING
-     ```
-     Missing or unexported object: ‘mgcv::gam.fit’
-     ```
-
-# Prostar (1.44.0)
+# Prostar (1.46.0)
 
 * GitHub: <https://github.com/edyp-lab/Prostar>
 * Email: <mailto:samuel.wieczorek@cea.fr>
@@ -712,7 +942,7 @@ Run `revdepcheck::revdep_details(, "remiod")` for more info
      manual.
      ```
 
-# SCArray.sat (1.12.1)
+# SCArray.sat (1.14.0)
 
 * GitHub: <https://github.com/AbbVie-ComputationalGenomics/SCArray>
 * Email: <mailto:xiuwen.zheng@abbvie.com>
@@ -743,9 +973,9 @@ Run `revdepcheck::revdep_details(, "sdmTMB")` for more info
 *   checking tests ...
      ```
      ...
-         'test-waywiser.R:95:3', 'test-without-spatial.R:2:3',
-         'test-zero-one-map.R:203:3', 'test-rtmb-fields.R:283:3',
-         'test-rtmb-fields.R:323:3'
+         'test-truncated-dists.R:2:3', 'test-truncated-dists.R:41:3',
+         'test-truncated-dists.R:80:3', 'test-truncated-dists.R:105:3',
+         'test-truncated-dists.R:130:3', 'test-zero-one-map.R:203:3'
        • {sdmTMBextra} is not installed (1): 'test-rtmb-fields.R:240:3'
        
        ══ Failed tests ════════════════════════════════════════════════════════════════
@@ -770,7 +1000,7 @@ Run `revdepcheck::revdep_details(, "sdmTMB")` for more info
        Execution halted
      ```
 
-# Seqtometry (1.0.1)
+# Seqtometry (1.2.0)
 
 * GitHub: <https://github.com/HawigerLab/Seqtometry>
 * Email: <mailto:robert.kousnetsov@health.slu.edu>
@@ -806,7 +1036,7 @@ Run `revdepcheck::revdep_details(, "Seqtometry")` for more info
        (/scratch/henrik/revdep/future/checks/Seqtometry/new/Seqtometry.Rcheck/00_pkg_src/Seqtometry/R/score.R:58)
      ```
 
-# shiny (1.14.0)
+# shiny (1.15.0)
 
 * GitHub: <https://github.com/rstudio/shiny>
 * Email: <mailto:carson@posit.co>
@@ -822,9 +1052,9 @@ Run `revdepcheck::revdep_details(, "shiny")` for more info
          'test-stacks.R:249:3', 'test-stacks.R:267:3', 'test-stacks.R:288:3',
          'test-stacks.R:309:3', 'test-stacks.R:329:3', 'test-tabPanel.R:46:1',
          'test-tabPanel.R:66:1', 'test-tabPanel.R:73:1', 'test-tabPanel.R:83:1',
-         'test-test-server.R:292:3', 'test-timer.R:4:1', 'test-utils.R:210:3',
-         'test-zzz-st2-download.R:1:1'
-       • Refactor test for next release (1): 'test-test-shinyAppTemplate.R:3:1'
+         'test-test-server.R:292:3', 'test-test-shinyAppTemplate.R:30:1',
+         'test-timer.R:4:1', 'test-utils.R:210:3', 'test-zzz-st2-download.R:1:1',
+         'test-zzz-st2-input-date.R:1:1'
        
        ══ Failed tests ════════════════════════════════════════════════════════════════
        ── Failure ('test-otel-label.R:33:3'): otel_span_label_reactive generates correct labels ──
@@ -840,13 +1070,13 @@ Run `revdepcheck::revdep_details(, "shiny")` for more info
        `expected`: "observe event <anonymous>"
        
        
-       [ FAIL 2 | WARN 2 | SKIP 40 | PASS 2313 ]
+       [ FAIL 2 | WARN 0 | SKIP 41 | PASS 2491 ]
        Error:
        ! Test failures.
        Execution halted
      ```
 
-# signeR (2.14.0)
+# signeR (2.16.0)
 
 * GitHub: <https://github.com/TojalLab/signeR>
 * Email: <mailto:renan.valieris@accamargo.org.br>
@@ -918,26 +1148,6 @@ Run `revdepcheck::revdep_details(, "signeR")` for more info
        ‘tmp.pdf’
      ```
 
-# simhelpers (0.3.1)
-
-* GitHub: <https://github.com/meghapsimatrix/simhelpers>
-* Email: <mailto:megha.j456@gmail.com>
-* GitHub mirror: <https://github.com/cran/simhelpers>
-
-Run `revdepcheck::revdep_details(, "simhelpers")` for more info
-
-## In both
-
-*   checking DESCRIPTION meta-information ... NOTE
-     ```
-       Missing dependency on R >= 4.1.0 because package code uses the pipe
-       |> or function shorthand \(...) syntax added in R 4.1.0.
-       File(s) using such syntax:
-         ‘bootstrap-projection.R’ ‘bootstrap_CIs.Rd’ ‘bundle_sim.R’
-         ‘calc_coverage.R’ ‘calc_rejection.R’ ‘extrapolate_coverage.Rd’
-         ‘utilities.R’
-     ```
-
 # SmoothPLS (0.1.5)
 
 * GitHub: <https://github.com/FrancoisBassac/SmoothPLS>
@@ -1005,7 +1215,7 @@ Run `revdepcheck::revdep_details(, "SpaDES.core")` for more info
      +   convertToPackage("test", path = tmpdir)
      + }
      Loading required namespace: pkgload
-     New module test created at /scratch/hb/RtmpftFxKX/working_dir/RtmppTq1RD/reproducible/U3C0xYmG
+     New module test created at /scratch/hb/Rtmps1ahUK/working_dir/Rtmp9Kk6Zg/reproducible/U3C0xYmG
      ```
 
 # sparrpowR (0.2.9)
@@ -1065,7 +1275,7 @@ Run `revdepcheck::revdep_details(, "sperrorest")` for more info
             |                                                             ^
      ```
 
-# sRACIPE (2.4.0)
+# sRACIPE (2.6.0)
 
 * GitHub: <https://github.com/lusystemsbio/sRACIPE>
 * Email: <mailto:m.lu@northeastern.edu>
