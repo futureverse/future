@@ -110,6 +110,10 @@ seed <- get_random_seed()
 stopifnot(isTRUE(is_valid_random_seed(seed)))
 ## NOTE: c(999L, ...) is invalid because 999 is not a known RNG kind
 stopifnot(isFALSE(is_valid_random_seed(c(999L, 1L, 2L))))
+## Wrong-length and non-integer seeds throw an error (not just a warning)
+stopifnot(isFALSE(is_valid_random_seed(c(407L, 1L, 2L))))
+stopifnot(isFALSE(is_valid_random_seed("not-a-seed")))
+stopifnot(isFALSE(is_valid_random_seed(c(1.5, 2.5))))
 ## The RNG state is left untouched
 stopifnot(identical(get_random_seed(), seed))
 

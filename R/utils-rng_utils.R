@@ -83,8 +83,8 @@ is_valid_random_seed <- function(seed) {
   env$.Random.seed <- seed
   res <- tryCatch({
     sample.int(n = 1L, size = 1L, replace = FALSE)
-  }, simpleWarning = function(w) w)
-  !inherits(res, "simpleWarning")
+  }, warning = identity, error = identity)
+  !inherits(res, "condition")
 }
 
 
