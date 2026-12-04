@@ -226,7 +226,7 @@ launchFuture.MulticoreFutureBackend <- local({
     future[["state"]] <- "running"
 
     ## Add to registry
-    FutureRegistry(reg, action = "add", future = future, earlySignal = TRUE)
+    FutureRegistry(reg, action = "add", future = future, earlySignal = FALSE)
   
     if (debug) mdebugf("%s started", class(future)[1])
 
