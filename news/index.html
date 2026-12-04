@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">future</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.82.0-9062</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.82.0-9066</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,10 +100,13 @@
 <ul><li><p><code><a href="../reference/getGlobalsAndPackages.html">getGlobalsAndPackages()</a></code> could falsely drop an unexported package object from <code>globals</code> if another attached package further down the search path exported a symbol with the same name.</p></li>
 <li><p><code><a href="../reference/FutureBackend-class.html">validateFutureGlobals()</a></code> for <code>FutureBackend</code> failed with <code>argument is of length zero</code> when <code>maxSizeOfObjects</code> was finite and <code>globals</code> lacked a <code>"total_size"</code> attribute.</p></li>
 <li><p><code><a href="../reference/value.html">value()</a></code> on a list with <code>recursive = TRUE</code> (or <code>recursive &gt;= 1</code>) relayed stdout and conditions twice for <code>Future</code> elements and signaled a <code>FutureDroppedError</code> when <code>drop = TRUE</code>.</p></li>
+<li><p><code><a href="../reference/value.html">value()</a></code> on a list relayed stdout and warnings of a failing future twice before signaling its error.</p></li>
 <li><p><code><a href="../reference/resolve.html">resolve()</a></code> on a <code>list</code>, <code>environment</code>, or <code>listenv</code> with <code>recursive &gt;= 1</code> (or <code>recursive = TRUE</code>) relayed stdout and conditions twice for <code>Future</code> elements. Also, <code><a href="../reference/resolve.html">resolve()</a></code> on a <code>Future</code> ignored <code>force = FALSE</code> and always re-relayed stdout and conditions.</p></li>
+<li><p><code><a href="../reference/resolve.html">resolve()</a></code> and <code><a href="../reference/value.html">value()</a></code> on a <code>list</code> or <code>listenv</code> failed when <code>idxs</code> was a logical vector.</p></li>
 <li><p><code><a href="../reference/result.html">result()</a></code> for the base <code>Future</code> class could enter infinite recursion if result collections had already been collected.</p></li>
 <li><p>Captured conditions were not muffled during evaluation when <code>immediateConditionClasses</code> was empty.</p></li>
 <li><p><code>evalFuture()</code> could silently abort a future and return <code>NULL</code> when two or more <code>immediateConditionHandlers</code> were registered and a condition did not match the first handler.</p></li>
+<li><p><code>evalFuture()</code> silently ignored <code>interrupt</code> conditions and returned <code>value = NULL</code> when <code>conditions</code> did not include <code>"interrupt"</code> or <code>"condition"</code>.</p></li>
 <li><p><code>MulticoreFuture</code> could leak a worker slot in the internal future registry (and break subsequent queries) if <code><a href="https://rdrr.io/r/parallel/mcparallel.html" class="external-link">parallel::mcparallel()</a></code> failed to launch the forked process.</p></li>
 <li><p>Querying <code><a href="../reference/value.html">value()</a></code> or <code><a href="../reference/result.html">result()</a></code> on a <code>MulticoreFuture</code> after shutting down the backend (e.g. via <code>plan(sequential)</code>) failed with an internal error (<code>MulticoreFuture not registered</code>).</p></li>
 <li><p>Option <code>future.plan.disallow</code> was bypassed when a disallowed strategy was tweaked, e.g. <code>plan(multisession, workers = 2)</code> with <code>options(future.plan.disallow = "multisession")</code>.</p></li>

@@ -45,6 +45,10 @@
   conditions twice for `Future` elements and signaled a
   `FutureDroppedError` when `drop = TRUE`.
 
+- [`value()`](https://future.futureverse.org/reference/value.md) on a
+  list relayed stdout and warnings of a failing future twice before
+  signaling its error.
+
 - [`resolve()`](https://future.futureverse.org/reference/resolve.md) on
   a `list`, `environment`, or `listenv` with `recursive >= 1` (or
   `recursive = TRUE`) relayed stdout and conditions twice for `Future`
@@ -52,6 +56,10 @@
   [`resolve()`](https://future.futureverse.org/reference/resolve.md) on
   a `Future` ignored `force = FALSE` and always re-relayed stdout and
   conditions.
+
+- [`resolve()`](https://future.futureverse.org/reference/resolve.md) and
+  [`value()`](https://future.futureverse.org/reference/value.md) on a
+  `list` or `listenv` failed when `idxs` was a logical vector.
 
 - [`result()`](https://future.futureverse.org/reference/result.md) for
   the base `Future` class could enter infinite recursion if result
@@ -63,6 +71,10 @@
 - `evalFuture()` could silently abort a future and return `NULL` when
   two or more `immediateConditionHandlers` were registered and a
   condition did not match the first handler.
+
+- `evalFuture()` silently ignored `interrupt` conditions and returned
+  `value = NULL` when `conditions` did not include `"interrupt"` or
+  `"condition"`.
 
 - `MulticoreFuture` could leak a worker slot in the internal future
   registry (and break subsequent queries) if
