@@ -234,6 +234,8 @@ print.FutureCluster <- function(x, ...) {
       sprintf("This %s cluster was set up under a future backend (%s:%s) that is not compatible with the current future backend (%s:%s). Make sure that the backend was not re-configured since this cluster was created", class(x)[1], class(backend)[1], backend[["uuid"]], class(plan_backend)[1], plan_backend[["uuid"]])
     ), call. = FALSE, immediate. = TRUE)
   }
+
+  invisible(x)
 }
 
 
