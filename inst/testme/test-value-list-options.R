@@ -3,6 +3,10 @@
 library(future)
 library(listenv)
 
+## Debug output is costly, especially on MS Windows. It is tested
+## explicitly in the 'with debug output' section below
+options(future.debug = FALSE)
+
 plan(sequential)
 
 mkfutures <- function(n = 4L) {
