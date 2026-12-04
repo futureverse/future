@@ -55,7 +55,7 @@ futureSessionInfo <- function(test = TRUE, anonymize = TRUE) {
   message()
   
   message("*** Backends")
-  msgf("Number of workers: %d\n", nbrOfWorkers())
+  msgf("Number of workers: %.0f\n", nbrOfWorkers())
   mprint0(plan("list"))
   message()
 
@@ -122,7 +122,7 @@ futureSessionInfo <- function(test = TRUE, anonymize = TRUE) {
     if (npid == nbrOfWorkers()) {
       mprintf0("Number of unique worker PIDs: %d (as expected)", npid)
     } else {
-      mprintf0("WARNING: Number of unique worker PIDs does not match number expected workers: %d != %d", npid, nbrOfWorkers())
+      mprintf0("WARNING: Number of unique worker PIDs does not match number expected workers: %d != %.0f", npid, nbrOfWorkers())
     }
   }
   

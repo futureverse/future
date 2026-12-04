@@ -40,6 +40,7 @@ immediateConditionsPath <- local({
 #' @keywords internal
 readImmediateConditions <- function(path = immediateConditionsPath(rootPath = rootPath), rootPath = tempdir(), pattern = "[.]rds$", include = getOption("future.relay.immediate", "immediateCondition"), signal = FALSE, remove = TRUE) {
   stop_if_not(is.character(pattern), length(pattern) == 1L, !is.na(pattern))
+  stop_if_not(is.logical(signal), length(signal) == 1L, !is.na(signal))
   stop_if_not(is.logical(remove), length(remove) == 1L, !is.na(remove))
 
   conds <- list()
@@ -105,30 +106,37 @@ readImmediateConditions <- function(path = immediateConditionsPath(rootPath = ro
   times <- NULL
 
 
-  if (debug) mdebug_push("Resignal conditions in order of timestamps...")
-  conds <- list()
-  for (kk in seq_along(objs)) {
-    obj <- objs[[kk]]
-    condition <- obj[["condition"]]
-    if (debug) {
-      mdebugf("Condition #%d: %s", kk, commaq(class(condition)))
+  if (signal) {
+    if (debug) mdebug_push("Resignal conditions in order of timestamps...")
+    conds <- list()
+    for (kk in seq_along(objs)) {
+      obj <- objs[[kk]]
+      condition <- obj[["condition"]]
+      if (debug) {
+        mdebugf("Condition #%d: %s", kk, commaq(class(condition)))
+      }
+
+      if (inherits(condition, "warning")) {
+        warning(condition)
+      } else if (inherits(condition, "message")) {
+        message(condition)
+      } else if (inherits(condition, "condition")) {
+        signalCondition(condition)
+      }
+
+      ## Increment signal count
+      signaled <- obj[["signaled"]]
+      if (is.null(signaled)) signaled <- 0L
+      obj[["signaled"]] <- signaled + 1L
+      conds[[kk]] <- obj
     }
-    
-    if (inherits(condition, "warning")) {
-      warning(condition)
-    } else if (inherits(condition, "message")) {
-      message(condition)
-    } else if (inherits(condition, "condition")) {
-      signalCondition(condition)
-    }
-    
-    ## Increment signal count
-    signaled <- obj[["signaled"]]
-    if (is.null(signaled)) signaled <- 0L
-    obj[["signaled"]] <- signaled + 1L
-    conds[[kk]] <- obj
+    if (debug) mdebug_pop()
+  } else {
+    conds <- lapply(objs, FUN = function(obj) {
+      if (is.null(obj[["signaled"]])) obj[["signaled"]] <- 0L
+      obj
+    })
   }
-  if (debug) mdebug_pop()
 
   ## Remove files?
   if (remove && length(files) > 0L) local({

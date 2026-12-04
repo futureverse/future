@@ -157,7 +157,9 @@ print.ClusterFutureBackend <- function(x, details = c("workers"), validate = FAL
 
       if (validate) {
         alive <- isNodeAlive(node)
-        if (alive) {
+        if (is.na(alive)) {
+          details <- c(details, "unknown if alive")
+        } else if (alive) {
           details <- c(details, "alive")
         } else {
           details <- c(details, "not alive")
@@ -457,7 +459,7 @@ nbrOfFreeWorkers.ClusterFutureBackend <- function(evaluator, ...) {
   Sys.unsetenv("R_FUTURE_PLAN")
   on.exit({
     if (!is.na(oenv)) Sys.setenv(R_FUTURE_PLAN = oenv)
-  })
+  }, add = TRUE)
   
   args <- list(...)
   

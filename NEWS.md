@@ -19,6 +19,9 @@
    environment is erased on the parallel worker right before and after
    the future has been evaluated.
 
+ * `plan(cluster)` no longer calls `gc()` on the parallel worker after
+   each future, which was a regression since **future** 1.76.0.
+
 ## Documentation
 
  * Document that `%<-%` on a list environment ('listenv') can only
@@ -29,6 +32,14 @@
    vignette.
 
 ## Bug Fixes
+
+ * `with(plan(...), expr, envir = env)` evaluated `expr` in the
+   caller's frame instead of `env`, and double-evaluated quoted
+   expressions.
+
+ * `print()` for `ClusterFutureBackend` with `validate = TRUE` failed
+   with an error when it could not be determined whether a cluster
+   worker was alive (`isNodeAlive()` returning `NA`).
 
  * `getGlobalsAndPackages()` could falsely drop an unexported package
    object from `globals` if another attached package further down the
@@ -153,9 +164,10 @@
    `cancel()` on a `list` with attributes (e.g. a list-matrix) also
    dropped attributes on its return value.
 
- * Calling `result()` on a canceled `MulticoreFuture` overwrote its
-   internal state from `"canceled"` to `"interrupted"` and signaled a
-   `FutureInterruptError` instead of a `FutureCanceledError`.
+ * Calling `result()` on a canceled `MulticoreFuture` could signal a
+   `FutureInterruptError` instead of a `FutureCanceledError`, or
+   return a `FutureResult` instead of discarding it and signaling a
+   `FutureCanceledError`.
 
  * `reset()` and `resolved()` on an `environment` containing hidden
    variables threw an error (`'names' attribute [...]  must be the

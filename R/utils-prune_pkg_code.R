@@ -22,14 +22,18 @@ prune_debug <- function(expr) {
   if (!is.symbol(fcn)) 
     return(expr)
     
-  ## if (debug) { ... }
+  ## if (debug) { ... } [else { ... }]
   if (as.character(fcn) == "if") {
     cond <- expr[[2]]
     if (!is.symbol(cond)) 
       return(expr)
     if (as.character(cond) != "debug")
       return(expr)
-    expr <- NULL
+    if (length(expr) == 4L) {
+      expr <- expr[[4]]
+    } else {
+      expr <- NULL
+    }
   } else if (as.character(fcn) == "<-") {
     lhs <- expr[[2]]
     if (!is.symbol(lhs)) 

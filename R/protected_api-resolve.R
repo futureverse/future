@@ -593,7 +593,7 @@ resolve.listenv <- function(x, idxs = NULL, recursive = 0, result = FALSE, stdou
 
   debug <- isTRUE(getOption("future.debug"))
   if (debug) {
-    mdebugf_push("resolve() on %s ...", class(x))
+    mdebugf_push("resolve() on %s ...", class(x)[1])
     mdebugf("recursive: %s", recursive)
     on.exit(mdebug_pop())
   }
