@@ -33,6 +33,10 @@
 
 ## Bug Fixes
 
+ * Internal `is_valid_random_seed()` could change the RNG kind, e.g.
+   from `"Mersenne-Twister"` to `"L'Ecuyer-CMRG"`, when validating a
+   seed while there was no `.Random.seed` in the global environment.
+
  * On MS Windows, when relaying captured standard output with non-ASCII
    symbols from a parallel worker that does not support capturing
    UTF-8, backslashes in the output were interpreted as escape

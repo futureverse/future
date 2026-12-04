@@ -117,6 +117,18 @@ stopifnot(isFALSE(is_valid_random_seed(c(1.5, 2.5))))
 ## The RNG state is left untouched
 stopifnot(identical(get_random_seed(), seed))
 
+## The RNG kind is left untouched, also when there is no .Random.seed
+okind <- RNGkind()
+oseed <- get_random_seed()
+RNGkind("Mersenne-Twister")
+rm(list = ".Random.seed", envir = globalenv())
+lecuyer_seed <- parallel::nextRNGStream(c(10407L, 1:6))
+stopifnot(isTRUE(is_valid_random_seed(lecuyer_seed)))
+stopifnot(is.null(get_random_seed()))
+stopifnot(RNGkind()[1] == "Mersenne-Twister")
+do.call(RNGkind, args = as.list(okind))
+assign(".Random.seed", oseed, envir = globalenv())
+
 message("*** is_valid_random_seed() ... DONE")
 
 
