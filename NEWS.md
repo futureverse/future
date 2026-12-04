@@ -19,6 +19,9 @@
    environment is erased on the parallel worker right before and after
    the future has been evaluated.
 
+ * `plan(cluster)` no longer calls `gc()` on the parallel worker after
+   each future, which was a regression since **future** 1.76.0.
+
 ## Documentation
 
  * Document that `%<-%` on a list environment ('listenv') can only
