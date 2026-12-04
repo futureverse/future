@@ -72,7 +72,7 @@ nbrOfWorkers.NULL <- function(evaluator) {
     mdebug_push("nbrOfWorkers(NULL) ...")
     mstr(tail(sys.calls(), n = 4L))
     on.exit({
-      mdebugf("Number of workers: %d", res)
+      mdebugf("Number of workers: %.0f", res)
       mdebug_pop()
     })
   }
@@ -139,13 +139,14 @@ nbrOfFreeWorkers.NULL <- function(evaluator, background = FALSE, ...) {
     mdebug_push("nbrOfFreeWorkers(NULL) ...")
     mstr(tail(sys.calls(), n = 4L))
     on.exit({
-      mdebugf("Number of free workers: %d", res)
+      mdebugf("Number of free workers: %.0f", res)
       mdebug_pop()
     })
   }
   backend <- plan("backend")
   if (!inherits(backend, "FutureBackend")) backend <- plan("next")
-  nbrOfFreeWorkers(backend, background = background, ...)
+  res <- nbrOfFreeWorkers(backend, background = background, ...)
+  res
 }
 
 
