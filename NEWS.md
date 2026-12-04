@@ -64,6 +64,10 @@
    when two or more `immediateConditionHandlers` were registered and a
    condition did not match the first handler.
 
+ * `evalFuture()` silently ignored `interrupt` conditions and returned
+   `value = NULL` when `conditions` did not include `"interrupt"` or
+   `"condition"`.
+
  * `MulticoreFuture` could leak a worker slot in the internal future
    registry (and break subsequent queries) if `parallel::mcparallel()`
    failed to launch the forked process.

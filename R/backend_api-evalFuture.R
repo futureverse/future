@@ -427,7 +427,7 @@ evalFuture <- function(
 
 evalFutureInternal <- function(data) {
   onEvalCondition <- function(cond) {
-    is_error <- inherits(cond, "error")
+    is_error <- inherits(cond, c("error", "interrupt"))
     if (is_error) {
       ## Disable timeouts as soon as possible, in case there is a
       ## timeout set by the future expression, which triggered
@@ -533,6 +533,15 @@ evalFutureInternal <- function(data) {
   } ## onEvalCondition()
 
   onEvalErrorOrInterrupt <- function(ex) {
+    ## Ensure the error or interrupt condition is recorded (e.g. if an
+    ## interrupt bypassed withCallingHandlers() directly to tryCatch())
+    n <- length(...future.conditions)
+    if (n == 0L || !identical(...future.conditions[[n]][["condition"]], ex)) {
+      ...future.conditions[[n + 1L]] <<- list(
+        condition = ex,
+        signaled = 0L
+      )
+    }
     seed <- globalenv()[[".Random.seed"]]
     FutureResult(
       conditions = ...future.conditions,
