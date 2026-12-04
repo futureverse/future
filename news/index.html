@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">future</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.82.0-9073</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.82.0-9074</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,7 +98,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> for <code>ClusterFutureBackend</code> with <code>validate = TRUE</code> failed with an error when it could not be determined whether a cluster worker was alive (<code>isNodeAlive()</code> returning <code>NA</code>).</p></li>
+<ul><li><p><code>with(plan(...), expr, envir = env)</code> evaluated <code>expr</code> in the caller’s frame instead of <code>env</code>, and double-evaluated quoted expressions.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> for <code>ClusterFutureBackend</code> with <code>validate = TRUE</code> failed with an error when it could not be determined whether a cluster worker was alive (<code>isNodeAlive()</code> returning <code>NA</code>).</p></li>
 <li><p><code><a href="../reference/getGlobalsAndPackages.html">getGlobalsAndPackages()</a></code> could falsely drop an unexported package object from <code>globals</code> if another attached package further down the search path exported a symbol with the same name.</p></li>
 <li><p><code><a href="../reference/FutureBackend-class.html">validateFutureGlobals()</a></code> for <code>FutureBackend</code> failed with <code>argument is of length zero</code> when <code>maxSizeOfObjects</code> was finite and <code>globals</code> lacked a <code>"total_size"</code> attribute.</p></li>
 <li><p><code><a href="../reference/value.html">value()</a></code> on a list with <code>recursive = TRUE</code> (or <code>recursive &gt;= 1</code>) relayed stdout and conditions twice for <code>Future</code> elements and signaled a <code>FutureDroppedError</code> when <code>drop = TRUE</code>.</p></li>

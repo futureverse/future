@@ -148,9 +148,9 @@ y <- parallel::parLapply(cl, 11:13, function(x) {
   message("Process ID: ", Sys.getpid())
   mean(rnorm(n = x))
 })
-#> Process ID: 2484638
-#> Process ID: 2484634
-#> Process ID: 2484632
+#> Process ID: 2492922
+#> Process ID: 2492919
+#> Process ID: 2492917
 str(y)
 #> List of 3
 #>  $ : num 0.315
