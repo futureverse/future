@@ -531,7 +531,7 @@ result.MulticoreFuture <- local({
     }
 
     ## Collect and relay immediateCondition if they exists
-    conditions <- readImmediateConditions()
+    conditions <- readImmediateConditions(signal = TRUE)
     ## Record conditions as signaled
     signaled <- c(future[[".signaledConditions"]], conditions)
     future[[".signaledConditions"]] <- signaled
