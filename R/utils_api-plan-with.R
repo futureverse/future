@@ -45,7 +45,8 @@ with.FutureStrategyList <- function(data, expr, ..., local = FALSE, envir = pare
       ## Always cleanup the temporarily used backend
       plan(old_plan, .init = FALSE, .cleanup = .cleanup)
     })
-  
+
+    expr <- substitute(expr)
     invisible(eval(expr, envir = envir))
   }
 }

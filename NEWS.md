@@ -33,6 +33,10 @@
 
 ## Bug Fixes
 
+ * `with(plan(...), expr, envir = env)` evaluated `expr` in the
+   caller's frame instead of `env`, and double-evaluated quoted
+   expressions.
+
  * `print()` for `ClusterFutureBackend` with `validate = TRUE` failed
    with an error when it could not be determined whether a cluster
    worker was alive (`isNodeAlive()` returning `NA`).
