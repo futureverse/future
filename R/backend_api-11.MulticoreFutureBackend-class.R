@@ -370,6 +370,7 @@ result.MulticoreFuture <- local({
     ## Has the result already been collected?
     result <- future[["result"]]
     if (!is.null(result)) {
+      result <- discardResultOfCanceledFuture(future, result)
       if (inherits(result, "FutureError")) stop(result)
       return(result)
     }
@@ -553,7 +554,10 @@ result.MulticoreFuture <- local({
     ## Always signal immediateCondition:s and as soon as possible.
     ## They will always be signaled if they exist.
     signalImmediateConditions(future)
-  
+
+    result <- discardResultOfCanceledFuture(future, result)
+    if (inherits(result, "FutureError")) stop(result)
+
     result
   }
 })

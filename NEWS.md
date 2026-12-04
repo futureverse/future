@@ -157,9 +157,10 @@
    `cancel()` on a `list` with attributes (e.g. a list-matrix) also
    dropped attributes on its return value.
 
- * Calling `result()` on a canceled `MulticoreFuture` overwrote its
-   internal state from `"canceled"` to `"interrupted"` and signaled a
-   `FutureInterruptError` instead of a `FutureCanceledError`.
+ * Calling `result()` on a canceled `MulticoreFuture` could signal a
+   `FutureInterruptError` instead of a `FutureCanceledError`, or
+   return a `FutureResult` instead of discarding it and signaling a
+   `FutureCanceledError`.
 
  * `reset()` and `resolved()` on an `environment` containing hidden
    variables threw an error (`'names' attribute [...]  must be the
