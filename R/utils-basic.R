@@ -15,7 +15,7 @@ assert_no_positional_args_but_first <- function(call = sys.call(sys.parent())) {
   if (length(ast) == 0L) return()
   names <- names(ast)
   if (is.null(names) || any(names == "")) {    
-    stopf("Function %s() requires that all arguments beyond the first one are passed by name and not by position: %s", as.character(call[[1L]]), deparse(call, width.cutoff = 100L))
+    stopf("Function %s() requires that all arguments beyond the first one are passed by name and not by position: %s", paste(deparse(call[[1L]], width.cutoff = 500L), collapse = ""), hexpr(call, collapse = " "))
   }
 }
 
@@ -390,7 +390,9 @@ resolveMPI <- local({
     resolveMPI <- cache[["resolveMPI"]]
     if (is.null(resolveMPI)) {
       resolveMPI <- function(future) {
-        node <- future[["workers"]][[future[["node"]]]]
+        backend <- future[["backend"]]
+        workers <- backend[["workers"]]
+        node <- workers[[future[["node"]]]]
         warnf("resolved() on %s failed to load the Rmpi package. Will use blocking value() instead and return TRUE", sQuote(class(node)[1]))
         value(future, stdout = FALSE, signal = FALSE)
         TRUE
@@ -400,7 +402,9 @@ resolveMPI <- local({
         ns <- getNamespace("Rmpi")
 
         resolveMPI <- function(future) {
-          node <- future[["workers"]][[future[["node"]]]]
+          backend <- future[["backend"]]
+          workers <- backend[["workers"]]
+          node <- workers[[future[["node"]]]]
           warnf("resolved() on %s failed to find mpi.iprobe() and mpi.any.tag() in Rmpi %s. Will use blocking value() instead and return TRUE", sQuote(class(node)[1]), packageVersion("Rmpi"))
           value(future, stdout = FALSE, signal = FALSE)
           TRUE
