@@ -30,6 +30,10 @@
 
 ## Bug Fixes
 
+ * `print()` for `ClusterFutureBackend` with `validate = TRUE` failed
+   with an error when it could not be determined whether a cluster
+   worker was alive (`isNodeAlive()` returning `NA`).
+
  * `getGlobalsAndPackages()` could falsely drop an unexported package
    object from `globals` if another attached package further down the
    search path exported a symbol with the same name.
