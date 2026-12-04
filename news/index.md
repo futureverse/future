@@ -30,6 +30,11 @@
 
 ### Bug Fixes
 
+- [`print()`](https://rdrr.io/r/base/print.html) for
+  `ClusterFutureBackend` with `validate = TRUE` failed with an error
+  when it could not be determined whether a cluster worker was alive
+  (`isNodeAlive()` returning `NA`).
+
 - [`getGlobalsAndPackages()`](https://future.futureverse.org/reference/getGlobalsAndPackages.md)
   could falsely drop an unexported package object from `globals` if
   another attached package further down the search path exported a
@@ -178,9 +183,9 @@
 
 - Calling
   [`result()`](https://future.futureverse.org/reference/result.md) on a
-  canceled `MulticoreFuture` overwrote its internal state from
-  `"canceled"` to `"interrupted"` and signaled a `FutureInterruptError`
-  instead of a `FutureCanceledError`.
+  canceled `MulticoreFuture` could signal a `FutureInterruptError`
+  instead of a `FutureCanceledError`, or return a `FutureResult` instead
+  of discarding it and signaling a `FutureCanceledError`.
 
 - [`reset()`](https://future.futureverse.org/reference/reset.md) and
   [`resolved()`](https://future.futureverse.org/reference/resolved.md)
