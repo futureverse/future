@@ -498,8 +498,11 @@ can_capture_utf8 <- if (.Platform[["OS.type"]] == "windows") {
 
 ## https://github.com/futureverse/future/issues/473
 adhoc_native_to_utf8 <- function(x) {
-  code <- gsub("<U[+]([[:alnum:]]+)>", "\\\\u\\1", x)
-  if (identical(code, x)) return(x)
+  ## Escape existing backslashes, so that they are not interpreted as
+  ## escape sequences by parse() below, e.g. '\n' and '\t' in 'C:\temp\new'
+  escaped <- gsub("\\", "\\\\", x, fixed = TRUE)
+  code <- gsub("<U[+]([[:alnum:]]+)>", "\\\\u\\1", escaped)
+  if (identical(code, escaped)) return(x)
   code <- gsub('"', '\\"', code, fixed = TRUE)
   code <- paste('"', code, '"', sep = "")
   tryCatch({

@@ -57,9 +57,12 @@ tweak.future <- function(strategy, ..., penvir = parent.frame()) {
   if (length(args) == 0L)
     return(strategy)
 
+  ## NOTE: Conditions below use 'call. = FALSE', because when tweak() is
+  ## called via do.call() from plan(), the call holds the deparsed future
+  ## strategy function, which results in very long error messages
   names <- names(args)
-  if (is.null(names)) {
-    stop("Additional arguments to tweak() must be named")
+  if (is.null(names) || !all(nzchar(names))) {
+    stop("Additional arguments to tweak() must be named", call. = FALSE)
   }
 
   ## Identify arguments that must not be tweaked
@@ -111,7 +114,7 @@ tweak.future <- function(strategy, ..., penvir = parent.frame()) {
     untweakable <- intersect(names, untweakable)
     untweakable <- commaq(untweakable)
     stopf("Detected arguments that must not be set via plan() or tweak(): %s",
-         untweakable)
+         untweakable, call. = FALSE)
   }
 
   ## Arguments 'earlySignal' is deprecated
@@ -133,7 +136,7 @@ tweak.future <- function(strategy, ..., penvir = parent.frame()) {
   known <- c(formals, names(formals(future)), tweakable)
   unknown <- setdiff(names, known)
   if (length(unknown) > 0L) {
-    warnf("Detected %d unknown future arguments: %s", length(unknown), commaq(unknown))
+    warnf("Detected %d unknown future arguments: %s", length(unknown), commaq(unknown), call. = FALSE)
   }
 
   strategy2 <- function(...) NULL
