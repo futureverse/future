@@ -33,8 +33,8 @@ sticky_globals <- function(erase = FALSE, name = "future:sticky_globals", pos = 
       env <- detach(pos = curr_pos)
       env <- attach_to_search_path(NULL, name = name, pos = pos)
     } else if (curr_pos != pos) {
-      child <- pos.to.env(pos - 1L)
       env <- detach(pos = curr_pos)
+      child <- pos.to.env(pos - 1L)
       parent.env(env) <- pos.to.env(pos)
       parent.env(child) <- env
     } else {
