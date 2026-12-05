@@ -1,12 +1,14 @@
 # Changelog
 
-## Version (development version)
+## Version 1.83.0
+
+CRAN release: 2026-12-05
 
 ### New Features
 
 - Long future errors and warnings outputted by R’s default error and
   warning handlers are now truncated at R’s maximum 8170, instead of
-  `getOption("warning.length")`, characters, Previously, valuable
+  `getOption("warning.length")`, characters. Previously, valuable
   information could be dropped from long error messages.
 
 - Printing a future backend now lists its arguments under a single
@@ -34,8 +36,40 @@
 
 ### Bug Fixes
 
+- If [`plan()`](https://future.futureverse.org/reference/plan.md) fails
+  to initiate the new backend, it did not reset to the default
+  `sequential` plan.
+
+- Option `future.plan.disallow` was bypassed when a disallowed strategy
+  was tweaked, e.g. `plan(multisession, workers = 2)` with
+  `options(future.plan.disallow = "multisession")`.
+
+- [`tweak()`](https://future.futureverse.org/reference/plan.md), and
+  therefore
+  [`plan()`](https://future.futureverse.org/reference/plan.md), ignored
+  the `tweakable` and `untweakable` attributes of a future strategy if
+  its package was not attached. For example,
+  `plan(future.batchtools::batchtools_custom, cluster.functions = cf)`
+  would produce a warning on “Detected 1 unknown future arguments:
+  ‘cluster.functions’”, unless **future.batchtools** was attached.
+
+- Tweaking a future strategy argument to `NULL` (e.g.
+  `plan(multisession, rscript_libs = NULL)`) was silently dropped by
+  `makeFutureBackend()`.
+
+- `plan(cluster)` defaulted to `gc = TRUE` (instead of `gc = FALSE`),
+  causing [`gc()`](https://rdrr.io/r/base/gc.html) to be called on the
+  parallel worker for every future. This regression was introduced in
+  **future** 1.76.0 (2026-09-23).
+
 - `with(plan(...), expr, envir = env)` evaluated `expr` in the caller’s
   frame instead of `env`, and double-evaluated quoted expressions.
+
+- Printing [`plan()`](https://future.futureverse.org/reference/plan.md)
+  for backends without a `workers` argument, e.g. `sequential`, would
+  report a non-existing `workers = "<NULL>"` argument. Also, simplified
+  `workers` values, e.g. `workers = <Socket cluster with ...>`, are no
+  longer displayed as quoted strings.
 
 - [`print()`](https://rdrr.io/r/base/print.html) for
   `ClusterFutureBackend` with `validate = TRUE` failed with an error
@@ -51,6 +85,41 @@
   for `FutureBackend` failed with `argument is of length zero` when
   `maxSizeOfObjects` was finite and `globals` lacked a `"total_size"`
   attribute.
+
+- Captured conditions were not muffled during evaluation when
+  `immediateConditionClasses` was empty.
+
+- `evalFuture()` could silently abort a future and return `NULL` when
+  two or more `immediateConditionHandlers` were registered and a
+  condition did not match the first handler.
+
+- `evalFuture()` silently ignored `interrupt` conditions and returned
+  `value = NULL` when `conditions` did not include `"interrupt"` or
+  `"condition"`.
+
+- A future that produced a run-time error, or was interrupted, when R
+  option `future.connections.onMisuse` was set to `"ignore"`, would fail
+  with a `FutureLaunchError` on “object ‘…future.connections’ not
+  found”, instead of relaying the original error.
+
+- Internal `is_valid_random_seed()` could change the RNG kind, e.g. from
+  `"Mersenne-Twister"` to `"L'Ecuyer-CMRG"`, when validating a seed
+  while there was no `.Random.seed` in the global environment.
+
+- `immediateCondition` conditions were never relayed for future backends
+  that do not relay such conditions as soon as possible,
+  e.g. [`future.mirai::mirai_cluster`](https://future.mirai.futureverse.org/reference/mirai_cluster.html)
+  and `cluster` with R option `future.psock.relay.immediate = FALSE`.
+  Now they are relayed by
+  [`value()`](https://future.futureverse.org/reference/value.md), but
+  only once.
+
+- On MS Windows, when relaying captured standard output with non-ASCII
+  symbols from a parallel worker that does not support capturing UTF-8,
+  backslashes in the output were interpreted as escape sequences,
+  e.g. `C:\temp\new` was outputted with a TAB and a newline. Backslash
+  sequences that are not valid escape sequences, e.g. `C:\Users`,
+  resulted in non-ASCII symbols not being restored.
 
 - [`value()`](https://future.futureverse.org/reference/value.md) on a
   list with `recursive = TRUE` (or `recursive >= 1`) relayed stdout and
@@ -69,29 +138,63 @@
   a `Future` ignored `force = FALSE` and always re-relayed stdout and
   conditions.
 
+- [`value()`](https://future.futureverse.org/reference/value.md) and
+  [`resolve()`](https://future.futureverse.org/reference/resolve.md) on
+  a list, an environment, or a list environment could relay standard
+  output and conditions of futures out of order, if the container also
+  held non-future elements, e.g. `value(list(f1, f2, 3))` could relay
+  the output of `f2` before that of `f1`.
+
 - [`resolve()`](https://future.futureverse.org/reference/resolve.md) and
   [`value()`](https://future.futureverse.org/reference/value.md) on a
   `list` or `listenv` failed when `idxs` was a logical vector.
+
+- `resolve(x, idxs = idxs)` ignored argument `idxs` when `x` was an
+  environment or a list environment, resulting in all elements being
+  resolved, instead of only the ones selected.
+
+- [`reset()`](https://future.futureverse.org/reference/reset.md) and
+  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
+  on an `environment` containing hidden variables threw an error
+  (`'names' attribute [...] must be the same length as the vector [...]`).
+
+- [`cancel()`](https://future.futureverse.org/reference/cancel.md) on a
+  `listenv` or `environment` evaluated `%<-%` future assignments
+  (promises) instead of canceling them, and returned a `list` instead of
+  returning the input container invisibly.
+  [`cancel()`](https://future.futureverse.org/reference/cancel.md) on a
+  `list` with attributes (e.g. a list-matrix) also dropped attributes on
+  its return value.
 
 - [`result()`](https://future.futureverse.org/reference/result.md) for
   the base `Future` class could enter infinite recursion if result
   collections had already been collected.
 
-- Captured conditions were not muffled during evaluation when
-  `immediateConditionClasses` was empty.
-
-- `evalFuture()` could silently abort a future and return `NULL` when
-  two or more `immediateConditionHandlers` were registered and a
-  condition did not match the first handler.
-
-- `evalFuture()` silently ignored `interrupt` conditions and returned
-  `value = NULL` when `conditions` did not include `"interrupt"` or
-  `"condition"`.
+- Internal `FutureRegistry` failed with a “Cannot reset a running
+  future” error when collecting a future whose backend signaled a
+  `FutureError` or `FutureInterruptError` without first updating the
+  future’s state from `"submitted"` or `"running"`.
 
 - `MulticoreFuture` could leak a worker slot in the internal future
   registry (and break subsequent queries) if
   [`parallel::mcparallel()`](https://rdrr.io/r/parallel/mcparallel.html)
   failed to launch the forked process.
+
+- [`result()`](https://future.futureverse.org/reference/result.md) for
+  `multicore` futures did not remove the future from the internal
+  `FutureRegistry` when a `FutureLaunchError` or `FutureInterruptError`
+  was returned from the worker, leaking a worker slot in
+  [`nbrOfFreeWorkers()`](https://future.futureverse.org/reference/nbrOfWorkers.md).
+
+- A `cluster` or `multisession` future that failed to launch would
+  occupy a worker slot in
+  [`nbrOfFreeWorkers()`](https://future.futureverse.org/reference/nbrOfWorkers.md)
+  indefinitely, if
+  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
+  was called before
+  [`value()`](https://future.futureverse.org/reference/value.md), or if
+  [`value()`](https://future.futureverse.org/reference/value.md) was
+  called on a list of futures.
 
 - Querying
   [`value()`](https://future.futureverse.org/reference/value.md) or
@@ -100,61 +203,22 @@
   `plan(sequential)`) failed with an internal error
   (`MulticoreFuture not registered`).
 
-- Option `future.plan.disallow` was bypassed when a disallowed strategy
-  was tweaked, e.g. `plan(multisession, workers = 2)` with
-  `options(future.plan.disallow = "multisession")`.
+- Calling
+  [`result()`](https://future.futureverse.org/reference/result.md) on a
+  canceled `MulticoreFuture` could signal a `FutureInterruptError`
+  instead of a `FutureCanceledError`, or return a `FutureResult` instead
+  of discarding it and signaling a `FutureCanceledError`.
 
-- `plan(cluster)` defaulted to `gc = TRUE` (instead of `gc = FALSE`),
-  causing [`gc()`](https://rdrr.io/r/base/gc.html) to be called on the
-  parallel worker for every future. This regression was introduced in
-  **future** 1.76.0 (2026-09-23).
+- With journaling enabled (`options(future.journal = TRUE)`), querying
+  [`value()`](https://future.futureverse.org/reference/value.md) or
+  [`result()`](https://future.futureverse.org/reference/result.md) on a
+  canceled or interrupted future failed in `journal()` and masked the
+  `FutureCanceledError` / `FutureInterruptError`.
 
-- Tweaking a future strategy argument to `NULL` (e.g.
-  `plan(multisession, rscript_libs = NULL)`) was silently dropped by
-  `makeFutureBackend()`.
-
-- `immediateCondition` conditions were never relayed for future backends
-  that do not relay such conditions as soon as possible,
-  e.g. [`future.mirai::mirai_cluster`](https://future.mirai.futureverse.org/reference/mirai_cluster.html)
-  and `cluster` with R option `future.psock.relay.immediate = FALSE`.
-  Now they are relayed by
-  [`value()`](https://future.futureverse.org/reference/value.md), but
-  only once.
-
-- [`tweak()`](https://future.futureverse.org/reference/plan.md), and
-  therefore
-  [`plan()`](https://future.futureverse.org/reference/plan.md), ignored
-  the `tweakable` and `untweakable` attributes of a future strategy if
-  its package was not attached. For example,
-  `plan(future.batchtools::batchtools_custom, cluster.functions = cf)`
-  would produce a warning on “Detected 1 unknown future arguments:
-  ‘cluster.functions’”, unless **future.batchtools** was attached.
-
-- If [`plan()`](https://future.futureverse.org/reference/plan.md) fails
-  to initiate the new backend, it did not reset to the default
-  `sequential` plan.
-
-- Printing [`plan()`](https://future.futureverse.org/reference/plan.md)
-  for backends without a `workers` argument, e.g. `sequential`, would
-  report a non-existing `workers = "<NULL>"` argument. Also, simplified
-  `workers` values, e.g. `workers = <Socket cluster with ...>`, are no
-  longer displayed as quoted strings.
-
-- [`value()`](https://future.futureverse.org/reference/value.md) and
-  [`resolve()`](https://future.futureverse.org/reference/resolve.md) on
-  a list, an environment, or a list environment could relay standard
-  output and conditions of futures out of order, if the container also
-  held non-future elements, e.g. `value(list(f1, f2, 3))` could relay
-  the output of `f2` before that of `f1`.
-
-- `resolve(x, idxs = idxs)` ignored argument `idxs` when `x` was an
-  environment or a list environment, resulting in all elements being
-  resolved, instead of only the ones selected.
-
-- A future that produced a run-time error, or was interrupted, when R
-  option `future.connections.onMisuse` was set to `"ignore"`, would fail
-  with a `FutureLaunchError` on “object ‘…future.connections’ not
-  found”, instead of relaying the original error.
+- [`summary()`](https://rspatial.github.io/terra/reference/summary.html)
+  on a `FutureJournal` produced incorrect `walltime`, `evaluate_ratio`,
+  and `overhead_ratio` values for futures lasting longer than 60
+  seconds.
 
 - Calling `clusterEvalQ()` with a non-supported expression on a
   [`makeClusterFuture()`](https://future.futureverse.org/reference/makeClusterFuture.md)
@@ -168,57 +232,6 @@
 - Calling `clusterExport()` on a
   [`makeClusterFuture()`](https://future.futureverse.org/reference/makeClusterFuture.md)
   cluster silently dropped variables whose value was `NULL`.
-
-- Internal `FutureRegistry` failed with a “Cannot reset a running
-  future” error when collecting a future whose backend signaled a
-  `FutureError` or `FutureInterruptError` without first updating the
-  future’s state from `"submitted"` or `"running"`.
-
-- [`result()`](https://future.futureverse.org/reference/result.md) for
-  `multicore` futures did not remove the future from the internal
-  `FutureRegistry` when a `FutureLaunchError` or `FutureInterruptError`
-  was returned from the worker, leaking a worker slot in
-  [`nbrOfFreeWorkers()`](https://future.futureverse.org/reference/nbrOfWorkers.md).
-
-- [`cancel()`](https://future.futureverse.org/reference/cancel.md) on a
-  `listenv` or `environment` evaluated `%<-%` future assignments
-  (promises) instead of canceling them, and returned a `list` instead of
-  returning the input container invisibly.
-  [`cancel()`](https://future.futureverse.org/reference/cancel.md) on a
-  `list` with attributes (e.g. a list-matrix) also dropped attributes on
-  its return value.
-
-- Calling
-  [`result()`](https://future.futureverse.org/reference/result.md) on a
-  canceled `MulticoreFuture` could signal a `FutureInterruptError`
-  instead of a `FutureCanceledError`, or return a `FutureResult` instead
-  of discarding it and signaling a `FutureCanceledError`.
-
-- [`reset()`](https://future.futureverse.org/reference/reset.md) and
-  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
-  on an `environment` containing hidden variables threw an error
-  (`'names' attribute [...] must be the same length as the vector [...]`).
-
-- A `cluster` or `multisession` future that failed to launch would
-  occupy a worker slot in
-  [`nbrOfFreeWorkers()`](https://future.futureverse.org/reference/nbrOfWorkers.md)
-  indefinitely, if
-  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
-  was called before
-  [`value()`](https://future.futureverse.org/reference/value.md), or if
-  [`value()`](https://future.futureverse.org/reference/value.md) was
-  called on a list of futures.
-
-- With journaling enabled (`options(future.journal = TRUE)`), querying
-  [`value()`](https://future.futureverse.org/reference/value.md) or
-  [`result()`](https://future.futureverse.org/reference/result.md) on a
-  canceled or interrupted future failed in `journal()` and masked the
-  `FutureCanceledError` / `FutureInterruptError`.
-
-- [`summary()`](https://rspatial.github.io/terra/reference/summary.html)
-  on a `FutureJournal` produced incorrect `walltime`, `evaluate_ratio`,
-  and `overhead_ratio` values for futures lasting longer than 60
-  seconds.
 
 ### Deprecated and Defunct
 
