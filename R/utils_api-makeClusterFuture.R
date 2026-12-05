@@ -150,7 +150,7 @@ makeClusterFuture <- function(specs = nbrOfWorkers(), ...) {
 
   if (is.numeric(specs)) {
     if (specs <= 0) {
-      stop("Argument 'specs' must be a positive integer: %s", specs)
+      stop(sprintf("Argument 'specs' must be a positive integer: %s", specs))
     }
     if (specs != n) {
       stop(sprintf("Value of argument 'specs' does not match the number of workers in the registered future backend (%s:%s): %g != %g", class(backend)[1], backend[["uuid"]], specs, n))
@@ -234,6 +234,8 @@ print.FutureCluster <- function(x, ...) {
       sprintf("This %s cluster was set up under a future backend (%s:%s) that is not compatible with the current future backend (%s:%s). Make sure that the backend was not re-configured since this cluster was created", class(x)[1], class(backend)[1], backend[["uuid"]], class(plan_backend)[1], plan_backend[["uuid"]])
     ), call. = FALSE, immediate. = TRUE)
   }
+
+  invisible(x)
 }
 
 
@@ -313,7 +315,7 @@ sendData.FutureNode <- function(node, data) {
         ## Append <name>=<value> to 'exports'
         name <- args[[1]]
         value <- args[[2]]
-        exports[[name]] <- value
+        exports[name] <- list(value)
         cluster_env[["exports"]] <- exports
       }
 
@@ -514,7 +516,7 @@ called_via_clusterSetRNGStream <- function(calls = sys.calls()) {
       return(FALSE)
     }
   }
-  if (!found) return(FALSE)
+  if (!found || jj <= 1L) return(FALSE)
   jj <- jj - 1L
 
   call <- calls[[jj]][[1]]
@@ -564,7 +566,7 @@ called_via_clusterExport <- function(calls = sys.calls()) {
       return(FALSE)
     }
   }
-  if (!found) return(FALSE)
+  if (!found || jj <= 1L) return(FALSE)
   jj <- jj - 1L
 
   call <- calls[[jj]][[1]]
@@ -612,7 +614,7 @@ called_via_clusterEvalQ <- function(calls = sys.calls()) {
       return(FALSE)
     }
   }
-  if (!found) return(FALSE)
+  if (!found || jj <= 1L) return(FALSE)
   jj <- jj - 1L
 
   call <- calls[[jj]][[1]]

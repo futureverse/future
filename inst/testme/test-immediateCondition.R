@@ -285,4 +285,41 @@ for (ss in seq_along(strategies)) {
   message(sprintf("Immediate relay w/ %s ... done", names(strategies)[ss]))
 } ## for (ss ...)
 
+message("* Multiple immediateConditionHandlers in evalFuture() ...")
+handled <- character(0L)
+f <- future({
+  message("regular")
+  signalCondition(structure(list(message = "c1"), class = c("myImmediate1", "condition")))
+  signalCondition(structure(list(message = "c2"), class = c("myImmediate2", "condition")))
+  42L
+}, conditions = structure("condition", immediateConditionClasses = c("myImmediate1", "myImmediate2")), lazy = TRUE)
+data <- future:::getFutureData(f)
+data[["capture"]][["immediateConditionHandlers"]] <- list(
+  myImmediate1 = function(cond) { handled <<- c(handled, "h1"); TRUE },
+  myImmediate2 = function(cond) { handled <<- c(handled, "h2"); TRUE }
+)
+res <- future:::evalFuture(data)
+stopifnot(
+  inherits(res, "FutureResult"),
+  identical(res[["value"]], 42L),
+  identical(handled, c("h1", "h2")),
+  length(res[["conditions"]]) == 3L
+)
+message("* Multiple immediateConditionHandlers in evalFuture() ... DONE")
+
+message("* Empty immediateConditionClasses still muffles captured conditions ...")
+plan(sequential)
+msgs_create <- recordMessages({
+  f <- future({
+    message("M")
+    42L
+  }, conditions = structure("condition", immediateConditionClasses = character(0L)))
+})
+stopifnot(length(msgs_create) == 0L)
+msgs_value <- recordMessages({
+  v <- value(f)
+})
+stopifnot(identical(v, 42L), identical(msgs_value, "M\n"))
+message("* Empty immediateConditionClasses still muffles captured conditions ... DONE")
+
 message("*** immediateCondition:s ... DONE")

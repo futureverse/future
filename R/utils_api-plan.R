@@ -108,10 +108,10 @@ all.equal.FutureStrategyList <- function(target, current, ..., debug = FALSE) {
     for (kk in seq_along(stack)) {
       evaluator <- stack[[kk]]
       if (!inherits(evaluator, noplans)) next
-      clazz <- class(evaluator)[1]
+      clazz <- setdiff(class(evaluator), c("FutureStrategy", "tweaked"))[1L]
       if (!clazz %in% noplans) next  ## <== sic!
 
-      stop(FutureError(sprintf("Can not use %s in the future plan because it is on the list of future strategies that are not allow per option 'future.plan.disallow': %s", sQuote(clazz), commaq(noplans))))
+      stop(FutureError(sprintf("Can not use %s in the future plan because it is on the list of future strategies that are not allowed per option 'future.plan.disallow': %s", sQuote(clazz), commaq(noplans))))
     }
   }
 
@@ -291,6 +291,8 @@ all.equal.FutureStrategyList <- function(target, current, ..., debug = FALSE) {
 #'
 #' @param .skip (internal) If `TRUE`, then attempts to set a future backend
 #' that is the same as what is currently in use, will be skipped.
+#' If `FALSE`, the future backend is always set, which means that the
+#' current one is shut down and a new one is launched.
 #'
 #' @param .cleanup (internal) Used to stop implicitly started clusters.
 #'
@@ -472,12 +474,7 @@ plan <- local({
     class(newStack) <- unique(c("FutureStrategyList", class(newStack)))
 
     ## Skip if already set?
-    if (skip) {
-      if (debug) {
-        mdebug("plan(): Skip requested. Using the old stack")
-        mprint(oldStack)
-      }
-    } else if (isTRUE(all.equal(newStack, oldStack, debug = debug))) {
+    if (skip && isTRUE(all.equal(newStack, oldStack, debug = debug))) {
       if (debug) {
         mdebug("plan(): Skip setting new future backend stack because it is the same as the current one:")
         mprint(oldStack)
@@ -525,6 +522,12 @@ plan <- local({
     
     ## Initiate future workers?
     if (init) {
+      ## If the initialization fails, make sure to reset stack
+      success <- FALSE
+      on.exit({
+        if (!success) stack <<- plan_default_stack()
+      }, add = TRUE)
+
       stack[[1]] <<- plan_init(stack[[1]], debug = debug)
 
       ## Sanity checks
@@ -537,6 +540,7 @@ plan <- local({
           !is.na(nbrOfWorkers), nbrOfWorkers >= 1L
         )
       })
+      success <- TRUE
     }
     
     invisible(oldStack)
@@ -544,7 +548,7 @@ plan <- local({
 
 
   ## Main function
-  function(strategy = NULL, ..., substitute = TRUE, .skip = FALSE, .call = TRUE,
+  function(strategy = NULL, ..., substitute = TRUE, .skip = TRUE, .call = TRUE,
            .cleanup = NA, .init = TRUE) {
     if (substitute) strategy <- substitute(strategy)
     if (is.logical(.skip)) stop_if_not(length(.skip) == 1L, !is.na(.skip))
@@ -768,24 +772,30 @@ supportedStrategies <- function(strategies = c("sequential", "multicore",
 }
 
 
+## Deparses the arguments of a future strategy into a single string,
+## where a non-atomic 'workers' argument value, e.g. a 'cluster' object,
+## is simplified as '<...>'
 #' @importFrom utils capture.output str
-#' @export
-print.future <- function(x, ...) {
-  class <- setdiff(class(x), c("FutureStrategy", "tweaked", "function"))
-  s <- sprintf("%s:", class[1])
-  specs <- list()
-  args <- args(x)
+deparse_strategy_args <- function(strategy) {
+  args <- args(strategy)
 
   ## Simplify the value on the 'workers' argument?
+  ## Note, is.atomic(NULL) is FALSE in R (>= 4.4.0)
   formals <- formals(args)
-  if (!is.atomic(formals[["workers"]]) && !is.language(formals[["workers"]])) {
-    bfr <- capture.output(print(formals[["workers"]]))
+  workers_label <- NULL
+  workers <- formals[["workers"]]
+  if ("workers" %in% names(formals) && !is.null(workers) &&
+      !is.atomic(workers) && !is.language(workers)) {
+    bfr <- capture.output(print(workers))
     if (length(bfr) > 6L) {
-      bfr2 <- capture.output(str(formals[["workers"]]))
+      bfr2 <- capture.output(str(workers))
       if (length(bfr2) < length(bfr)) bfr <- bfr2
       if (length(bfr) > 6L) bfr <- c(bfr[1:6], "...")
     }
-    formals[["workers"]] <- paste0("<", paste(bfr, collapse = "; "), ">")
+    workers_label <- paste0("<", paste(bfr, collapse = "; "), ">")
+    ## Use a placeholder symbol, which is substituted after deparsing,
+    ## to avoid the label being displayed as a quoted string
+    formals[["workers"]] <- as.symbol(".__future_workers_label__.")
     formals(args) <- formals
   }
 
@@ -793,6 +803,20 @@ print.future <- function(x, ...) {
   args <- args[-length(args)]
   args <- gsub("(^[ ]+|[ ]+$)", "", args)
   args <- paste(args, collapse = " ")
+  if (!is.null(workers_label)) {
+    args <- sub(".__future_workers_label__.", workers_label, args, fixed = TRUE)
+  }
+  args
+}
+
+
+#' @importFrom utils capture.output str
+#' @export
+print.future <- function(x, ...) {
+  class <- setdiff(class(x), c("FutureStrategy", "tweaked", "function"))
+  s <- sprintf("%s:", class[1])
+  specs <- list()
+  args <- deparse_strategy_args(x)
   specs[["args"]] <- args
   specs[["tweaked"]] <- inherits(x, "tweaked")
   specs[["call"]] <- paste(deparse(attr(x, "call", exact = TRUE), 
@@ -831,25 +855,7 @@ print.FutureStrategyList <- function(x, ...) {
     s_kk <- sprintf("%d. %s:", kk, class[1])
     specs <- list()
 
-    args <- args(x_kk)
-
-    ## Simplify the value on the 'workers' argument?
-    formals <- formals(args)
-    if (!is.atomic(formals[["workers"]]) && !is.language(formals[["workers"]])) {
-      bfr <- capture.output(print(formals[["workers"]]))
-      if (length(bfr) > 6L) {
-        bfr2 <- capture.output(str(formals[["workers"]]))
-        if (length(bfr2) < length(bfr)) bfr <- bfr2
-        if (length(bfr) > 6L) bfr <- c(bfr[1:6], "...")
-      }
-      formals[["workers"]] <- paste0("<", paste(bfr, collapse = "; "), ">")
-      formals(args) <- formals
-    }
-
-    args <- deparse(args, width.cutoff = 500L)
-    args <- args[-length(args)]
-    args <- gsub("(^[ ]+|[ ]+$)", "", args)
-    args <- paste(args, collapse = " ")
+    args <- deparse_strategy_args(x_kk)
     specs[["args"]] <- args
     specs[["tweaked"]] <- inherits(x_kk, "tweaked")
     specs[["call"]] <- paste(deparse(attr(x_kk, "call", exact = TRUE), 

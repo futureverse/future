@@ -21,7 +21,7 @@ ClusterFutureBackend <- local({
   ## Most recent 'workers' set up
   last <- NULL
 
-  function(workers = availableWorkers(constraints = "connections"), gc = TRUE, earlySignal = FALSE, interrupts = FALSE, persistent = FALSE, ...) {
+  function(workers = availableWorkers(constraints = "connections"), gc = FALSE, earlySignal = FALSE, interrupts = FALSE, persistent = FALSE, ...) {
     debug <- isTRUE(getOption("future.debug"))
     if (debug) {
       mdebugf_push("ClusterFutureBackend(..., persistent = %s, gc = %s, earlySignal = %s) ...", persistent, gc, earlySignal)
@@ -157,7 +157,9 @@ print.ClusterFutureBackend <- function(x, details = c("workers"), validate = FAL
 
       if (validate) {
         alive <- isNodeAlive(node)
-        if (alive) {
+        if (is.na(alive)) {
+          details <- c(details, "unknown if alive")
+        } else if (alive) {
           details <- c(details, "alive")
         } else {
           details <- c(details, "not alive")
@@ -249,7 +251,7 @@ launchFuture.ClusterFutureBackend <- function(backend, future, ...) {
     if (debug) mdebug_push("requirePackages() ...")
     
     packages <- future[["packages"]]
-    if (debug) mdebug("packages: [n=%d] %s", length(packages), commaq(packages))
+    if (debug) mdebugf("packages: [n=%d] %s", length(packages), commaq(packages))
     
     ## Nothing to do?
     if (length(packages) > 0L) { 
@@ -283,35 +285,14 @@ launchFuture.ClusterFutureBackend <- function(backend, future, ...) {
   ##     previous futures are not affecting this one, which
   ##     may happen even if the future is evaluated inside a
   ##     local, e.g. local({ a <<- 1 }).
+  ##     This is done on the worker, right after the future has been
+  ##     evaluated, cf. evalFuture(), which frees up memory
+  ##     before the next future is sent and avoids an extra
+  ##     round-trip to the worker.
   ##     If the persistent = TRUE, this will be skipped.
   ##
   ##     SPECIAL CASE: Do not erase if a
   ##     parallelly::makeClusterSequential() is used
-  persistent <- isTRUE(future[["persistent"]])
-  if (!persistent && !inherits(node, "sequential_node")) {
-    if (debug) mdebug_push("eraseGlobalEnvironment() ...")
-    
-    t_start <- Sys.time()
-    
-    ## (i) Reset global environment of cluster node such that
-    ##     previous futures are not affecting this one, which
-    ##     may happen even if the future is evaluated inside a
-    ##     local, e.g. local({ a <<- 1 }).
-    ## Blocking cluster-node call
-    cluster_call_blocking(cl, fun = grmall, future = future, when = "call grmall() on", expected = "future-grmall")
-
-    ## Add event to future journal
-    if (inherits(future[[".journal"]], "FutureJournal")) {
-      appendToFutureJournal(future,
-           event = "eraseWorker",
-        category = "overhead",
-          parent = "launch",
-           start = t_start,
-            stop = Sys.time()
-      )
-    }
-    if (debug) mdebug_pop()
-  }
 
 
   ## (3) Garbage collection
@@ -333,6 +314,7 @@ launchFuture.ClusterFutureBackend <- function(backend, future, ...) {
   data <- getFutureData(future, mc.cores = 1L, debug = debug)
   node <- workers[[worker]]
   ## Non-blocking cluster-node call
+  data[["context"]][["eraseGlobalenv"]] <- !isTRUE(future[["persistent"]]) && !inherits(node, "sequential_node")
   node_call_nonblocking(node, fun = evalFuture, args = list(data), future = future, when = "launch future on")
   FutureRegistry(reg, action = "add", future = future, earlySignal = FALSE, debug = debug)
   if (debug) mdebug_pop()
@@ -477,7 +459,7 @@ nbrOfFreeWorkers.ClusterFutureBackend <- function(evaluator, ...) {
   Sys.unsetenv("R_FUTURE_PLAN")
   on.exit({
     if (!is.na(oenv)) Sys.setenv(R_FUTURE_PLAN = oenv)
-  })
+  }, add = TRUE)
   
   args <- list(...)
   
@@ -545,17 +527,17 @@ getSocketSelectTimeout <- function(future, timeout = NULL) {
 
   timeout <- getOption("future.cluster.resolved.timeout")
   if (is.null(timeout)) {
+    timeout <- getOption("future.resolved.timeout")
     if (is.null(timeout)) {
-      timeout <- getOption("future.resolved.timeout")
-      if (is.null(timeout)) {
-        timeout <- 0.01
-      }
+      timeout <- 0.01
     }
-      
-    if (timeout < 0) {
-      warning("Secret option 'future.resolved.timeout' is negative, which causes resolved() to wait until the future is resolved. This feature is only used for testing purposes of the future framework and must not be used elsewhere", immediate. = TRUE)
-      timeout <- NULL
-    }
+  }
+
+  ## A negative timeout means wait until the future is resolved, which
+  ## is what a NULL timeout does. This is not memoized.
+  if (timeout < 0) {
+    warning("Secret option 'future.resolved.timeout' is negative, which causes resolved() to wait until the future is resolved. This feature is only used for testing purposes of the future framework and must not be used elsewhere", immediate. = TRUE)
+    return(NULL)
   }
 
   ## WORKAROUND: Non-integer timeouts (at least < 2.0 seconds) may result
@@ -654,7 +636,10 @@ resolved.ClusterFuture <- function(x, timeout = NULL, ...) {
   ## also the one that evaluates/resolves/queries it.
   assertOwner(future)
 
-  if (debug) mdebugf_push("resolved() for %s (%s) ...", class(future)[1], sQuoteLabel(future))
+  if (debug) {
+    mdebugf_push("resolved() for %s (%s) ...", class(future)[1], sQuoteLabel(future))
+    on.exit(mdebug_pop())
+  }
 
   node_idx <- future[["node"]]
   cl <- workers[node_idx]
@@ -750,8 +735,6 @@ resolved.ClusterFuture <- function(x, timeout = NULL, ...) {
     res <- TRUE
   }
 
-  if (debug) mdebug_pop()
-
   if (res) {
     ## Assert result is for the expected future
     assertFutureResult(future, debug = debug)
@@ -803,7 +786,7 @@ result.ClusterFuture <- function(future, ...) {
       future <- handleInterruptedFuture(backend, future = future)
       result <- future[["result"]]
       if (inherits(result, "FutureError")) stop(result)
-      stop_if_not(inherits(future, "FutureResult"))
+      stop_if_not(inherits(result, "FutureResult"))
       return(result)
     }
     assertValidConnection(future)
@@ -821,10 +804,10 @@ result.ClusterFuture <- function(future, ...) {
       future[["result"]] <- result
       ## Assert result is for the expected future
       assertFutureResult(future)
-      ## Remove future from registry
+      ## Remove future from registry, if registered
       backend <- future[["backend"]]
       reg <- backend[["reg"]]
-      FutureRegistry(reg, action = "remove", future = future, earlySignal = FALSE, debug = debug)
+      FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE, debug = debug)
       stop(result)
     }
   })
@@ -975,16 +958,9 @@ receiveMessageFromWorker <- local({
       ## Garbage collect cluster worker?
       if (future[["gc"]]) {
         if (debug) mdebug_push("Garbage collecting worker ...")
-        ## Cleanup global environment while at it
+        ## NOTE: The global environment of the worker was already
+        ## erased after the future was evaluated, cf. evalFuture()
         ##
-        ## SPECIAL CASE: Do not erase if a
-        ## parallelly::makeClusterSequential() is used, because that
-        ## worker *is* the calling R session, cf. launchFuture() above.
-        if (!isTRUE(future[["persistent"]]) && !inherits(node, "sequential_node")) {
-          ## Blocking cluster-node call
-          cluster_call_blocking(cl[1], fun = grmall, future = future, when = "call grmall() on", expected = "future-grmall")
-        }
-        
         ## WORKAROUND: Need to clear cluster worker before garbage collection.
         ## This is needed for workers running R (<= 3.3.1). It will create
         ## another teeny, dummy object on the worker allowing any previous
@@ -1004,6 +980,9 @@ receiveMessageFromWorker <- local({
       if (debug) mdebugf("Received %s", class(msg)[1])
       future[["result"]] <- msg
       future[["state"]] <- "failed"
+
+      ## Remove future from registry, if registered
+      FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE, debug = debug)
     } else if (inherits(msg, "condition")) {
       condition <- msg
       
@@ -1439,9 +1418,10 @@ getPsockImmediateConditionHandler <- local({
       parallel_sendData <- get("sendData", mode = "function", envir = ns)
 
       ## Find the 'master' argument of the worker's {slave,work}Loop()
-      envir <- sys.frame(frame)
+      nframes <- sys.nframe()
       master <- NULL
-      while (!identical(envir, .GlobalEnv) && !identical(envir, emptyenv())) {
+      while (frame <= nframes) {
+        envir <- sys.frame(frame)
         if (exists("master", mode = "list", envir = envir, inherits = FALSE)) {
           master <- get("master", mode = "list", envir = envir, inherits = FALSE)
           if (inherits(master, c("SOCKnode", "SOCK0node"))) {
@@ -1453,12 +1433,11 @@ getPsockImmediateConditionHandler <- local({
           }
         }
         frame <- frame + 1L
-        envir <- sys.frame(frame)
       }
-    }  
+    }
 
     ## Failed to locate 'master' or 'parallel:::sendData()',
-    ## so just ignore immedicate conditions
+    ## so just ignore immediate conditions
     sendCondition <<- function(cond) NULL
   }
 }) ## getPsockImmediateConditionHandler()
@@ -1561,7 +1540,7 @@ handleInterruptedFuture <- local({
     node <- cl[[1]]
     cl <- NULL
     host <- node[["host"]]
-    event <- if (state %in% "running") {
+    if (state %in% "running") {
       event <- sprintf("failed for unknown reason while %s", state)
       future[["state"]] <- "interrupted"
     } else {
@@ -1581,11 +1560,7 @@ handleInterruptedFuture <- local({
   
     ## Remove from backend
     reg <- backend[["reg"]]
-    exists <- FutureRegistry(reg, action = "contains", future = future, debug = debug)
-    if (exists) {
-      FutureRegistry(reg, action = "remove", future = future, earlySignal = FALSE, debug = debug)
-      if (debug) mdebug("Erased future from future backend")
-    }
+    FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE, debug = debug)
 
     if (debug) {
       mdebug("Future workers after handling interrupted future:")

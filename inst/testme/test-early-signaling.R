@@ -31,7 +31,14 @@ if (!identical(getOption("future.plan.earlySignal"), "defunct")) {
   ## plan(..., earlySignal = TRUE) is deprecated as of future (> 1.68.0)
   plan(sequential, earlySignal = TRUE)
   f <- tryCatch(future({ stop("bang!") }), error = identity)
-  stopifnot(inherits(f, "error"))
+  stopifnot(inherits(f, "error"), !inherits(f, "FutureLaunchError"),
+            grepl("bang!", conditionMessage(f)))
+
+  ## result() on a lazy sequential future with earlySignal = TRUE must return
+  ## the FutureResult without signaling the error
+  f_res <- future({ stop("bang!") }, lazy = TRUE)
+  res_obj <- result(f_res)
+  stopifnot(inherits(res_obj, "FutureResult"), identical(f_res[["state"]], "finished"))
   
   message("- with lazy evaluation ...")
   
@@ -67,7 +74,7 @@ if (!identical(getOption("future.plan.earlySignal"), "defunct")) {
   message("*** Early signaling of conditions with sequential futures ... DONE")
   
   
-  message("Number of available cores: ", availableCores())
+  message("Number of available cores: ", parallelly::availableCores())
   
   message("*** Early signaling of conditions with multisession futures ...")
   
@@ -79,7 +86,7 @@ if (!identical(getOption("future.plan.earlySignal"), "defunct")) {
   v <- tryCatch(value(f), error = identity)
   stopifnot(inherits(v, "error"))
   
-  if (availableCores() > 1L) {
+  if (parallelly::availableCores() > 1L) {
     ## plan(..., earlySignal = TRUE) is deprecated as of future (> 1.68.0)
     plan(multisession, earlySignal = TRUE)
     f <- future({ stop("bang!") })
@@ -108,7 +115,7 @@ if (!identical(getOption("future.plan.earlySignal"), "defunct")) {
     v <- tryCatch(value(f), error = identity)
     stopifnot(inherits(v, "error"))
     
-    if (availableCores() > 1L) {
+    if (parallelly::availableCores() > 1L) {
       ## plan(..., earlySignal = TRUE) is deprecated as of future (> 1.68.0)
       plan(multicore, earlySignal = TRUE)
       f <- future({ stop("bang!") })

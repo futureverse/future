@@ -184,10 +184,10 @@ launchFuture.MulticoreFutureBackend <- local({
       on.exit(mdebug_pop())
     }
 
-    hooks <- backend[["hooks"]]
-    if (hooks) {
-       hook <- getHook("future::launchFuture::begin")
-       hook(backend, future = future, ...)
+    if (isTRUE(backend[["hooks"]])) {
+      for (hook in getHook("future::launchFuture::begin")) {
+        hook(backend, future = future, ...)
+      }
     }
 
     data <- getFutureData(future, mc.cores = 1L, debug = debug)
@@ -216,9 +216,6 @@ launchFuture.MulticoreFutureBackend <- local({
       )
     }
   
-    ## Add to registry
-    FutureRegistry(reg, action = "add", future = future, earlySignal = TRUE)
-  
     job <- local({
       oopts <- options(mc.cores = NULL)
       on.exit(options(oopts))
@@ -227,9 +224,18 @@ launchFuture.MulticoreFutureBackend <- local({
   
     future[["job"]] <- job
     future[["state"]] <- "running"
+
+    ## Add to registry
+    FutureRegistry(reg, action = "add", future = future, earlySignal = FALSE)
   
     if (debug) mdebugf("%s started", class(future)[1])
-    
+
+    if (isTRUE(backend[["hooks"]])) {
+      for (hook in getHook("future::launchFuture::end")) {
+        hook(backend, future = future, ...)
+      }
+    }
+
     future
   }
 }) ## launchFuture()
@@ -295,8 +301,10 @@ resolved.MulticoreFuture <- local({
     ## A lazy future not even launched?
     if (x[["state"]] == "created") {
       if (!isFALSE(run)) {
-        ## If free cores are available, then launch this lazy future
-        if (x[["workers"]] > usedCores()) x <- run(x)
+        ## If free cores are available, then launch this lazy future.
+        ## Note, a lazy future is launched on the current future backend,
+        ## cf. run(), so that is the one to query
+        if (nbrOfFreeWorkers() > 0L) x <- run(x)
       }
       return(FALSE)
     }
@@ -362,6 +370,7 @@ result.MulticoreFuture <- local({
     ## Has the result already been collected?
     result <- future[["result"]]
     if (!is.null(result)) {
+      result <- discardResultOfCanceledFuture(future, result)
       if (inherits(result, "FutureError")) stop(result)
       return(result)
     }
@@ -423,13 +432,13 @@ result.MulticoreFuture <- local({
         label <- sQuoteLabel(future)
 
         ## HEURISTICS: If the forked process is no longer alive, assume it was interrupted
-        if (is.numeric(pid) && !is.na(alive) && !alive) {
+        if (future[["state"]] != "canceled" && is.numeric(pid) && !is.na(alive) && !alive) {
           future[["state"]] <- "interrupted"
         }
 
         if (future[["state"]] %in% c("canceled", "interrupted")) {
-          if (debug) mdebugf("Detected interrupted %s whose result cannot be retrieved", sQuote(class(future)[1]))
-          msg <- sprintf("A future (%s) of class %s was interrupted, while running on localhost (pid %d)", label, class(future)[1], pid)
+          if (debug) mdebugf("Detected %s %s whose result cannot be retrieved", future[["state"]], sQuote(class(future)[1]))
+          msg <- sprintf("A future (%s) of class %s was %s, while running on localhost (pid %d)", label, class(future)[1], future[["state"]], pid)
           if (future[["state"]] %in% "canceled") {
             result <- FutureCanceledError(msg, future = future)
           } else {
@@ -440,7 +449,7 @@ result.MulticoreFuture <- local({
           ## Remove from backend
           backend <- future[["backend"]]
           reg <- backend[["reg"]]
-          FutureRegistry(reg, action = "remove", future = future, earlySignal = FALSE)
+          FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE)
           if (debug) {
             mdebug("Erased future from future backend")
             mdebugf_pop()
@@ -489,9 +498,11 @@ result.MulticoreFuture <- local({
       } else if (inherits(result, "FutureInterruptError")) {
         ex <- result
         future[["state"]] <- "interrupted"
+        alive <- FALSE
       } else if (inherits(result, "FutureLaunchError")) {
         ex <- result
         future[["state"]] <- "failed"
+        alive <- FALSE
       } else if (inherits(result, "FutureError")) {
         ## FIXME: Add more details
         hint <- sprintf("parallel::mccollect() did return a FutureResult but a %s object: %s", sQuote(class(result)[1]), paste(deparse(result), collapse = "; "))
@@ -508,11 +519,8 @@ result.MulticoreFuture <- local({
       ## Remove future from FutureRegistry?
       if (!is.na(alive) && !alive) {
         reg <- sprintf("multicore-%s", session_uuid())
-        exists <- FutureRegistry(reg, action = "contains", future = future)
-        if (exists) {
-          if (debug) mdebugf("Removing %s from FutureRegistry (%s)", class(future)[1], reg)
-          FutureRegistry(reg, action = "remove", future = future, earlySignal = TRUE)
-        }
+        if (debug) mdebugf("Removing %s from FutureRegistry (%s), if registered", class(future)[1], reg)
+        FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = TRUE)
       }
 
       if (debug) mdebugf_pop()
@@ -523,7 +531,7 @@ result.MulticoreFuture <- local({
     }
 
     ## Collect and relay immediateCondition if they exists
-    conditions <- readImmediateConditions()
+    conditions <- readImmediateConditions(signal = TRUE)
     ## Record conditions as signaled
     signaled <- c(future[[".signaledConditions"]], conditions)
     future[[".signaledConditions"]] <- signaled
@@ -538,7 +546,7 @@ result.MulticoreFuture <- local({
   
     ## Remove from registry
     reg <- sprintf("multicore-%s", session_uuid())
-    FutureRegistry(reg, action = "remove", future = future, earlySignal = TRUE)
+    FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = TRUE)
 
     ## Assert result is for the expected future
     assertFutureResult(future)
@@ -546,7 +554,10 @@ result.MulticoreFuture <- local({
     ## Always signal immediateCondition:s and as soon as possible.
     ## They will always be signaled if they exist.
     signalImmediateConditions(future)
-  
+
+    result <- discardResultOfCanceledFuture(future, result)
+    if (inherits(result, "FutureError")) stop(result)
+
     result
   }
 })

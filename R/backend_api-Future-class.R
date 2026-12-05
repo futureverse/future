@@ -233,11 +233,6 @@ Future <- function(expr = NULL, envir = parent.frame(), substitute = TRUE, stdou
   ## Additional named arguments
   for (key in args_names) core[[key]] <- args[[key]]
 
-  ## Backward compatibility: drop field 'envir' in future (>= 1.69.0)
-  if (getOption("future.Future.envir.keep", FALSE)) {
-    core[["envir"]] <- envir
-  }
-  
   structure(core, class = c("Future", class(core)))
 }
 
@@ -621,10 +616,14 @@ run.Future <- function(future, ...) {
     future2 <- tryCatch({
       launchFuture(backend, future = future)
     }, FutureError = function(ex) {
-      future[["state"]] <- "failed"
+      if (future[["state"]] != "finished") future[["state"]] <- "failed"
       ## Known error caught by the future backend
       stop(ex)
     }, error = function(ex) {
+      ## Early-signaled runtime error from an already-finished future
+      if (future[["state"]] == "finished") {
+        stop(ex)
+      }
       ## Unexpected error
       msg <- conditionMessage(ex)
       label <- sQuoteLabel(future)

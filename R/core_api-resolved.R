@@ -108,7 +108,7 @@ resolved.environment <- function(x, ...) {
   fs <- futures(x)
   n_fs <- length(fs)
   names <- names(fs)
-  fs <- as.list(fs)
+  fs <- as.list(fs, all.names = TRUE)
   names(fs) <- names
   stop_if_not(length(fs) == n_fs)
   fs <- resolved(fs, ...)

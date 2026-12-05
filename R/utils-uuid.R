@@ -61,7 +61,7 @@ session_uuid <- local({
       info = info,
       pid = pid,
       time = Sys.time(),
-      random = stealth_sample(.Machine[["integer.max"]], size = 1L)
+      random = stealth_sample.int(.Machine[["integer.max"]], size = 1L)
     )
     uuid <- uuid(info, keep_source = TRUE)
     uuids[[pidstr]] <<- uuid

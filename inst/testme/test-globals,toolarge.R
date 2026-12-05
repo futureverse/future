@@ -42,3 +42,25 @@ for (name in names(exprs)) {
 
 message("*** Globals - too large ... DONE")
 
+
+message("*** validateFutureGlobals() with NULL total_size attribute ...")
+
+plan(sequential, maxSizeOfObjects = 1000)
+
+## Under limit with pre-built Globals lacking 'total_size'
+g_small <- globals::as.Globals(list(x = 1:10))
+attr(g_small, "already-done") <- TRUE
+stopifnot(is.null(attr(g_small, "total_size", exact = TRUE)))
+f <- future(sum(x), globals = g_small)
+stopifnot(identical(value(f), 55L))
+
+## Over limit with pre-built Globals lacking 'total_size' throws FutureError
+g_large <- globals::as.Globals(list(x = double(1000L)))
+attr(g_large, "already-done") <- TRUE
+res <- tryCatch(future(sum(x), globals = g_large), error = identity)
+stopifnot(inherits(res, "FutureError"), grepl("exceeds", conditionMessage(res)))
+
+plan(sequential)
+
+message("*** validateFutureGlobals() with NULL total_size attribute ... DONE")
+

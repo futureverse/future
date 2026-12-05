@@ -63,6 +63,17 @@ stopifnot(inherits(jl2, "FutureJournal"), nrow(jl2) == nrow(jl))
 message("*** journal() - list ... DONE")
 
 
+message("*** journal() - canceled future ...")
+
+f_can <- cancel(future(42L, lazy = TRUE))
+res_can <- tryCatch(value(f_can), error = identity)
+stopifnot(inherits(res_can, "FutureCanceledError"))
+j_can <- journal(f_can)
+stopifnot(inherits(j_can, "FutureJournal"), !is.element("evaluate", j_can[["event"]]))
+
+message("*** journal() - canceled future ... DONE")
+
+
 message("*** summary() - FutureJournal ...")
 
 s <- summary(j)
@@ -82,6 +93,46 @@ for (workers in list(c(1, 2), NA_real_, 0, "two")) {
 
 ## The summary can be printed
 print(s)
+
+## Futures longer than 60s (difftime auto-selects 'mins') compute accurate
+## walltime, evaluate_ratio, and overhead_ratio
+t0 <- as.POSIXct("2026-01-01 00:00:00", tz = "UTC")
+mk_long_journal <- function(uuid, offset = 0) {
+  d <- data.frame(
+    event = factor(c("create", "evaluate", "gather"),
+                   levels = c("lifespan", "create", "launch", "resolved", "gather", "evaluate")),
+    category = factor(c("overhead", "evaluation", "overhead"),
+                      levels = c("evaluation", "overhead", "waiting", "other")),
+    parent = factor(c(NA, NA, NA)),
+    start = t0 + offset + c(0, 0.25, 119.75),
+    at = as.difftime(offset + c(0, 0.25, 119.75), units = "secs"),
+    duration = as.difftime(c(0.25, 119.5, 0.25), units = "secs"),
+    future_label = NA_character_,
+    future_uuid = factor(uuid),
+    session_uuid = factor("sess-1"),
+    stringsAsFactors = FALSE
+  )
+  class(d) <- c("FutureJournal", class(d))
+  d
+}
+j_long1 <- mk_long_journal("f-1", offset = 0)
+s_long1 <- summary(j_long1)
+stopifnot(
+  inherits(s_long1[["walltime"]], "difftime"),
+  abs(as.numeric(s_long1[["walltime"]], units = "secs") - 120) < 1e-6,
+  abs(s_long1[["evaluate_ratio"]] - 119.5 / 120) < 1e-6,
+  abs(s_long1[["overhead_ratio"]] - 0.5 / 120) < 1e-6
+)
+
+j_long2 <- rbind(j_long1, mk_long_journal("f-2", offset = 120))
+class(j_long2) <- c("FutureJournal", "data.frame")
+s_long2 <- summary(j_long2)
+stopifnot(
+  inherits(s_long2[["walltime"]], "difftime"),
+  all(abs(as.numeric(s_long2[["walltime"]], units = "secs") - c(120, 120, 120, 120, 240)) < 1e-6),
+  all(abs(s_long2[["evaluate_ratio"]] - 119.5 / 120) < 1e-6),
+  all(abs(s_long2[["overhead_ratio"]] - 0.5 / 120) < 1e-6)
+)
 
 message("*** summary() - FutureJournal ... DONE")
 

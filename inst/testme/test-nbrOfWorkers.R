@@ -32,16 +32,27 @@ for (strategy in strategies) {
 
 strategies <- c("cluster", "multisession", "multicore")
 strategies <- intersect(strategies, supportedStrategies())
-cores <- availableCores()
+cores <- parallelly::availableCores()
 message("Number of available cores: ", cores)
-workers <- availableWorkers()
+workers <- parallelly::availableWorkers()
 nworkers <- length(workers)
 message(sprintf("Available workers: [n = %d] %s", nworkers, commaq(workers)))
 
-allButOneCore <- function() max(1L, future::availableCores() - 1L)
+allButOneCore <- function() max(1L, parallelly::availableCores() - 1L)
 allButOneWorker <- function() {
-  w <- future::availableWorkers()
+  w <- parallelly::availableWorkers()
   if (length(w) > 1) w[-1] else w
+}
+
+## With 'multisession' and 'multicore', a single worker is processed in
+## the main R process, which means it cannot process futures in the
+## background. Otherwise, all workers, which are idle, can.
+expected_background_free <- function(strategy) {
+  if (nbrOfWorkers() == 1L && is.element(strategy, c("multisession", "multicore"))) {
+    0L
+  } else {
+    nbrOfFreeWorkers()
+  }
 }
 
 for (strategy in strategies) {
@@ -64,7 +75,7 @@ for (strategy in strategies) {
   
   n <- nbrOfFreeWorkers(background = TRUE)
   message(sprintf("nbrOfFreeWorkers(background = TRUE): %d", n))
-# FIXME  stopifnot(n == 0L)
+  stopifnot(n == expected_background_free(strategy))
 
   plan(strategy, workers = 1L)
   n <- nbrOfWorkers()
@@ -77,7 +88,7 @@ for (strategy in strategies) {
   
   n <- nbrOfFreeWorkers(background = TRUE)
   message(sprintf("nbrOfFreeWorkers(background = TRUE): %d", n))
-# FIXME  stopifnot(n == 0L)
+  stopifnot(n == expected_background_free(strategy))
 
   plan(strategy, workers = allButOneCore)
   n <- nbrOfWorkers()
@@ -90,7 +101,7 @@ for (strategy in strategies) {
   
   n <- nbrOfFreeWorkers(background = TRUE)
   message(sprintf("nbrOfFreeWorkers(background = TRUE): %d", n))
-# FIXME  stopifnot(n == 0L)
+  stopifnot(n == expected_background_free(strategy))
 } ## for (strategy ...)
 
 

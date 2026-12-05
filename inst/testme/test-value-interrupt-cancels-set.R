@@ -1,6 +1,7 @@
 #' @tags interrupt
 #' @tags detritus-files
 #' @tags multisession
+#' @tags skip_on_cran
 
 library(future)
 options(future.debug = FALSE)

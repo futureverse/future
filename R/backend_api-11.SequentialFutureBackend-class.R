@@ -29,10 +29,10 @@ launchFuture.SequentialFutureBackend <- function(backend, future, ...) {
     on.exit(mdebugf_pop())
   }
 
-  hooks <- backend[["hooks"]]
-  if (hooks) {
-     hook <- getHook("future::launchFuture::begin")
-     hook(backend, future = future, ...)
+  if (isTRUE(backend[["hooks"]])) {
+    for (hook in getHook("future::launchFuture::begin")) {
+      hook(backend, future = future, ...)
+    }
   }
   
   ## Get future
@@ -45,8 +45,10 @@ launchFuture.SequentialFutureBackend <- function(backend, future, ...) {
   future[["backend"]] <- backend
 
   ## Inherit 'earlySignal' from backend?
-  earlySignal <- backend[["earlySignal"]]
-  if (!is.null(earlySignal)) future[["earlySignal"]] <- earlySignal
+  if (is.null(future[["earlySignal"]])) {
+    earlySignal <- backend[["earlySignal"]]
+    if (!is.null(earlySignal)) future[["earlySignal"]] <- earlySignal
+  }
 
   ## Launch future
   future[["state"]] <- "running"
@@ -74,10 +76,10 @@ launchFuture.SequentialFutureBackend <- function(backend, future, ...) {
   ## Signal conditions early, iff specified for the given future
   signalEarly(future)
 
-  hooks <- backend[["hooks"]]
-  if (hooks) {
-     hook <- getHook("future::launchFuture::end")
-     hook(backend, future = future, ...)
+  if (isTRUE(backend[["hooks"]])) {
+    for (hook in getHook("future::launchFuture::end")) {
+      hook(backend, future = future, ...)
+    }
   }
 
   future

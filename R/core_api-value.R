@@ -759,6 +759,9 @@ value.list <- function(x, idxs = NULL, recursive = 0, reduce = NULL, stdout = TR
             if (failed) {
               if (debug) mdebugf_push("signal %s ...", class(value)[1])
 
+              ## Exclude the already-handled failing future from remaining futures
+              x[ii] <- list(NULL)
+
               if (debug) mdebug_push("futures(x) ...")
               y <- futures(x)
               if (debug) mdebug_pop()
@@ -788,6 +791,14 @@ value.list <- function(x, idxs = NULL, recursive = 0, reduce = NULL, stdout = TR
                 tryCatch(resolve(f, result = TRUE, stdout = stdout, signal = signal, force = !drop), error = identity)
               }
               if (debug) mdebug_pop()
+
+              ## Flush any queued stdout/conditions (e.g. from the failing future
+              ## if an earlier future was still running when it failed)
+              if (inorder && (relay || (force && !drop))) {
+                if (debug) mdebugf_push("Relaying remaining futures ...")
+                tryCatch(signalConditionsASAP(resignal = FALSE, exclude = "error", pos = 0L), error = identity)
+                if (debug) mdebug_pop()
+              }
 
               if (debug) {
                 mdebugf("stop(value) in 3, 2, 1 ...")
@@ -825,7 +836,7 @@ value.list <- function(x, idxs = NULL, recursive = 0, reduce = NULL, stdout = TR
             }          
           }
         } else {
-          if (relay) signalConditionsASAP(obj, resignal = FALSE, pos = ii)
+          relay_ok <- relay && signalConditionsASAP(obj, resignal = FALSE, pos = ii)
           value <- obj
           resolved[ii] <- TRUE
           x[ii] <- list(NULL)
@@ -856,17 +867,17 @@ value.list <- function(x, idxs = NULL, recursive = 0, reduce = NULL, stdout = TR
           }
         }
 
-        relay_ok <- relay && signalConditionsASAP(obj, resignal = FALSE, exclude = "error", pos = ii)
-        
-        ## In all other cases, try to resolve
-        resolve(
-          obj,
-          recursive = recursive - 1,
-          result = TRUE,
-          stdout = stdout && relay_ok,
-          signal = signal && relay_ok,
-          sleep = sleep, ...
-        )
+        ## Resolve nested futures recursively, if requested
+        if (recursive > 0 && !is.atomic(value)) {
+          resolve(
+            value,
+            recursive = recursive - 1,
+            result = TRUE,
+            stdout = stdout && relay_ok,
+            signal = signal && relay_ok,
+            sleep = sleep, ...
+          )
+        }
       }
 
       ## Assume resolved at this point
@@ -888,7 +899,7 @@ value.list <- function(x, idxs = NULL, recursive = 0, reduce = NULL, stdout = TR
   if (do_reduce) {
     ## If reduced in order, reduce remaining non-reduced values
     if (inorder) {
-      reduce_forward(from = reduced_until)
+      reduce_forward(from = reduced_until + 1L)
     } else {
       reduce_forward(from = 1L)
     }

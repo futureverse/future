@@ -21,6 +21,8 @@
 #' @keywords internal
 #' @noRd
 capture_journals <- function(expr, substitute = TRUE, envir = parent.frame()) {
+  if (substitute) expr <- substitute(expr)
+
   oopts <- options(future.journal = TRUE)
   on.exit(options(oopts))
   

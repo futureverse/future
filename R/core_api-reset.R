@@ -55,7 +55,7 @@ reset.list <- function(x, ...) {
 reset.environment <- function(x, ...) {
   fs <- futures(x)
   names <- names(fs)
-  fs <- as.list(fs)
+  fs <- as.list(fs, all.names = TRUE)
   names(fs) <- names
   reset(fs, ...)
 }

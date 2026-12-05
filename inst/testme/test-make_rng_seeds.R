@@ -110,8 +110,24 @@ seed <- get_random_seed()
 stopifnot(isTRUE(is_valid_random_seed(seed)))
 ## NOTE: c(999L, ...) is invalid because 999 is not a known RNG kind
 stopifnot(isFALSE(is_valid_random_seed(c(999L, 1L, 2L))))
+## Wrong-length and non-integer seeds throw an error (not just a warning)
+stopifnot(isFALSE(is_valid_random_seed(c(407L, 1L, 2L))))
+stopifnot(isFALSE(is_valid_random_seed("not-a-seed")))
+stopifnot(isFALSE(is_valid_random_seed(c(1.5, 2.5))))
 ## The RNG state is left untouched
 stopifnot(identical(get_random_seed(), seed))
+
+## The RNG kind is left untouched, also when there is no .Random.seed
+okind <- RNGkind()
+oseed <- get_random_seed()
+RNGkind("Mersenne-Twister")
+rm(list = ".Random.seed", envir = globalenv())
+lecuyer_seed <- parallel::nextRNGStream(c(10407L, 1:6))
+stopifnot(isTRUE(is_valid_random_seed(lecuyer_seed)))
+stopifnot(is.null(get_random_seed()))
+stopifnot(RNGkind()[1] == "Mersenne-Twister")
+do.call(RNGkind, args = as.list(okind))
+assign(".Random.seed", oseed, envir = globalenv())
 
 message("*** is_valid_random_seed() ... DONE")
 
@@ -120,6 +136,10 @@ message("*** next_random_seed() ...")
 
 seed <- next_random_seed()
 stopifnot(!is.null(seed), identical(seed, get_random_seed()))
+
+## Explicit 'seed' argument must work and advance the RNG state
+seed2 <- next_random_seed(seed)
+stopifnot(!is.null(seed2), !identical(seed2, seed), identical(seed2, get_random_seed()))
 
 message("*** next_random_seed() ... DONE")
 

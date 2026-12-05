@@ -61,24 +61,21 @@ result.Future <- function(future, ...) {
   result <- future[["result"]]
   if (!is.null(result)) {
     result <- discardResultOfCanceledFuture(future, result)
-
-    ## A canceled future has no conditions to signal
-    if (inherits(result, "FutureCanceledError")) stop(result)
+    if (inherits(result, "FutureError")) stop(result)
 
     ## Assert result is for the expected future
     assertFutureResult(future)
-    
-    ## Always signal immediateCondition:s and as soon as possible.
-    ## They will always be signaled if they exist.
-    signalImmediateConditions(future)
 
-    if (inherits(result, "FutureError")) stop(result)
     return(result)
   }
 
   future[["actions"]] <- c(future[["actions"]], "result")
   
   if (future[["state"]] == "created") {
+    ## Make sure that run() does not signal errors
+    earlySignal <- future[["earlySignal"]]
+    future[["earlySignal"]] <- FALSE
+    on.exit(future[["earlySignal"]] <- earlySignal, add = TRUE)
     future <- run(future)
   }
 
@@ -114,8 +111,8 @@ result.Future <- function(future, ...) {
   version <- future[["version"]]
   if (is.null(version)) {
     version <- formals(future::FutureResult)$version
-    warning(FutureWarning("Future version was not set. Using default %s",
-                          sQuote(version)))
+    warning(FutureWarning(sprintf("Future version was not set. Using default %s",
+                                  sQuote(version))))
   }
 
   ## Sanity check

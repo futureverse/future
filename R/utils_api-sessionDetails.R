@@ -44,11 +44,15 @@ sessionDetails <- function(env = FALSE) {
 #' @export
 print.sessionDetails <- function(x, output = c("output", "message"), headers = TRUE, width = getOption("width"), ...) {
   banner <- function(s, width = getOption("width"), newline = TRUE) {
-    if (is.null(s)) s <- ""
-    width <- width - 1L * newline
+    if (is.null(s) || is.na(s)) s <- ""
+    width <- max(width - 1L * newline, 0L)
     if (nzchar(s)) {
       padding <- width - nchar(s) - 3L
-      x <- c("= ", s, " ", rep("=", times = padding))
+      if (padding > 0L) {
+        x <- c("= ", s, " ", rep("=", times = padding))
+      } else {
+        x <- c("= ", s)
+      }
     } else {
       x <- rep("=", times = width)
     }
@@ -60,28 +64,28 @@ print.sessionDetails <- function(x, output = c("output", "message"), headers = T
   
   con <- NULL
   if (output == "output") {
-    con <- stderr()
+    con <- stdout()
   } else if (output == "message") {
     con <- stderr()
   }
 
   output <- capture.output({
     if (headers) {
-      cat(banner(""))
+      cat(banner("", width = width))
       cat("= SESSION DETAILS (BEGIN)\n")
-      cat(banner(""))
+      cat(banner("", width = width))
       cat("\n")
     }
     for (kk in seq_along(x)) {
-      if (headers) cat(banner(names(x)[kk]))
+      if (headers) cat(banner(names(x)[kk], width = width))
       info <- x[[kk]]
       print(info, ...)
       cat("\n")
     }
     if (headers) {
-      cat(banner(""))
+      cat(banner("", width = width))
       cat("= SESSION DETAILS (STOP)\n")
-      cat(banner(""))
+      cat(banner("", width = width))
     }
   })
   output <- paste(c(output, ""), collapse = "\n")

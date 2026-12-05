@@ -68,7 +68,7 @@ getSysCalls <- local({
         ## WORKAROUND: This makes assumption about withCallingHandlers()
         ## In case this changes, provide internal options to adjust this.
         ## /HB 2018-12-28
-        skip <<- getOption("future.makeExpression.skip", c(6L, 3L))
+        skip <- getOption("future.makeExpression.skip", c(6L, 3L))
         sysCalls_no_local <<- function(calls = sys.calls(), from = 1L) {
           calls[seq.int(from = from + skip[1L], to = length(calls) - skip[2L])]
         }
@@ -391,6 +391,11 @@ evalFuture <- function(
         forwardOptions = NULL
       )
     )) {
+  ## Wipe the global environment before and after evaluation?
+  if (isTRUE(data[["context"]][["eraseGlobalenv"]])) {
+    try(grmall(), silent = TRUE)
+    on.exit(try(grmall(), silent = TRUE))
+  }
   tryCatch({
     evalFutureInternal(data)
   }, error = function(ex) {
@@ -422,7 +427,7 @@ evalFuture <- function(
 
 evalFutureInternal <- function(data) {
   onEvalCondition <- function(cond) {
-    is_error <- inherits(cond, "error")
+    is_error <- inherits(cond, c("error", "interrupt"))
     if (is_error) {
       ## Disable timeouts as soon as possible, in case there is a
       ## timeout set by the future expression, which triggered
@@ -434,9 +439,10 @@ evalFutureInternal <- function(data) {
     if (length(immediateConditionHandlers) > 0) {
       ## Handle immediateCondition:s?
       idxs <- inherits(cond, names(immediateConditionHandlers), which = TRUE)
-  
-      if (length(idxs) > 0 && !identical(idxs, 0L)) {
-        class <- class(cond)[idxs[[1]]]
+      idxs <- idxs[idxs > 0L]
+
+      if (length(idxs) > 0L) {
+        class <- class(cond)[idxs[[1L]]]
   
         handler <- immediateConditionHandlers[[class]]
         record <- handler(cond)
@@ -498,15 +504,18 @@ evalFutureInternal <- function(data) {
       }
       
       ## Relay 'immediateCondition' conditions immediately?
-      ## If so, then do not muffle it and flag it as signaled
-      ## already here.
+      ## If so, then do not muffle it here
       signal <- inherits(cond, immediateConditionClasses)
-      ## Record condition
+      ## Record condition. An unmuffled immediateCondition reaches
+      ## the parent R process only if the future is evaluated in that
+      ## same R process. Only then can it be flagged as signaled.
+      ## If not, e.g. when evaluated on a worker without an
+      ## immediateCondition handler, it must be relayed by value()
       ...future.conditions[[length(...future.conditions) + 1L]] <<- list(
         condition = cond,
-        signaled = as.integer(signal)
+        signaled = as.integer(signal && isOwner)
       )
-      if (length(immediateConditionClasses) > 0 && !split && !signal) {
+      if (!split && !signal) {
         muffleCondition(cond, pattern = muffleInclude)
       }
     } else {
@@ -524,6 +533,15 @@ evalFutureInternal <- function(data) {
   } ## onEvalCondition()
 
   onEvalErrorOrInterrupt <- function(ex) {
+    ## Ensure the error or interrupt condition is recorded (e.g. if an
+    ## interrupt bypassed withCallingHandlers() directly to tryCatch())
+    n <- length(...future.conditions)
+    if (n == 0L || !identical(...future.conditions[[n]][["condition"]], ex)) {
+      ...future.conditions[[n + 1L]] <<- list(
+        condition = ex,
+        signaled = 0L
+      )
+    }
     seed <- globalenv()[[".Random.seed"]]
     FutureResult(
       conditions = ...future.conditions,
@@ -531,8 +549,8 @@ evalFutureInternal <- function(data) {
       seed = seed,
       uuid = uuid,
       misuseGlobalEnv = if (checkGlobalenv) list(added = diff_globalenv(...future.globalenv.names)) else NULL,
-      misuseConnections = diff_connections(get_connections(details = isTRUE(attr(checkConnections, "details", exact = TRUE))), ...future.connections),
-      misuseDevices = if (checkDevices) diff_devices(base::.Devices, ...future.devices) else NULL,
+      misuseConnections = if (checkConnections) diff_connections(get_connections(details = isTRUE(attr(checkConnections, "details", exact = TRUE))), ...future.connections) else NULL,
+      misuseDevices = if (checkDevices) diff_devices(...future.devices, base::.Devices) else NULL,
       misuseDefaultDevice = ...future.option.defaultDevice,
       started = ...future.startTime
     )
@@ -569,6 +587,9 @@ evalFutureInternal <- function(data) {
   if (is.null(local)) local <- TRUE
   reset <- context[["reset"]]
   uuid <- context[["uuid"]]
+
+  ## Is the future evaluated in the R process that created it?
+  isOwner <- (length(uuid) > 0L) && identical(as.character(uuid[[1]]), as.character(session_uuid(attributes = FALSE)))
 
   with_assert({
     if (!is.null(immediateConditionHandlers)) {

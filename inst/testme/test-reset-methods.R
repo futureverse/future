@@ -89,6 +89,30 @@ stopifnot(is.list(gs), length(gs) == 2L)
 stopifnot(all(sort(names(gs)) == c("a", "b")))
 stopifnot(all(vapply(gs, FUN = inherits, "Future", FUN.VALUE = FALSE)))
 
+## An environment with hidden (dot-prefixed) variables works for reset() and resolved()
+env_hidden <- new.env(parent = emptyenv())
+env_hidden[[".hidden"]] <- 42L
+env_hidden[[".f"]] <- future(1L, lazy = TRUE)
+env_hidden[["a"]] <- future(2L)
+r <- resolved(env_hidden)
+stopifnot(
+  is.logical(r),
+  length(r) == 3L,
+  identical(sort(names(r)), c(".f", ".hidden", "a")),
+  isTRUE(r[[".hidden"]]),
+  isTRUE(r[["a"]])
+)
+gs <- reset(env_hidden)
+stopifnot(
+  is.list(gs),
+  length(gs) == 3L,
+  identical(sort(names(gs)), c(".f", ".hidden", "a")),
+  identical(gs[[".hidden"]], 42L),
+  inherits(gs[[".f"]], "Future"),
+  inherits(gs[["a"]], "Future"),
+  identical(gs[["a"]][["state"]], "created")
+)
+
 ## An environment without futures gives an empty result
 stopifnot(length(reset(new.env())) == 0L)
 

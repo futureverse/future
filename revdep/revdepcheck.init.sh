@@ -117,7 +117,7 @@ if [[ ${#pkgs_threads[@]} -gt 0 ]]; then
 fi    
 
 ## Requires sequential processing due to clashes, e.g. port and cache 
-pkgs_seq=(couplr datacaged dipsaus fiery ggchangepoint robust2sls SimDesign spanishoddata)
+pkgs_seq=(couplr datacaged dipsaus doppelgangR fiery ggchangepoint GSVA robust2sls SimDesign spanishoddata)
 if [[ ${#pkgs_seq[@]} -gt 0 ]]; then
     revdep/run.R --rm "${pkgs_seq[@]}"
 fi

@@ -15,7 +15,7 @@ assert_no_positional_args_but_first <- function(call = sys.call(sys.parent())) {
   if (length(ast) == 0L) return()
   names <- names(ast)
   if (is.null(names) || any(names == "")) {    
-    stopf("Function %s() requires that all arguments beyond the first one are passed by name and not by position: %s", as.character(call[[1L]]), deparse(call, width.cutoff = 100L))
+    stopf("Function %s() requires that all arguments beyond the first one are passed by name and not by position: %s", paste(deparse(call[[1L]], width.cutoff = 500L), collapse = ""), hexpr(call, collapse = " "))
   }
 }
 
@@ -208,7 +208,7 @@ assign_globals <- function(envir, globals, exclude = getOption("future.assign_gl
 
 ## Removes all variables in the global environment.
 grmall <- local(function(envir = .GlobalEnv) {
-  vars <- ls(envir = envir, all.names = TRUE)
+  vars <- ls(envir = envir, all.names = TRUE, sorted = FALSE)
   rm(list = vars, envir = envir, inherits = FALSE)
   ## Return a value identifiable for troubleshooting purposes
   "future-grmall"
@@ -390,7 +390,9 @@ resolveMPI <- local({
     resolveMPI <- cache[["resolveMPI"]]
     if (is.null(resolveMPI)) {
       resolveMPI <- function(future) {
-        node <- future[["workers"]][[future[["node"]]]]
+        backend <- future[["backend"]]
+        workers <- backend[["workers"]]
+        node <- workers[[future[["node"]]]]
         warnf("resolved() on %s failed to load the Rmpi package. Will use blocking value() instead and return TRUE", sQuote(class(node)[1]))
         value(future, stdout = FALSE, signal = FALSE)
         TRUE
@@ -400,7 +402,9 @@ resolveMPI <- local({
         ns <- getNamespace("Rmpi")
 
         resolveMPI <- function(future) {
-          node <- future[["workers"]][[future[["node"]]]]
+          backend <- future[["backend"]]
+          workers <- backend[["workers"]]
+          node <- workers[[future[["node"]]]]
           warnf("resolved() on %s failed to find mpi.iprobe() and mpi.any.tag() in Rmpi %s. Will use blocking value() instead and return TRUE", sQuote(class(node)[1]), packageVersion("Rmpi"))
           value(future, stdout = FALSE, signal = FALSE)
           TRUE
@@ -494,8 +498,11 @@ can_capture_utf8 <- if (.Platform[["OS.type"]] == "windows") {
 
 ## https://github.com/futureverse/future/issues/473
 adhoc_native_to_utf8 <- function(x) {
-  code <- gsub("<U[+]([[:alnum:]]+)>", "\\\\u\\1", x)
-  if (identical(code, x)) return(x)
+  ## Escape existing backslashes, so that they are not interpreted as
+  ## escape sequences by parse() below, e.g. '\n' and '\t' in 'C:\temp\new'
+  escaped <- gsub("\\", "\\\\", x, fixed = TRUE)
+  code <- gsub("<U[+]([[:alnum:]]+)>", "\\\\u\\1", escaped)
+  if (identical(code, escaped)) return(x)
   code <- gsub('"', '\\"', code, fixed = TRUE)
   code <- paste('"', code, '"', sep = "")
   tryCatch({

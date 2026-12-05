@@ -57,9 +57,12 @@ tweak.future <- function(strategy, ..., penvir = parent.frame()) {
   if (length(args) == 0L)
     return(strategy)
 
+  ## NOTE: Conditions below use 'call. = FALSE', because when tweak() is
+  ## called via do.call() from plan(), the call holds the deparsed future
+  ## strategy function, which results in very long error messages
   names <- names(args)
-  if (is.null(names)) {
-    stop("Additional arguments to tweak() must be named")
+  if (is.null(names) || !all(nzchar(names))) {
+    stop("Additional arguments to tweak() must be named", call. = FALSE)
   }
 
   ## Identify arguments that must not be tweaked
@@ -84,7 +87,12 @@ tweak.future <- function(strategy, ..., penvir = parent.frame()) {
   stopifnot(length(conflicts) == 0)
   
   ## (d) Others that are specific to this future strategy, if any
-  untweakable_plan <- tweakable_plan <- character(0L)
+  ## (i) As set on the strategy itself. This is needed, because the
+  ##     lookup by class name below fails to find the strategy function
+  ##     when it lives in a package that is not attached
+  untweakable_plan <- attr(strategy, "untweakable", exact = TRUE)
+  tweakable_plan <- eval(attr(strategy, "tweakable", exact = TRUE))
+  ## (ii) As set on future strategies with the same names as its classes
   for (class in class(strategy)) {
     if (class == "future") break
     if (!exists(class, mode = "function")) next
@@ -106,7 +114,7 @@ tweak.future <- function(strategy, ..., penvir = parent.frame()) {
     untweakable <- intersect(names, untweakable)
     untweakable <- commaq(untweakable)
     stopf("Detected arguments that must not be set via plan() or tweak(): %s",
-         untweakable)
+         untweakable, call. = FALSE)
   }
 
   ## Arguments 'earlySignal' is deprecated
@@ -128,7 +136,7 @@ tweak.future <- function(strategy, ..., penvir = parent.frame()) {
   known <- c(formals, names(formals(future)), tweakable)
   unknown <- setdiff(names, known)
   if (length(unknown) > 0L) {
-    warnf("Detected %d unknown future arguments: %s", length(unknown), commaq(unknown))
+    warnf("Detected %d unknown future arguments: %s", length(unknown), commaq(unknown), call. = FALSE)
   }
 
   strategy2 <- function(...) NULL

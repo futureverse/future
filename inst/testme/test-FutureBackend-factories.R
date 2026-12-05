@@ -143,7 +143,7 @@ message("*** MulticoreFutureBackend() ...")
 ## IMPORTANT: Skip when testing with 'covr', because forked workers do not
 ## write back their 'covr' traces, and may truncate them
 if (!covr_testing && parallelly::supportsMulticore() &&
-    availableCores("multicore") >= 2L) {
+    parallelly::availableCores("multicore") >= 2L) {
   backend <- MulticoreFutureBackend(workers = 2L)
   print(class(backend))
   stopifnot(inherits(backend, "MulticoreFutureBackend"))
@@ -159,3 +159,52 @@ if (!covr_testing && parallelly::supportsMulticore() &&
 }
 
 message("*** MulticoreFutureBackend() ... DONE")
+
+
+message("*** FutureBackend(hooks = TRUE) ...")
+
+local({
+  on.exit({
+    setHook("future::launchFuture::begin", NULL, action = "replace")
+    setHook("future::launchFuture::end", NULL, action = "replace")
+    plan(sequential)
+  })
+
+  ## Works with no hooks registered
+  plan(sequential, hooks = TRUE)
+  stopifnot(identical(value(future(42L)), 42L))
+
+  ## Invokes registered begin and end hooks
+  events <- character(0L)
+  setHook("future::launchFuture::begin", function(backend, future, ...) {
+    events <<- c(events, "begin")
+  }, action = "replace")
+  setHook("future::launchFuture::end", function(backend, future, ...) {
+    events <<- c(events, "end")
+  }, action = "replace")
+
+  stopifnot(identical(value(future(42L)), 42L))
+  stopifnot(identical(events, c("begin", "end")))
+
+  if (!covr_testing && parallelly::supportsMulticore() &&
+      parallelly::availableCores("multicore") >= 2L) {
+    events <- character(0L)
+    plan(multicore, workers = 2L, hooks = TRUE)
+    stopifnot(identical(value(future(42L)), 42L))
+    stopifnot(identical(events, c("begin", "end")))
+  }
+})
+
+message("*** FutureBackend(hooks = TRUE) ... DONE")
+
+
+message("*** makeFutureBackend() preserves NULL tweaked arguments ...")
+
+local({
+  on.exit(plan(sequential))
+  plan(multisession, workers = 2L, rscript_libs = NULL)
+  backend <- plan("backend")
+  stopifnot("rscript_libs" %in% names(backend), is.null(backend[["rscript_libs"]]))
+})
+
+message("*** makeFutureBackend() preserves NULL tweaked arguments ... DONE")

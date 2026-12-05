@@ -30,6 +30,10 @@ for (cores in 1:availCores) {
       for (dim in dims) {
         message("Dimensions: ", deparse(dim))
 
+        ## Debug output only for the first set of dimensions, because
+        ## it is costly, especially on MS Windows
+        options(future.debug = is.null(dim))
+
         if (type == "list") {
           x <- list()
         } else if (type == "listenv") {

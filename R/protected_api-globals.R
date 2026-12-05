@@ -72,7 +72,7 @@ getGlobalsAndPackages <- function(expr, envir = parent.frame(), tweak = tweakExp
       if (debug) mdebug_push("Retrieving 'add' globals ...")
       add <- globalsByName(add, envir = envir, mustExist = mustExist)
       if (debug) mdebugf("'add' globals retrieved: [%d] %s", length(add), commaq(names(add)))
-      if (debug) mdebug("Retrieving 'add' globals ... DONE")
+      if (debug) mdebug_pop()
     } else if (inherits(add, "Globals")) {
       if (debug) mdebugf("'add' globals passed as-is: [%d] %s", length(add), commaq(names(add)))
     } else if (is.list(add)) {
@@ -82,7 +82,6 @@ getGlobalsAndPackages <- function(expr, envir = parent.frame(), tweak = tweakExp
     }
     add <- as.FutureGlobals(add)
     stop_if_not(inherits(add, "FutureGlobals"))
-    if (debug) mdebug_pop()
   }
   
   ## Any manually dropped/ignored globals?
@@ -111,6 +110,8 @@ getGlobalsAndPackages <- function(expr, envir = parent.frame(), tweak = tweakExp
       ## development and might give an error on certain types of expression.
       ## Check if it gives an error. If it does, drop the "dfs" method for
       ## this future expression.
+      ## FIXME: Remove this; it was added as a conservative measure in case there
+      ## were unknown cases "out there" that would fail. /HB 2026-11-05
       idx <- which(globals.method == "dfs")
       if (length(idx) > 0L) {
          res <- tryCatch(findGlobals(expr, method = "dfs"), error = identity)
@@ -331,8 +332,6 @@ getGlobalsAndPackages <- function(expr, envir = parent.frame(), tweak = tweakExp
       if (length(idxs) > 0) {
         gnames <- names(globals)[idxs]
         if (debug) mdebugf("Global futures (not constant): %s", commaq(gnames))
-        ## FIXME: value(globals[gnames]) requires globals (>=0.19.1) [2026-03-13]
-        ##        - give it 2-4 weeks to make sure there are no regression bugs
         gvalues <- lapply(globals[gnames], FUN = value)
         gvalues <- lapply(gvalues, FUN = ConstantFuture)
         globals[gnames] <- gvalues
@@ -373,7 +372,7 @@ getGlobalsAndPackages <- function(expr, envir = parent.frame(), tweak = tweakExp
       pkg <- gsub("^package:", "", pkg)
       if (pkg %in% pkgs) {
         ## Only drop exported objects
-        if (exists(name, envir = asPkgEnvironment(pkg)))
+        if (exists(name, envir = asPkgEnvironment(pkg), inherits = FALSE))
           keep[name] <- FALSE
       }
     }
@@ -479,6 +478,7 @@ getGlobalsAndPackages <- function(expr, envir = parent.frame(), tweak = tweakExp
   ## corresponds to their content.
   keepWhere <- getOption("future.globals.keepWhere", TRUE)
   if (!keepWhere) {
+    .Deprecated(msg = sprintf("R option %s = FALSE is deprecated and will eventually be defunct. It may only be used for troubleshooting. It must not be used in production since it can cause futures to silently produce incorrect results, because globals tied to function environments get decoupled from them", sQuote("future.globals.keepWhere")), package = .packageName)
     where <- attr(globals, "where")
     for (kk in seq_along(where)) where[[kk]] <- emptyenv()
     attr(globals, "where") <- where

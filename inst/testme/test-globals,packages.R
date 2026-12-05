@@ -45,3 +45,23 @@ for (strategy in supportedStrategies()) {
 }
 
 message("*** Automatically attaching packages, if attached in parent ... done")
+
+
+message("*** getGlobalsAndPackages() does not drop unexported objects matching other attached packages ...")
+
+## 'sum' exists in package:base (below package:future on search()), but is NOT
+## exported by package:future. An unexported object from namespace:future named
+## 'sum' must not be dropped as if it were exported by 'future'.
+stopifnot(
+  "package:future" %in% search(),
+  !exists("sum", envir = as.environment("package:future"), inherits = FALSE),
+  exists("sum", envir = as.environment("package:future"), inherits = TRUE)
+)
+fn <- function(x) x + 1L
+environment(fn) <- asNamespace("future")
+g <- globals::as.Globals(list(sum = fn))
+attr(g, "where") <- list(sum = asNamespace("future"))
+gp <- getGlobalsAndPackages(quote(sum(1L)), globals = g)
+stopifnot("sum" %in% names(gp[["globals"]]))
+
+message("*** getGlobalsAndPackages() does not drop unexported objects matching other attached packages ... done")

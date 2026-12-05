@@ -78,7 +78,7 @@ journal.Future <- function(x, ...) {
   session_uuid <- rep(session_uuid, times = nrow(data))
   
   ## Backward compatibility (until all backends does this)
-  if (!is.element("evaluate", data[["event"]]) && !is.null(x[["result"]])) {
+  if (!is.element("evaluate", data[["event"]]) && inherits(x[["result"]], "FutureResult")) {
     stop_if_not(is.character(session_uuid))
     x <- appendToFutureJournal(x,
          event = "evaluate",
@@ -187,6 +187,11 @@ summary.FutureJournal <- function(object, workers = NULL, ...) {
   uuids <- unique(dt_top[["future_uuid"]])
   nbr_of_futures <- length(uuids)
 
+  ## Normalize 'duration' to seconds
+  if (inherits(dt_top[["duration"]], "difftime")) {
+    units(dt_top[["duration"]]) <- "secs"
+  }
+
   ## Calculate 'stop' times
   dt_top[["stop"]] <- dt_top[["start"]] + dt_top[["duration"]]
 
@@ -197,22 +202,27 @@ summary.FutureJournal <- function(object, workers = NULL, ...) {
   t_begin <- subset(dt_top, event == "create")[["start"]]
   ## (b) timestamp when 'gather' finishes
   t_end <- subset(dt_top, event == "gather")[["stop"]]
-  ## (c) durations (per future)
-  t_delta <- t_end - t_begin
+  ## (c) durations (per future, in seconds)
+  t_delta <- difftime(t_end, t_begin, units = "secs")
   ## (d) total duration
   t_total <- sum(t_delta, na.rm = TRUE)
 
   ## (e) build table
-  t <- NULL
   if (length(uuids) > 1L) {
-    t <- c(t,    min =    min(t_delta, na.rm = TRUE))
-    t <- c(t,   mean =   mean(t_delta, na.rm = TRUE))
-    t <- c(t, median = median(t_delta, na.rm = TRUE))
-    t <- c(t,    max =    max(t_delta, na.rm = TRUE))
-    t <- as.difftime(t, units = "secs")
+    t <- c(
+         min = as.numeric(   min(t_delta, na.rm = TRUE), units = "secs"),
+        mean = as.numeric(  mean(t_delta, na.rm = TRUE), units = "secs"),
+      median = as.numeric(median(t_delta, na.rm = TRUE), units = "secs"),
+         max = as.numeric(   max(t_delta, na.rm = TRUE), units = "secs"),
+       total = as.numeric(t_total, units = "secs")
+    )
+    row_names <- c("min", "mean", "median", "max", "total")
+  } else {
+    t <- c(total = as.numeric(t_total, units = "secs"))
+    row_names <- "total"
   }
-  t <- c(t, total = t_total)
-  stats <- data.frame(walltime = t)
+  t <- as.difftime(t, units = "secs")
+  stats <- data.frame(walltime = t, row.names = row_names)
   
 
   ## -------------------------------------------------------
@@ -254,8 +264,8 @@ summary.FutureJournal <- function(object, workers = NULL, ...) {
   stats <- cbind(stats, res)
 
   ## (e) Fractions
-  stats[["evaluate_ratio"]] <- as.numeric(stats[["evaluate"]]) / as.numeric(stats[["duration"]])
-  stats[["overhead_ratio"]] <- as.numeric(stats[["overhead"]]) / as.numeric(stats[["duration"]])
+  stats[["evaluate_ratio"]] <- as.numeric(stats[["evaluate"]], units = "secs") / as.numeric(stats[["duration"]], units = "secs")
+  stats[["overhead_ratio"]] <- as.numeric(stats[["overhead"]], units = "secs") / as.numeric(stats[["duration"]], units = "secs")
 
   stats[["summary"]] <- rownames(stats)
   rownames(stats) <- NULL

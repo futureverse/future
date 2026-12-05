@@ -3,6 +3,10 @@
 library(future)
 library(listenv)
 
+## Debug output is costly, especially on MS Windows. It is tested
+## explicitly in the 'with debug output' section below
+options(future.debug = FALSE)
+
 plan(sequential)
 
 mkfutures <- function(n = 4L) {
@@ -159,6 +163,33 @@ message("*** value() - 'recursive' ...")
 stopifnot(length(value(mkfutures(), recursive = FALSE)) == 4L)
 stopifnot(length(value(mkfutures(), recursive = TRUE)) == 4L)
 stopifnot(length(value(mkfutures(), recursive = 0)) == 4L)
+
+## 'recursive = TRUE' does not double-relay stdout/conditions and works with drop = TRUE
+local({
+  oopts <- options(future.debug = FALSE)
+  on.exit(options(oopts))
+  msgs <- character(0L)
+  out <- capture.output({
+    withCallingHandlers({
+      v <- value(list(future({ cat("HELLO\n"); message("MSG"); 42L })), recursive = TRUE)
+    }, message = function(m) {
+      msgs <<- c(msgs, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    })
+  })
+  stopifnot(
+    identical(v, list(42L)),
+    identical(out, "HELLO"),
+    identical(msgs, "MSG\n")
+  )
+})
+v_drop <- value(list(future(42L)), recursive = TRUE, drop = TRUE)
+stopifnot(identical(v_drop, list(42L)))
+
+## 'recursive = TRUE' resolves nested futures inside non-future list elements
+f_inner <- future(99L, lazy = TRUE)
+v_nested <- value(list(list(f_inner)), recursive = TRUE)
+stopifnot(resolved(f_inner), identical(value(v_nested[[1]][[1]]), 99L))
 
 message("*** value() - 'recursive' ... DONE")
 
