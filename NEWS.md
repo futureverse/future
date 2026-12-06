@@ -2,6 +2,12 @@
 
 ## Bug Fixes
 
+ * `result()` on a canceled cluster future (e.g. `multisession` or
+   `cluster`) whose worker still produced a `FutureResult` (e.g.
+   `cancel(f, interrupt = FALSE)` or after already collecting the
+   result) returned the `FutureResult` instead of signaling a
+   `FutureCanceledError`.
+
  * `sequential` and `multicore` futures still relayed
    `immediateCondition`s live even when immediate relaying was disabled
    via `conditions = structure(..., immediateConditionClasses = character(0L))`.

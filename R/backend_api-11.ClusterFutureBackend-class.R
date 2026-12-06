@@ -761,6 +761,7 @@ result.ClusterFuture <- function(future, ...) {
   if (!is.null(result)) { 
     if (debug) mdebugf("result already collected: %s", class(result)[1])
     
+    result <- discardResultOfCanceledFuture(future, result)
     if (inherits(result, "FutureError")) {
       stop(result)
     }
@@ -797,6 +798,8 @@ result.ClusterFuture <- function(future, ...) {
     if (inherits(result, "FutureResult")) {
       ## Assert result is for the expected future
       assertFutureResult(future)
+      result <- discardResultOfCanceledFuture(future, result)
+      if (inherits(result, "FutureError")) stop(result)
       return(result)
     } else if (inherits(result, "FutureInterruptError")) {
       stop(result)
