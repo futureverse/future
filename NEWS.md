@@ -2,6 +2,10 @@
 
 ## Bug Fixes
 
+ * `all.equal()` for `future` strategies used internally by `plan()`
+   could trigger a `node stack overflow` error due to a bug in
+   `base::all.equal.function()` in R (>= 4.1.0 && <= 4.5.3).
+
  * `result()` on a canceled cluster future (e.g. `multisession` or
    `cluster`) whose worker still produced a `FutureResult` (e.g.
    `cancel(f, interrupt = FALSE)` or after already collecting the

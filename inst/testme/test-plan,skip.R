@@ -51,4 +51,48 @@ for (name in names(strategies)) {
 
 plan(sequential)
 
+message("*** all.equal() for future strategies - no namespace recursion ...")
+## Regression test: comparing two strategies with the same formals() and
+## attribute names (e.g. 'class', 'factory', 'tweakable') must not recurse
+## into 'factory' function environments via base::all.equal.environment(),
+## which triggers a node stack overflow in R 4.1.0-4.5.3 when an environment
+## pairs a function against NULL.
+env1 <- new.env(parent = emptyenv())
+for (nm in letters[1:10]) {
+  env1[[nm]] <- function() 1L
+  environment(env1[[nm]]) <- env1
+}
+env2 <- new.env(parent = emptyenv())
+env2$a <- NULL
+
+factory1 <- function(...) NULL
+environment(factory1) <- env1
+factory2 <- function(...) NULL
+environment(factory2) <- env2
+
+s1 <- function(..., envir = parent.frame()) NULL
+class(s1) <- c("dummy_a", "future", "function")
+attr(s1, "init") <- TRUE
+attr(s1, "factory") <- factory1
+attr(s1, "tweakable") <- c("gc")
+
+s2 <- function(..., envir = parent.frame()) NULL
+class(s2) <- c("dummy_b", "future", "function")
+attr(s2, "init") <- TRUE
+attr(s2, "factory") <- factory2
+attr(s2, "tweakable") <- c("gc")
+
+## Different classes -> returns early
+res <- all.equal(s1, s2)
+stopifnot(identical(res, "Classes differ"))
+
+## Same class, same factory body, different factory environments -> still differs
+## without recursing into all.equal.environment()
+class(s2) <- class(s1)
+res <- all.equal(s1, s2)
+stopifnot(identical(res, "Attribute values differ"))
+
+## Same strategy -> equal
+stopifnot(isTRUE(all.equal(s1, s1)))
+
 message("*** plan(..., .skip = ...) ... DONE")

@@ -13,15 +13,21 @@ all.equal.future <- function(target, current, ..., debug = FALSE) {
     return("Not both functions")
   }
 
+  ## Prune 'class' attribute
+  class(target) <- setdiff(class(target), "FutureStrategy")
+  class(current) <- setdiff(class(current), "FutureStrategy")
+
+  ## Compare classes
+  if (!identical(class(target), class(current))) {
+    if (debug) mdebug("Classes differ")
+    return("Classes differ")
+  }
+
   ## Compare formals
   if (!isTRUE(all.equal(formals(target), formals(current)))) {
     if (debug) mdebug("Formals differ")
     return("Formals differ")
   }
-
-  ## Prune 'class' attribute
-  class(target) <- setdiff(class(target), "FutureStrategy")
-  class(current) <- setdiff(class(current), "FutureStrategy")
 
   ## Compare attributes
   target_attrs <- attributes(target)
@@ -39,11 +45,25 @@ all.equal.future <- function(target, current, ..., debug = FALSE) {
   }
 
   ## Same attribute values?
-  target_attrs <- target_attrs[target_names]
-  current_attrs <- current_attrs[current_names]
-  if (!isTRUE(all.equal(target_attrs, current_attrs))) {
-    if (debug) mdebug("Attribute values differ")
-    return("Attribute values differ")
+  ## Compare element-by-element and avoid all.equal.function(..., check.environment = TRUE),
+  ## which would recurse into package namespaces via all.equal.environment() and can
+  ## hit a node stack overflow in R 4.1.0-4.5.3 when comparing a function against NULL.
+  for (name in target_names) {
+    t_val <- target_attrs[[name]]
+    c_val <- current_attrs[[name]]
+    if (is.function(t_val) && is.function(c_val)) {
+      if (!identical(environment(t_val), environment(c_val))) {
+        if (debug) mdebugf("Attribute %s environments differ", sQuote(name))
+        return("Attribute values differ")
+      }
+      if (!isTRUE(all.equal(t_val, c_val, check.environment = FALSE))) {
+        if (debug) mdebugf("Attribute %s values differ", sQuote(name))
+        return("Attribute values differ")
+      }
+    } else if (!isTRUE(all.equal(t_val, c_val, check.environment = FALSE))) {
+      if (debug) mdebugf("Attribute %s values differ", sQuote(name))
+      return("Attribute values differ")
+    }
   }
 
   TRUE
