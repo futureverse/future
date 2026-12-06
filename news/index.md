@@ -1,5 +1,28 @@
 # Changelog
 
+## Version (development version)
+
+### Bug Fixes
+
+- [`all.equal()`](https://rspatial.github.io/terra/reference/all.equal.html)
+  for `future` strategies used internally by
+  [`plan()`](https://future.futureverse.org/reference/plan.md) could
+  trigger a `node stack overflow` error due to a bug in
+  [`base::all.equal.function()`](https://rdrr.io/r/base/all.equal.html)
+  in R (\>= 4.1.0 && \<= 4.5.3).
+
+- [`result()`](https://future.futureverse.org/reference/result.md) on a
+  canceled cluster future (e.g. `multisession` or `cluster`) whose
+  worker still produced a `FutureResult` (e.g.
+  `cancel(f, interrupt = FALSE)` or after already collecting the result)
+  returned the `FutureResult` instead of signaling a
+  `FutureCanceledError`.
+
+- `sequential` and `multicore` futures still relayed
+  `immediateCondition`s live even when immediate relaying was disabled
+  via
+  `conditions = structure(..., immediateConditionClasses = character(0L))`.
+
 ## Version 1.83.0
 
 CRAN release: 2026-12-05
