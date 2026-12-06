@@ -569,14 +569,22 @@ getFutureBackendConfigs.MulticoreFuture <- function(future, ..., debug = isTRUE(
   if (is.null(conditionClasses)) {
     capture <- list()
   } else {
-    path <- immediateConditionsPath(rootPath = tempdir())
-    capture <- list(
-      immediateConditionHandlers = list(
-        immediateCondition = function(cond) {
-          fileImmediateConditionHandler(cond, path = path)
-        }
+    immediateConditionClasses <- attr(conditionClasses, "immediateConditionClasses", exact = TRUE)
+    if (is.null(immediateConditionClasses)) {
+      immediateConditionClasses <- "immediateCondition"
+    }
+    if (length(immediateConditionClasses) == 0L) {
+      capture <- list()
+    } else {
+      path <- immediateConditionsPath(rootPath = tempdir())
+      capture <- list(
+        immediateConditionHandlers = list(
+          immediateCondition = function(cond) {
+            fileImmediateConditionHandler(cond, path = path)
+          }
+        )
       )
-    )
+    }
   }
 
   ## Disable multi-threading in futures?

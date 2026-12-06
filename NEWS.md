@@ -1,6 +1,10 @@
 # Version (development version)
 
- * ...
+## Bug Fixes
+
+ * `sequential` and `multicore` futures still relayed
+   `immediateCondition`s live even when immediate relaying was disabled
+   via `conditions = structure(..., immediateConditionClasses = character(0L))`.
 
 
 # Version 1.83.0 [2026-12-04]

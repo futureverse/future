@@ -125,7 +125,14 @@ nbrOfFreeWorkers.SequentialFutureBackend <- function(evaluator, background = FAL
 getFutureBackendConfigs.UniprocessFuture <- function(future, ...) {
   conditionClasses <- future[["conditions"]]
   if (is.null(conditionClasses)) return(list())
-  
+
+  immediateConditionClasses <- attr(conditionClasses, "immediateConditionClasses", exact = TRUE)
+  if (is.null(immediateConditionClasses)) {
+    immediateConditionClasses <- "immediateCondition"
+  } else if (length(immediateConditionClasses) == 0L) {
+    return(list())
+  }
+
   capture <- list(
     immediateConditionHandlers = list(
       immediateCondition = local({
