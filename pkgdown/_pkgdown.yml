@@ -45,6 +45,8 @@ navbar:
         href: https://future.callr.futureverse.org
       - text: future.mirai (backend)
         href: https://future.mirai.futureverse.org
+      - text: future.mizu (backend)
+        href: https://future.mizu.futureverse.org
       - text: future.tests 
         href: https://future.tests.futureverse.org
       - text: futurize (map-reduce)
