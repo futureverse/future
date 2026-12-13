@@ -30,11 +30,11 @@ nbrOfFreeWorkers(evaluator = NULL, background = FALSE, ...)
 
 ## Value
 
-`nbrOfWorkers()` returns a positive number in \\{1, 2, 3, ...}\\, which
-for some future backends may also be `+Inf`.
+`nbrOfWorkers()` returns a positive number in \\({1, 2, 3, ...}\\),
+which for some future backends may also be `+Inf`.
 
-`nbrOfFreeWorkers()` returns a non-negative number in \\{0, 1, 2, 3,
-...}\\ which is less than or equal to `nbrOfWorkers()`.
+`nbrOfFreeWorkers()` returns a non-negative number in \\({0, 1, 2, 3,
+...}\\) which is less than or equal to `nbrOfWorkers()`.
 
 ## Examples
 

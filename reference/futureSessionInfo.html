@@ -48,6 +48,7 @@
     <li><a class="external-link dropdown-item" href="https://future.batchtools.futureverse.org">future.batchtools (backend)</a></li>
     <li><a class="external-link dropdown-item" href="https://future.callr.futureverse.org">future.callr (backend)</a></li>
     <li><a class="external-link dropdown-item" href="https://future.mirai.futureverse.org">future.mirai (backend)</a></li>
+    <li><a class="external-link dropdown-item" href="https://future.mizu.futureverse.org">future.mizu (backend)</a></li>
     <li><a class="external-link dropdown-item" href="https://future.tests.futureverse.org">future.tests</a></li>
     <li><a class="external-link dropdown-item" href="https://futurize.futureverse.org">futurize (map-reduce)</a></li>
     <li><a class="external-link dropdown-item" href="https://globals.futureverse.org">globals</a></li>
@@ -112,7 +113,7 @@ and validate their information.</p></dd>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="plan.html">plan</a></span><span class="op">(</span><span class="va">multisession</span>, workers <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">futureSessionInfo</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> *** Package versions</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> future 1.83.0.9003, parallelly 1.50.0.9003, parallel 4.6.2, globals 0.20.0, listenv 1.1.0</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> future 1.83.0.9003, parallelly 1.50.0.9005, parallel 4.6.2, globals 0.20.0, listenv 1.1.0</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> *** Allocations</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> availableCores():</span>
@@ -160,15 +161,15 @@ and validate their information.</p></dd>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> *** Basic tests</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Main R session details:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>       pid     r sysname          release</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 1 3736638 4.6.2   Linux 7.0.0-43-generic</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 1 2460129 4.6.2   Linux 7.0.0-43-generic</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>                                                            version nodename</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 1 #43~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 31 06:52:47 UTC 2  host001</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   machine   login    user effective_user</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 1  x86_64 user001 user001        user001</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Worker R session details:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   worker     pid     r sysname          release</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 1      1 3737714 4.6.2   Linux 7.0.0-43-generic</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2      2 3737715 4.6.2   Linux 7.0.0-43-generic</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 1      1 2461322 4.6.2   Linux 7.0.0-43-generic</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> 2      2 2461321 4.6.2   Linux 7.0.0-43-generic</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>                                                            version nodename</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 1 #43~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 31 06:52:47 UTC 2  host001</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 2 #43~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 31 06:52:47 UTC 2  host001</span>
