@@ -8,8 +8,22 @@ message("*** FutureCondition() ...")
 
 ## A plain message
 c1 <- FutureCondition("some message")
-stopifnot(inherits(c1, "FutureCondition"), inherits(c1, "condition"))
+stopifnot(
+  inherits(c1, "FutureCondition"),
+  inherits(c1, "condition"),
+  identical(attr(class(c1), "package", exact = TRUE), "future")
+)
 stopifnot(grepl("some message", conditionMessage(c1), fixed = TRUE))
+
+## Subclasses preserve the 'package' attribute (without duplication)
+e1 <- FutureCanceledError("canceled")
+stopifnot(identical(attr(class(e1), "package", exact = TRUE), "future"))
+
+## Pre-existing 'package' attribute is preserved after "future"
+base_pkg_cond <- structure(list(message = "ext", call = NULL),
+                           class = structure(c("extCondition", "condition"), package = "otherpkg"))
+c_ext <- FutureCondition(base_pkg_cond)
+stopifnot(identical(attr(class(c_ext), "package", exact = TRUE), c("future", "otherpkg")))
 
 ## An existing condition keeps its own classes
 base_cond <- simpleWarning("wrapped message")

@@ -327,7 +327,7 @@ summary.FutureJournal <- function(object, workers = NULL, ...) {
   attr(stats, "speedup") <- speedup
   attr(stats, "parallel_efficiency") <- parallel_eff
   attr(stats, "critical_path") <- critical_path
-  class(stats) <- c("FutureJournalSummary", class(stats))
+  stats <- prepend_class(stats, "FutureJournalSummary")
   stats
 }
 
@@ -400,7 +400,7 @@ makeFutureJournal <- function(x, event = "create", category = "other", parent = 
   )
 
   data <- data.frame(event = event, category = category, parent = parent, start = start, stop = stop)
-  class(data) <- c("FutureJournal", class(data))
+  data <- prepend_class(data, "FutureJournal")
   x[[".journal"]] <- data
   x
 }
@@ -460,8 +460,7 @@ FutureJournalCondition <- function(message, journal, call = NULL, uuid = future[
   stop_if_not(inherits(journal, "FutureJournal"))
   cond <- FutureCondition(message = message, call = call, uuid = uuid, future = future)
   cond[["journal"]] <- journal
-  class <- c("FutureJournalCondition", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
+  cond <- prepend_class(cond, "FutureJournalCondition")
   cond
 }
 

@@ -33,7 +33,7 @@ capture_journals <- function(expr, substitute = TRUE, envir = parent.frame()) {
     journals <<- c(journals, list(cond[["journal"]]))
   })
 
-  class(journals) <- c("FutureJournalList", class(journals))
+  journals <- prepend_class(journals, "FutureJournalList")
   
   journals
 }

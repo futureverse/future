@@ -64,9 +64,13 @@ FutureCondition <- function(message, call = NULL, by = session_uuid(), when = NU
   }
   
   ## Create a condition object
+  pkgs <- attr(class, "package", exact = TRUE)
+  pkgs <- unique(c(.packageName, if (is.character(pkgs)) pkgs))
   class <- c("FutureCondition", class)
+  class <- class[!duplicated(class, fromLast = TRUE)]
+  attr(class, "package") <- pkgs
   structure(list(message = message, call = call), 
-            class = class[!duplicated(class, fromLast = TRUE)],
+            class = class,
             by = by, when = when,
             label = label, uuid = uuid, future = future)
 }
@@ -186,9 +190,7 @@ conditionMessage.FutureCondition <- function(c) {
 #' @export
 FutureMessage <- function(message, call = NULL, ..., uuid = future[["uuid"]], future = NULL) {
   cond <- FutureCondition(message = message, call = call, ..., uuid = uuid, future = future)
-  class <- c("FutureMessage", "message", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("FutureMessage", "message"))
 }
 
 
@@ -196,9 +198,7 @@ FutureMessage <- function(message, call = NULL, ..., uuid = future[["uuid"]], fu
 #' @export
 FutureWarning <- function(message, call = NULL, ..., uuid = future[["uuid"]], future = NULL) {
   cond <- FutureCondition(message = message, call = call, ..., uuid = uuid, future = future)
-  class <- c("FutureWarning", "warning", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("FutureWarning", "warning"))
 }
 
 
@@ -206,9 +206,7 @@ FutureWarning <- function(message, call = NULL, ..., uuid = future[["uuid"]], fu
 #' @export
 FutureError <- function(message, call = NULL, ..., uuid = future[["uuid"]], future = NULL) {
   cond <- FutureCondition(message = message, call = call, ..., uuid = uuid, future = future)
-  class <- c("FutureError", "error", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("FutureError", "error"))
 }
 
 
@@ -220,27 +218,21 @@ RngFutureCondition <- function(message = NULL, call = NULL, ..., uuid = future[[
     message <- sprintf("UNRELIABLE VALUE: Future (%s) unexpectedly generated random numbers without specifying argument 'seed'. There is a risk that those random numbers are not statistically sound and the overall results might be invalid. To fix this, specify 'seed=TRUE'. This ensures that proper, parallel-safe random numbers are produced. To disable this check, use 'seed=NULL', or set option 'future.rng.onMisuse' to \"ignore\".", label)
   }
   cond <- FutureCondition(message = message, call = call, ..., uuid = uuid, future = future)
-  class <- c("RngFutureCondition", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, "RngFutureCondition")
 }
 
 #' @rdname FutureCondition
 #' @export
 RngFutureWarning <- function(...) {
   cond <- RngFutureCondition(...)
-  class <- c("RngFutureWarning", "FutureWarning", "warning", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("RngFutureWarning", "FutureWarning", "warning"))
 }
 
 #' @rdname FutureCondition
 #' @export
 RngFutureError <- function(...) {
   cond <- RngFutureCondition(...)
-  class <- c("RngFutureError", "FutureError", "error", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("RngFutureError", "FutureError", "error"))
 }
 
 
@@ -270,9 +262,7 @@ UnexpectedFutureResultError <- function(future, hint = NULL) {
                  class(future)[1], label, sQuote(expr),
                  result_string)
   cond <- FutureError(msg, future = future)
-  class <- c("UnexpectedFutureResultError", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, "UnexpectedFutureResultError")
 }
 
 
@@ -287,27 +277,21 @@ GlobalEnvMisuseFutureCondition <- function(message = NULL, call = NULL, ..., dif
   }
   cond <- FutureCondition(message = message, call = call, ..., uuid = uuid, future = future)
   cond[["differences"]] <- differences
-  class <- c("GlobalEnvMisuseFutureCondition", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, "GlobalEnvMisuseFutureCondition")
 }
 
 #' @rdname FutureCondition
 #' @export
 GlobalEnvMisuseFutureWarning <- function(...) {
   cond <- GlobalEnvMisuseFutureCondition(...)
-  class <- c("GlobalEnvMisuseFutureWarning", "FutureWarning", "warning", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("GlobalEnvMisuseFutureWarning", "FutureWarning", "warning"))
 }
 
 #' @rdname FutureCondition
 #' @export
 GlobalEnvMisuseFutureError <- function(...) {
   cond <- GlobalEnvMisuseFutureCondition(...)
-  class <- c("GlobalEnvMisuseFutureError", "FutureError", "error", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("GlobalEnvMisuseFutureError", "FutureError", "error"))
 }
 
 
@@ -338,27 +322,21 @@ ConnectionMisuseFutureCondition <- function(message = NULL, call = NULL, ..., di
   }
   cond <- FutureCondition(message = message, call = call, ..., uuid = uuid, future = future)
   cond[["differences"]] <- differences
-  class <- c("ConnectionMisuseFutureCondition", "MisuseFutureCondition", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("ConnectionMisuseFutureCondition", "MisuseFutureCondition"))
 }
 
 #' @rdname FutureCondition
 #' @export
 ConnectionMisuseFutureWarning <- function(...) {
   cond <- ConnectionMisuseFutureCondition(...)
-  class <- c("ConnectionMisuseFutureWarning", "MisuseFutureWarning", "FutureWarning", "warning", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("ConnectionMisuseFutureWarning", "MisuseFutureWarning", "FutureWarning", "warning"))
 }
 
 #' @rdname FutureCondition
 #' @export
 ConnectionMisuseFutureError <- function(...) {
   cond <- ConnectionMisuseFutureCondition(...)
-  class <- c("ConnectionMisuseFutureError", "MisuseFutureError", "FutureError", "error", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("ConnectionMisuseFutureError", "MisuseFutureError", "FutureError", "error"))
 }
 
 
@@ -383,27 +361,21 @@ DeviceMisuseFutureCondition <- function(message = NULL, call = NULL, ..., differ
   }
   cond <- FutureCondition(message = message, call = call, ..., uuid = uuid, future = future)
   cond[["differences"]] <- differences
-  class <- c("DeviceMisuseFutureCondition", "MisuseFutureCondition", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("DeviceMisuseFutureCondition", "MisuseFutureCondition"))
 }
 
 #' @rdname FutureCondition
 #' @export
 DeviceMisuseFutureWarning <- function(...) {
   cond <- DeviceMisuseFutureCondition(...)
-  class <- c("DeviceMisuseFutureWarning", "MisuseFutureWarning", "FutureWarning", "warning", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("DeviceMisuseFutureWarning", "MisuseFutureWarning", "FutureWarning", "warning"))
 }
 
 #' @rdname FutureCondition
 #' @export
 DeviceMisuseFutureError <- function(...) {
   cond <- DeviceMisuseFutureCondition(...)
-  class <- c("DeviceMisuseFutureError", "MisuseFutureError", "FutureError", "error", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("DeviceMisuseFutureError", "MisuseFutureError", "FutureError", "error"))
 }
 
 
@@ -430,27 +402,21 @@ DefaultDeviceMisuseFutureCondition <- function(message = NULL, call = NULL, ...,
     message <- sprintf("%s. See also help(\"future.options\", package = \"future\")", message)
   }
   cond <- FutureCondition(message = message, call = call, ..., uuid = uuid, future = future)
-  class <- c("DefaultDeviceMisuseFutureCondition", "MisuseFutureCondition", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("DefaultDeviceMisuseFutureCondition", "MisuseFutureCondition"))
 }
 
 #' @rdname FutureCondition
 #' @export
 DefaultDeviceMisuseFutureWarning <- function(...) {
   cond <- DefaultDeviceMisuseFutureCondition(...)
-  class <- c("DefaultDeviceMisuseFutureWarning", "MisuseFutureWarning", "FutureWarning", "warning", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("DefaultDeviceMisuseFutureWarning", "MisuseFutureWarning", "FutureWarning", "warning"))
 }
 
 #' @rdname FutureCondition
 #' @export
 DefaultDeviceMisuseFutureError <- function(...) {
   cond <- DefaultDeviceMisuseFutureCondition(...)
-  class <- c("DefaultDeviceMisuseFutureError", "MisuseFutureError", "FutureError", "error", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, c("DefaultDeviceMisuseFutureError", "MisuseFutureError", "FutureError", "error"))
 }
 
 
@@ -459,34 +425,26 @@ DefaultDeviceMisuseFutureError <- function(...) {
 #' @export
 FutureLaunchError <- function(..., future = NULL) {
   cond <- FutureError(..., future = future)
-  class <- c("FutureLaunchError", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, "FutureLaunchError")
 }
 
 #' @rdname FutureCondition
 #' @export
 FutureInterruptError <- function(message = "A future was interrupted", when = Sys.time(), future = NULL) {
   cond <- FutureError(message = message, when = when, future = future)
-  class <- c("FutureInterruptError", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, "FutureInterruptError")
 }
 
 #' @rdname FutureCondition
 #' @export
 FutureCanceledError <- function(..., future = NULL) {
   cond <- FutureInterruptError(..., future = future)
-  class <- c("FutureCanceledError", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, "FutureCanceledError")
 }
 
 #' @rdname FutureCondition
 #' @export
 FutureDroppedError <- function(..., future = NULL) {
   cond <- FutureError(..., future = future)
-  class <- c("FutureDroppedError", class(cond))
-  class(cond) <- class[!duplicated(class, fromLast = TRUE)]
-  cond
+  prepend_class(cond, "FutureDroppedError")
 }

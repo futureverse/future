@@ -29,7 +29,7 @@ sessionDetails <- function(env = FALSE) {
   ## May contain secret keys and tokens. Exclude by default.
   if (!env) details[["Sys.getenv()"]] <- NULL
 
-  class(details) <- c("sessionDetails", class(details))
+  details <- prepend_class(details, "sessionDetails")
   details
 }
 

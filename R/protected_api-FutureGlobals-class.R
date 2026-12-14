@@ -46,7 +46,7 @@ FutureGlobals <- function(object = list(), resolved = FALSE, total_size = NA_rea
     attr(object, "total_size") <- total_size
   }
   
-  structure(object, class = c("FutureGlobals", class(object)))
+  prepend_class(object, "FutureGlobals")
 }
 
 #' @export
@@ -60,7 +60,7 @@ as.FutureGlobals.FutureGlobals <- function(x, ...) x
 
 #' @export
 as.FutureGlobals.Globals <- function(x, ...) {
-  class(x) <- c("FutureGlobals", class(x))
+  x <- prepend_class(x, "FutureGlobals")
   attr(x, "resolved") <- FALSE
   attr(x, "total_size") <- NA_real_
   x

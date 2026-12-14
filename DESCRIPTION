@@ -119,4 +119,4 @@ Collate:
     'utils_api-sessionDetails.R'
     'utils_api-tweak.R'
     'zzz.R'
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

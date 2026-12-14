@@ -1,5 +1,14 @@
 # Version (development version)
 
+## New Features
+
+ * `FutureGlobals`, `FutureResult`, `FutureCondition` (and subclasses),
+   `FutureJournal`, `FutureJournalList`, `FutureJournalSummary`,
+   `sessionDetails`, and `Mandelbrot` objects now have `"future"`
+   prepended to the `package` attribute on their `class` attribute,
+   following the same convention as S4 classes
+   (`methods::packageSlot(class(x))`).
+
 ## Bug Fixes
 
  * `all.equal()` for `future` strategies used internally by `plan()`

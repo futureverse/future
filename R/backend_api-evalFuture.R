@@ -1,6 +1,6 @@
 FutureEvalError <- function(...) {
   ex <- FutureError(...)
-  class(ex) <- c("FutureEvalError", class(ex))
+  ex <- prepend_class(ex, "FutureEvalError")
   ex
 }
 
@@ -419,7 +419,7 @@ evalFuture <- function(
       msg <- sprintf("%s [in %s]", msg, call)
     }
     ex <- simpleError(msg)
-    class(ex) <- c("FutureLaunchError", "FutureError", class(ex))
+    ex <- prepend_class(ex, c("FutureLaunchError", "FutureError"))
     ex
   })
 } ## evalFuture()

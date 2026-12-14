@@ -76,7 +76,7 @@ mandelbrot.matrix <- function(Z, maxIter = 200L, tau = 2.0, ...) {
 
   attr(counts, "params") <- params
 
-  class(counts) <- c("Mandelbrot", class(counts))
+  counts <- prepend_class(counts, "Mandelbrot")
 
   counts
 }
