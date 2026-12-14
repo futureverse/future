@@ -15,7 +15,7 @@
 SequentialFutureBackend <- function(..., maxSizeOfObjects = +Inf) {
   core <- FutureBackend(..., maxSizeOfObjects = maxSizeOfObjects, reg = "sequential")
   core[["futureClasses"]] <- c("SequentialFuture", "UniprocessFuture", core[["futureClasses"]])
-  core <- structure(core, class = c("SequentialFutureBackend", class(core)))
+  core <- prepend_class(core, "SequentialFutureBackend")
   core
 }
 tweakable(SequentialFutureBackend) <- FutureBackend

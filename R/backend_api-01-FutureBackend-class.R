@@ -73,7 +73,7 @@ FutureBackend <- function(..., earlySignal = FALSE, gc = FALSE, maxSizeOfObjects
   }
   
   core[["futureClasses"]] <- c("Future")
-  core <- structure(core, class = c("FutureBackend", class(core)))
+  core <- prepend_class(core, "FutureBackend")
   core
 }
 attr(FutureBackend, "tweakable") <- setdiff(names(formals(FutureBackend)), "...")

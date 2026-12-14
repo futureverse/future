@@ -233,7 +233,7 @@ Future <- function(expr = NULL, envir = parent.frame(), substitute = TRUE, stdou
   ## Additional named arguments
   for (key in args_names) core[[key]] <- args[[key]]
 
-  structure(core, class = c("Future", class(core)))
+  prepend_class(core, "Future")
 }
 
 
@@ -601,7 +601,10 @@ run.Future <- function(future, ...) {
     stop_if_not(inherits(future, "Future"))
     
     ## Coerce to target Future class
-    class(future) <- backend[["futureClasses"]]
+    future_classes <- backend[["futureClasses"]]
+    pkgs <- unique(c(attr(future_classes, "package", exact = TRUE), attr(class(future), "package", exact = TRUE), .packageName))
+    attr(future_classes, "package") <- pkgs
+    class(future) <- future_classes
 
     ## Add future settings with defaults from the backend
     for (name in c("earlySignal", "gc")) {

@@ -94,7 +94,7 @@ reset.Future <- function(x, ...) {
     "state"
   )
   
-  class(future) <- "Future"
+  class(future) <- structure("Future", package = .packageName)
 
   drop <- setdiff(names(future), core_fields)
   for (name in drop) {

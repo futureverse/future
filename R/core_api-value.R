@@ -68,7 +68,7 @@ drop_future <- function(future) {
     list(condition = error, signaled = FALSE)
   ))
   future[["state"]] <- "finished"
-  class(future) <- c("DroppedFuture", "UniprocessFuture", "Future")
+  class(future) <- structure(c("DroppedFuture", "UniprocessFuture", "Future"), package = .packageName)
   future
 }
 

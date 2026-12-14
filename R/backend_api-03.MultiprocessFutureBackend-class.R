@@ -19,7 +19,7 @@ MultiprocessFutureBackend <- function(..., wait.timeout = getOption("future.wait
     wait.alpha = wait.alpha
   )
   core[["futureClasses"]] <- c("MultiprocessFuture", core[["futureClasses"]])
-  core <- structure(core, class = c("MultiprocessFutureBackend", class(core)))
+  core <- prepend_class(core, "MultiprocessFutureBackend")
   core
 }
 tweakable(MultiprocessFutureBackend) <- FutureBackend
@@ -115,6 +115,6 @@ MultiprocessFuture <- function(expr = NULL, substitute = TRUE, envir = parent.fr
   if (substitute) expr <- substitute(expr)
 
   future <- Future(expr = expr, envir = envir, substitute = FALSE, ...)
-  future <- structure(future, class = c("MultiprocessFuture", class(future)))
+  future <- prepend_class(future, "MultiprocessFuture")
   future
 }

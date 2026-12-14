@@ -14,7 +14,7 @@ UniprocessFuture <- function(expr = NULL, substitute = TRUE, envir = parent.fram
   if (substitute) expr <- substitute(expr)
 
   future <- Future(expr = expr, substitute = FALSE, envir = envir, ...)
-  future <- structure(future, class = c("UniprocessFuture", class(future)))
+  future <- prepend_class(future, "UniprocessFuture")
   future
 }
 

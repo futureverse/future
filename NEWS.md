@@ -2,7 +2,8 @@
 
 ## New Features
 
- * `FutureGlobals`, `FutureResult`, `FutureCondition` (and subclasses),
+ * `Future`, `FutureBackend`, `FutureCluster`, `FutureNode`,
+   `FutureGlobals`, `FutureResult`, `FutureCondition` (and subclasses),
    `FutureJournal`, `FutureJournalList`, `FutureJournalSummary`,
    `sessionDetails`, and `Mandelbrot` objects now have `"future"`
    prepended to the `package` attribute on their `class` attribute,

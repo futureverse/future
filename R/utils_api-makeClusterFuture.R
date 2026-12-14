@@ -188,11 +188,11 @@ makeClusterFuture <- function(specs = nbrOfWorkers(), ...) {
     node[["options"]] <- options
     node[["backend"]] <- backend
     node[["cluster_env"]] <- env
-    class(node) <- c("FutureNode")
+    class(node) <- structure("FutureNode", package = .packageName)
     cl[[kk]] <- node
   }
   attr(cl, "cluster_env") <- env
-  class(cl) <- c("FutureCluster", "cluster")
+  class(cl) <- structure(c("FutureCluster", "cluster"), package = .packageName)
   env[["cluster"]] <- cl
   cl
 }

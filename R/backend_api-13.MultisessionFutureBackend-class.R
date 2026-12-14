@@ -43,7 +43,7 @@ MultisessionFutureBackend <- function(workers = availableCores(constraints = "co
     ...
   )
   core[["futureClasses"]] <- c("MultisessionFuture", core[["futureClasses"]])
-  core <- structure(core, class = c("MultisessionFutureBackend", class(core)))
+  core <- prepend_class(core, "MultisessionFutureBackend")
   core
 }
 tweakable(MultisessionFutureBackend) <- ClusterFutureBackend
