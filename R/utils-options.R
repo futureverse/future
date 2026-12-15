@@ -471,4 +471,7 @@ update_package_options <- function(debug = FALSE) {
   update_package_option("future.future.local", mode = "character", debug = debug)
   update_package_option("future.plan.earlySignal", mode = "character", debug = debug)
   update_package_option("future.resolved.run", mode = "character", debug = debug)
+
+  ## future (> 1.83.0)
+  update_package_option("future.plan.earlySignal.enable", mode = "logical", debug = debug)
 }

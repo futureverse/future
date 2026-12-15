@@ -28,8 +28,9 @@
 
 ## Deprecated and Defunct
 
- * Argument `earlySignal` of `future()`, `futureAssign()`, and
-   `futureCall()` is now ignored with a deprecation warning.
+ * Argument `earlySignal` of `future()`, `futureAssign()`,
+   `futureCall()`, `plan()`, and `tweak()` is now ignored with a
+   deprecation warning.
 
 
 # Version 1.83.0 [2026-12-04]

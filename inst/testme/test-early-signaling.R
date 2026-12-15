@@ -11,6 +11,46 @@ if (!identical(getOption("future.plan.earlySignal"), "defunct")) {
   options(future.debug = FALSE)
   
   message("*** Early signaling of conditions ...")
+
+  message("*** plan(..., earlySignal = ...) is ignored by default ...")
+  local({
+    oopts <- options(future.plan.earlySignal.enable = NULL)
+    on.exit(options(oopts))
+
+    for (es in c(FALSE, TRUE)) {
+      w <- NULL
+      withCallingHandlers(
+        plan(sequential, earlySignal = es),
+        warning = function(c) {
+          w <<- c
+          invokeRestart("muffleWarning")
+        }
+      )
+      stopifnot(inherits(w, "warning"),
+                grepl("are ignored", conditionMessage(w), fixed = TRUE))
+      f <- future({ stop("bang!") })
+      stopifnot(inherits(f, "Future"), isFALSE(f[["earlySignal"]]))
+      v <- tryCatch(value(f), error = identity)
+      stopifnot(inherits(v, "error"))
+    }
+
+    ## Other arguments passed alongside earlySignal are preserved
+    w <- NULL
+    s <- withCallingHandlers(
+      tweak(sequential, split = TRUE, earlySignal = TRUE),
+      warning = function(c) {
+        w <<- c
+        invokeRestart("muffleWarning")
+      }
+    )
+    stopifnot(inherits(w, "warning"),
+              identical(attr(s, "tweaks"), list(split = TRUE)))
+  })
+  message("*** plan(..., earlySignal = ...) is ignored by default ... DONE")
+
+  ## Re-enable plan(..., earlySignal = TRUE) via hidden option to test
+  ## legacy early-signaling behavior
+  oopts_es <- options(future.plan.earlySignal.enable = TRUE)
   
   message("*** Early signaling of conditions with sequential futures ...")
   
@@ -132,5 +172,7 @@ if (!identical(getOption("future.plan.earlySignal"), "defunct")) {
     message("*** Early signaling of conditions with multicore futures ... DONE")
   }
   
+  options(oopts_es)
+
   message("*** Early signaling of conditions ... DONE")
 }

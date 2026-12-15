@@ -117,9 +117,15 @@ tweak.future <- function(strategy, ..., penvir = parent.frame()) {
          untweakable, call. = FALSE)
   }
 
-  ## Arguments 'earlySignal' is deprecated
+  ## Argument 'earlySignal' is deprecated and ignored by default
   if ("earlySignal" %in% names) {
     deprecateArgument("plan", "earlySignal", args[["earlySignal"]])
+    if (!isTRUE(getOption("future.plan.earlySignal.enable", FALSE))) {
+      args[["earlySignal"]] <- NULL
+      names <- names(args)
+      ## Nothing left to tweak?
+      if (length(args) == 0L) return(strategy)
+    }
   }
 
   ## formals()<- drops any attributes including class
