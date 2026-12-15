@@ -42,9 +42,9 @@ res <- tryCatch({
 #> [[1]]
 #> base::tryCatch(base::withCallingHandlers({
 #>     NULL
-#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmphRMFgg/callr-fun-30d63110dab733"), 
+#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpSVFrLg/callr-fun-32650b2c816859"), 
 #>         base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
-#>         quote = TRUE), file = "/tmp/hb/RtmphRMFgg/callr-res-30d6312dbe4eb7", 
+#>         quote = TRUE), file = "/tmp/hb/RtmpSVFrLg/callr-res-32650b1a792916", 
 #>         compress = FALSE)
 #>     base::flush(base::stdout())
 #>     base::flush(base::stderr())
@@ -73,7 +73,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmphRMFgg/callr-res-30d6312dbe4eb7", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpSVFrLg/callr-res-32650b1a792916", 
 #>             ".error"))
 #>     }
 #> }, interrupt = function(e) {
@@ -99,7 +99,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmphRMFgg/callr-res-30d6312dbe4eb7", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpSVFrLg/callr-res-32650b1a792916", 
 #>             ".error"))
 #>     }
 #> }, callr_message = function(e) {
@@ -143,9 +143,9 @@ res <- tryCatch({
 #> [[8]]
 #> base::withCallingHandlers({
 #>     NULL
-#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmphRMFgg/callr-fun-30d63110dab733"), 
+#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpSVFrLg/callr-fun-32650b2c816859"), 
 #>         base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
-#>         quote = TRUE), file = "/tmp/hb/RtmphRMFgg/callr-res-30d6312dbe4eb7", 
+#>         quote = TRUE), file = "/tmp/hb/RtmpSVFrLg/callr-res-32650b1a792916", 
 #>         compress = FALSE)
 #>     base::flush(base::stdout())
 #>     base::flush(base::stderr())
@@ -174,7 +174,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmphRMFgg/callr-res-30d6312dbe4eb7", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpSVFrLg/callr-res-32650b1a792916", 
 #>             ".error"))
 #>     }
 #> }, interrupt = function(e) {
@@ -200,7 +200,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmphRMFgg/callr-res-30d6312dbe4eb7", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpSVFrLg/callr-res-32650b1a792916", 
 #>             ".error"))
 #>     }
 #> }, callr_message = function(e) {
@@ -208,13 +208,13 @@ res <- tryCatch({
 #> })
 #> 
 #> [[9]]
-#> base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmphRMFgg/callr-fun-30d63110dab733"), 
+#> base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpSVFrLg/callr-fun-32650b2c816859"), 
 #>     base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
-#>     quote = TRUE), file = "/tmp/hb/RtmphRMFgg/callr-res-30d6312dbe4eb7", 
+#>     quote = TRUE), file = "/tmp/hb/RtmpSVFrLg/callr-res-32650b1a792916", 
 #>     compress = FALSE)
 #> 
 #> [[10]]
-#> base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmphRMFgg/callr-fun-30d63110dab733"), 
+#> base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpSVFrLg/callr-fun-32650b2c816859"), 
 #>     base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
 #>     quote = TRUE)
 #> 
@@ -231,8 +231,8 @@ res <- tryCatch({
 #>     options(cli.num_colors = cli_colors, cli.hyperlink = hyperlinks, 
 #>         cli.hyperlink_run = hyperlinks)
 #>     pkgdown::build_site(...)
-#> }), base::quote(list(pkg = list(package = "future", version = "1.83.0-9005", 
-#>     src_path = "/tmp/hb/RtmphRMFgg/future", meta = list(url = "https://future.futureverse.org", 
+#> }), base::quote(list(pkg = list(package = "future", version = "1.83.0-9006", 
+#>     src_path = "/tmp/hb/RtmpSVFrLg/future", meta = list(url = "https://future.futureverse.org", 
 #>         home = list(links = list(list(text = "Roadmap/Milestones", 
 #>             href = "https://github.com/futureverse/future/milestones"), 
 #>             list(text = "The Futureverse Project", href = "https://www.futureverse.org/"), 
@@ -274,7 +274,7 @@ res <- tryCatch({
 #>             bootstrap = 5L, `light-switch` = TRUE)), desc = <environment>, 
 #>     bs_version = 5L, development = list(destination = "dev", 
 #>         mode = "default", version_label = "muted", in_dev = FALSE, 
-#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/RtmphRMFgg/future/docs", 
+#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/RtmpSVFrLg/future/docs", 
 #>     lang = "en-US", install_metadata = FALSE, figures = list(
 #>         dev = "ragg::agg_png", dpi = 96L, dev.args = list(), 
 #>         fig.ext = "png", fig.width = 7.29166666666667, fig.height = NULL, 
@@ -590,8 +590,7 @@ res <- tryCatch({
 #>             "\n", list("SequentialFutureBackend"), "\n", list(
 #>                 "MultisessionFutureBackend"), "\n", list("Configure a backend that controls how and where futures are evaluated"), 
 #>             "\n", list("\n", "FutureBackend(\n", "  ...,\n", 
-#>                 "  earlySignal = FALSE,\n", "  gc = FALSE,\n", 
-#>                 "  maxSizeOfObjects = getOption(\"future.globals.maxSize\", +Inf),\n", 
+#>                 "  gc = FALSE,\n", "  maxSizeOfObjects = getOption(\"future.globals.maxSize\", +Inf),\n", 
 #>                 "  interrupts = TRUE,\n", "  hooks = FALSE\n", 
 #>                 ")\n", "\n", "launchFuture(backend, future, ...)\n", 
 #>                 "\n", "listFutures(backend, ...)\n", "\n", "interruptFuture(backend, future, ...)\n", 
@@ -601,22 +600,15 @@ res <- tryCatch({
 #>                 "  wait.interval = getOption(\"future.wait.interval\", 0.01),\n", 
 #>                 "  wait.alpha = getOption(\"future.wait.alpha\", 1.01)\n", 
 #>                 ")\n", "\n", "ClusterFutureBackend(\n", "  workers = availableWorkers(constraints = \"connections\"),\n", 
-#>                 "  gc = FALSE,\n", "  earlySignal = FALSE,\n", 
-#>                 "  interrupts = FALSE,\n", "  persistent = FALSE,\n", 
-#>                 "  ...\n", ")\n", "\n", "MulticoreFutureBackend(\n", 
-#>                 "  workers = availableCores(constraints = \"multicore\"),\n", 
+#>                 "  gc = FALSE,\n", "  interrupts = FALSE,\n", 
+#>                 "  persistent = FALSE,\n", "  ...\n", ")\n", 
+#>                 "\n", "MulticoreFutureBackend(\n", "  workers = availableCores(constraints = \"multicore\"),\n", 
 #>                 "  maxSizeOfObjects = +Inf,\n", "  ...\n", ")\n", 
 #>                 "\n", "SequentialFutureBackend(..., maxSizeOfObjects = +Inf)\n", 
 #>                 "\n", "MultisessionFutureBackend(\n", "  workers = availableCores(constraints = \"connections-16\"),\n", 
 #>                 "  rscript_libs = .libPaths(),\n", "  interrupts = TRUE,\n", 
-#>                 "  gc = FALSE,\n", "  earlySignal = FALSE,\n", 
-#>                 "  ...\n", ")\n"), "\n", list("\n", list(list(
-#>                 "earlySignal"), list("Overrides the default behavior on whether futures\n", 
-#>                 "should resignal (\"relay\") conditions captured as soon as possible, or\n", 
-#>                 "delayed, for instance, until ", list(list("value()")), 
-#>                 " is called on the future.\n", "(Default: ", 
-#>                 list("FALSE"), ")")), "\n", "\n", list(list("gc"), 
-#>                 list("Overrides the default behavior of whether futures should trigger\n", 
+#>                 "  gc = FALSE,\n", "  ...\n", ")\n"), "\n", list(
+#>                 "\n", list(list("gc"), list("Overrides the default behavior of whether futures should trigger\n", 
 #>                   "garbage collection via ", list(list("gc()")), 
 #>                   " on the parallel worker after the value has\n", 
 #>                   "been collected from the worker.\n", "This can help to release memory sooner than letting R itself on the parallel\n", 
@@ -3153,8 +3145,8 @@ res <- tryCatch({
 #>     options(cli.num_colors = cli_colors, cli.hyperlink = hyperlinks, 
 #>         cli.hyperlink_run = hyperlinks)
 #>     pkgdown::build_site(...)
-#> })(pkg = base::quote(list(package = "future", version = "1.83.0-9005", 
-#>     src_path = "/tmp/hb/RtmphRMFgg/future", meta = list(url = "https://future.futureverse.org", 
+#> })(pkg = base::quote(list(package = "future", version = "1.83.0-9006", 
+#>     src_path = "/tmp/hb/RtmpSVFrLg/future", meta = list(url = "https://future.futureverse.org", 
 #>         home = list(links = list(list(text = "Roadmap/Milestones", 
 #>             href = "https://github.com/futureverse/future/milestones"), 
 #>             list(text = "The Futureverse Project", href = "https://www.futureverse.org/"), 
@@ -3196,7 +3188,7 @@ res <- tryCatch({
 #>             bootstrap = 5L, `light-switch` = TRUE)), desc = <environment>, 
 #>     bs_version = 5L, development = list(destination = "dev", 
 #>         mode = "default", version_label = "muted", in_dev = FALSE, 
-#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/RtmphRMFgg/future/docs", 
+#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/RtmpSVFrLg/future/docs", 
 #>     lang = "en-US", install_metadata = FALSE, figures = list(
 #>         dev = "ragg::agg_png", dpi = 96L, dev.args = list(), 
 #>         fig.ext = "png", fig.width = 7.29166666666667, fig.height = NULL, 
@@ -3512,8 +3504,7 @@ res <- tryCatch({
 #>             "\n", list("SequentialFutureBackend"), "\n", list(
 #>                 "MultisessionFutureBackend"), "\n", list("Configure a backend that controls how and where futures are evaluated"), 
 #>             "\n", list("\n", "FutureBackend(\n", "  ...,\n", 
-#>                 "  earlySignal = FALSE,\n", "  gc = FALSE,\n", 
-#>                 "  maxSizeOfObjects = getOption(\"future.globals.maxSize\", +Inf),\n", 
+#>                 "  gc = FALSE,\n", "  maxSizeOfObjects = getOption(\"future.globals.maxSize\", +Inf),\n", 
 #>                 "  interrupts = TRUE,\n", "  hooks = FALSE\n", 
 #>                 ")\n", "\n", "launchFuture(backend, future, ...)\n", 
 #>                 "\n", "listFutures(backend, ...)\n", "\n", "interruptFuture(backend, future, ...)\n", 
@@ -3523,22 +3514,15 @@ res <- tryCatch({
 #>                 "  wait.interval = getOption(\"future.wait.interval\", 0.01),\n", 
 #>                 "  wait.alpha = getOption(\"future.wait.alpha\", 1.01)\n", 
 #>                 ")\n", "\n", "ClusterFutureBackend(\n", "  workers = availableWorkers(constraints = \"connections\"),\n", 
-#>                 "  gc = FALSE,\n", "  earlySignal = FALSE,\n", 
-#>                 "  interrupts = FALSE,\n", "  persistent = FALSE,\n", 
-#>                 "  ...\n", ")\n", "\n", "MulticoreFutureBackend(\n", 
-#>                 "  workers = availableCores(constraints = \"multicore\"),\n", 
+#>                 "  gc = FALSE,\n", "  interrupts = FALSE,\n", 
+#>                 "  persistent = FALSE,\n", "  ...\n", ")\n", 
+#>                 "\n", "MulticoreFutureBackend(\n", "  workers = availableCores(constraints = \"multicore\"),\n", 
 #>                 "  maxSizeOfObjects = +Inf,\n", "  ...\n", ")\n", 
 #>                 "\n", "SequentialFutureBackend(..., maxSizeOfObjects = +Inf)\n", 
 #>                 "\n", "MultisessionFutureBackend(\n", "  workers = availableCores(constraints = \"connections-16\"),\n", 
 #>                 "  rscript_libs = .libPaths(),\n", "  interrupts = TRUE,\n", 
-#>                 "  gc = FALSE,\n", "  earlySignal = FALSE,\n", 
-#>                 "  ...\n", ")\n"), "\n", list("\n", list(list(
-#>                 "earlySignal"), list("Overrides the default behavior on whether futures\n", 
-#>                 "should resignal (\"relay\") conditions captured as soon as possible, or\n", 
-#>                 "delayed, for instance, until ", list(list("value()")), 
-#>                 " is called on the future.\n", "(Default: ", 
-#>                 list("FALSE"), ")")), "\n", "\n", list(list("gc"), 
-#>                 list("Overrides the default behavior of whether futures should trigger\n", 
+#>                 "  gc = FALSE,\n", "  ...\n", ")\n"), "\n", list(
+#>                 "\n", list(list("gc"), list("Overrides the default behavior of whether futures should trigger\n", 
 #>                   "garbage collection via ", list(list("gc()")), 
 #>                   " on the parallel worker after the value has\n", 
 #>                   "been collected from the worker.\n", "This can help to release memory sooner than letting R itself on the parallel\n", 

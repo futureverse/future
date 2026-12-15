@@ -13,7 +13,6 @@ see the 'A Future for R: Available Future Backends' vignette and
 ``` r
 FutureBackend(
   ...,
-  earlySignal = FALSE,
   gc = FALSE,
   maxSizeOfObjects = getOption("future.globals.maxSize", +Inf),
   interrupts = TRUE,
@@ -40,7 +39,6 @@ MultiprocessFutureBackend(
 ClusterFutureBackend(
   workers = availableWorkers(constraints = "connections"),
   gc = FALSE,
-  earlySignal = FALSE,
   interrupts = FALSE,
   persistent = FALSE,
   ...
@@ -59,20 +57,11 @@ MultisessionFutureBackend(
   rscript_libs = .libPaths(),
   interrupts = TRUE,
   gc = FALSE,
-  earlySignal = FALSE,
   ...
 )
 ```
 
 ## Arguments
-
-- earlySignal:
-
-  Overrides the default behavior on whether futures should resignal
-  ("relay") conditions captured as soon as possible, or delayed, for
-  instance, until
-  [`value()`](https://future.futureverse.org/reference/value.md) is
-  called on the future. (Default: `FALSE`)
 
 - gc:
 
