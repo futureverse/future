@@ -199,6 +199,12 @@ future <- function(expr, envir = parent.frame(), substitute = TRUE, lazy = FALSE
     }
   }
 
+  ## Argument 'earlySignal' is ignored. The setting is instead taken from
+  ## the future backend when the future is launched, cf. plan()
+  if (is.element("earlySignal", args_names)) {
+    future[["earlySignal"]] <- NULL
+  }
+
   ## WORKAROUND: Was argument 'local' specified?
   ## Comment: Only allowed for persistent 'cluster' futures
   future[[".defaultLocal"]] <- !is.element("local", args_names)

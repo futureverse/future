@@ -26,6 +26,11 @@
    `immediateCondition`s live even when immediate relaying was disabled
    via `conditions = structure(..., immediateConditionClasses = character(0L))`.
 
+## Deprecated and Defunct
+
+ * Argument `earlySignal` of `future()`, `futureAssign()`, and
+   `futureCall()` is now ignored with a deprecation warning.
+
 
 # Version 1.83.0 [2026-12-04]
 
