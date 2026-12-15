@@ -21,10 +21,10 @@ ClusterFutureBackend <- local({
   ## Most recent 'workers' set up
   last <- NULL
 
-  function(workers = availableWorkers(constraints = "connections"), gc = FALSE, earlySignal = FALSE, interrupts = FALSE, persistent = FALSE, ...) {
+  function(workers = availableWorkers(constraints = "connections"), gc = FALSE, interrupts = FALSE, persistent = FALSE, ...) {
     debug <- isTRUE(getOption("future.debug"))
     if (debug) {
-      mdebugf_push("ClusterFutureBackend(..., persistent = %s, gc = %s, earlySignal = %s) ...", persistent, gc, earlySignal)
+      mdebugf_push("ClusterFutureBackend(..., persistent = %s, gc = %s) ...", persistent, gc)
       on.exit(mdebugf_pop())
     }
     
@@ -55,7 +55,12 @@ ClusterFutureBackend <- local({
         last <<- NULL
         
         if (debug) mdebug_push("Starting new cluster ...")
-        cluster <- clusterRegistry$startCluster(workers, makeCluster = .makeCluster, ..., debug = debug)
+        ## Argument 'earlySignal' is deprecated and hidden, i.e. it arrives
+        ## via '...', but it must not be passed on to makeCluster()
+        startCluster <- function(..., earlySignal = NULL) {
+          clusterRegistry$startCluster(workers, makeCluster = .makeCluster, ..., debug = debug)
+        }
+        cluster <- startCluster(...)
         if (debug) {
           mprint(cluster)
           mdebug_pop()
@@ -106,7 +111,6 @@ ClusterFutureBackend <- local({
     core <- MultiprocessFutureBackend(
       workers = workers,
       reg = reg,
-      earlySignal = earlySignal,
       interrupts = interrupts,
       persistent = persistent,
       gc = gc,

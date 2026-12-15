@@ -13,12 +13,12 @@
 #' @keywords internal
 #' @rdname FutureBackend-class
 #' @export
-MultisessionFutureBackend <- function(workers = availableCores(constraints = "connections-16"), rscript_libs = .libPaths(), interrupts = TRUE, gc = FALSE, earlySignal = FALSE, ...) {
+MultisessionFutureBackend <- function(workers = availableCores(constraints = "connections-16"), rscript_libs = .libPaths(), interrupts = TRUE, gc = FALSE, ...) {
   debug <- isTRUE(getOption("future.debug"))
   if (debug) {
     mdebugf_push("MultisessionFutureBackend(workers = <workers>, interrupts = %s, ...) ...", interrupts)
     mdebug("Arguments:")
-    mstr(list(workers = workers, rscript_libs = rscript_libs, interrupts = interrupts, gc = gc, earlySignal = earlySignal, ...))
+    mstr(list(workers = workers, rscript_libs = rscript_libs, interrupts = interrupts, gc = gc, ...))
     on.exit(mdebugf_pop())
   }
   
@@ -39,7 +39,6 @@ MultisessionFutureBackend <- function(workers = availableCores(constraints = "co
     rscript_libs = rscript_libs,
     interrupts = interrupts,
     gc = gc,
-    earlySignal = earlySignal,
     ...
   )
   core[["futureClasses"]] <- c("MultisessionFuture", core[["futureClasses"]])

@@ -11,11 +11,6 @@
 #'
 #' @param \ldots (optional) Backend-specific named arguments.
 #'
-#' @param earlySignal Overrides the default behavior on whether futures
-#' should resignal ("relay") conditions captured as soon as possible, or
-#' delayed, for instance, until [value()] is called on the future.
-#' (Default: `FALSE`)
-#'
 #' @param gc Overrides the default behavior of whether futures should trigger
 #' garbage collection via [gc()] on the parallel worker after the value has 
 #' been collected from the worker.
@@ -51,13 +46,18 @@
 #' @name FutureBackend-class
 #' @keywords internal
 #' @export
-FutureBackend <- function(..., earlySignal = FALSE, gc = FALSE, maxSizeOfObjects = getOption("future.globals.maxSize", +Inf), interrupts = TRUE, hooks = FALSE) {
+FutureBackend <- function(..., gc = FALSE, maxSizeOfObjects = getOption("future.globals.maxSize", +Inf), interrupts = TRUE, hooks = FALSE) {
   core <- new.env(parent = emptyenv())
 
   if (!is.logical(gc)) {
     str(gc)
   }
   
+  ## Argument 'earlySignal' is deprecated, and therefore hidden
+  args <- list(...)
+  earlySignal <- args[["earlySignal"]]
+  if (is.null(earlySignal)) earlySignal <- FALSE
+  args[["earlySignal"]] <- NULL
   stop_if_not(length(earlySignal) == 1L, is.logical(earlySignal), !is.na(earlySignal))
   stop_if_not(length(gc) == 1L, is.logical(gc), !is.na(gc))
   stop_if_not(length(maxSizeOfObjects) == 1L, is.numeric(maxSizeOfObjects),
@@ -67,7 +67,7 @@ FutureBackend <- function(..., earlySignal = FALSE, gc = FALSE, maxSizeOfObjects
   
   ## Record future plan tweaks, if any
   counters <- c(created = 0L, launched = 0L, finished = 0L)
-  args <- list(..., earlySignal = earlySignal, maxSizeOfObjects = maxSizeOfObjects, gc = gc, interrupts = interrupts, hooks = hooks, uuid = uuid(proc.time()), counters = counters, runtime = 0.0)
+  args <- c(args, list(earlySignal = earlySignal, maxSizeOfObjects = maxSizeOfObjects, gc = gc, interrupts = interrupts, hooks = hooks, uuid = uuid(proc.time()), counters = counters, runtime = 0.0))
   for (name in names(args)) {
     core[[name]] <- args[[name]]
   }
