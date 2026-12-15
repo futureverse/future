@@ -2,6 +2,16 @@
 
 ## Version (development version)
 
+### New Features
+
+- `Future`, `FutureBackend`, `FutureCluster`, `FutureNode`,
+  `FutureGlobals`, `FutureResult`, `FutureCondition` (and subclasses),
+  `FutureJournal`, `FutureJournalList`, `FutureJournalSummary`,
+  `sessionDetails`, and `Mandelbrot` objects now have `"future"`
+  prepended to the `package` attribute on their `class` attribute,
+  following the same convention as S4 classes
+  (`methods::packageSlot(class(x))`).
+
 ### Bug Fixes
 
 - [`all.equal()`](https://rspatial.github.io/terra/reference/all.equal.html)
@@ -22,6 +32,15 @@
   `immediateCondition`s live even when immediate relaying was disabled
   via
   `conditions = structure(..., immediateConditionClasses = character(0L))`.
+
+### Deprecated and Defunct
+
+- Argument `earlySignal` of
+  [`future()`](https://future.futureverse.org/reference/future.md),
+  [`futureAssign()`](https://future.futureverse.org/reference/futureAssign.md),
+  and
+  [`futureCall()`](https://future.futureverse.org/reference/future.md)
+  is now ignored with a deprecation warning.
 
 ## Version 1.83.0
 
