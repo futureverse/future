@@ -265,7 +265,6 @@ importFrom(utils,
   head,
   installed.packages,
   object.size,
-  packageVersion,
   sessionInfo,
   str,
   tail

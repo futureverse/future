@@ -1,9 +1,8 @@
 .package <- new.env()
 
 ## covr: skip=all
-#' @importFrom utils packageVersion
 .onLoad <- function(libname, pkgname) {
-  .package[["version"]] <- packageVersion(pkgname)
+  .package[["version"]] <- get_namespace_version(pkgname)
   .package[["futureCounter"]] <- 0L
 
   if (isTRUE(as.logical(Sys.getenv("R_FUTURE_PRUNE_PKG_CODE", "FALSE")))) {

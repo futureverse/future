@@ -382,7 +382,6 @@ nullcon <- local({
 
 
 ## https://github.com/futureverse/future/issues/130
-#' @importFrom utils packageVersion
 resolveMPI <- local({
   cache <- list()
   
@@ -405,7 +404,7 @@ resolveMPI <- local({
           backend <- future[["backend"]]
           workers <- backend[["workers"]]
           node <- workers[[future[["node"]]]]
-          warnf("resolved() on %s failed to find mpi.iprobe() and mpi.any.tag() in Rmpi %s. Will use blocking value() instead and return TRUE", sQuote(class(node)[1]), packageVersion("Rmpi"))
+          warnf("resolved() on %s failed to find mpi.iprobe() and mpi.any.tag() in Rmpi %s. Will use blocking value() instead and return TRUE", sQuote(class(node)[1]), get_namespace_version("Rmpi"))
           value(future, stdout = FALSE, signal = FALSE)
           TRUE
         }
@@ -520,4 +519,14 @@ prepend_class <- function(x, class, package = .packageName) {
   attr(new_class, "package") <- pkgs
   class(x) <- new_class
   x
+}
+
+## Avoid utils::packageVersion(), because it hits the file system each time.
+get_namespace_version <- function(pkg) {
+  if (!isNamespaceLoaded(pkg)) {
+    stop(sprintf("Namespace is not loaded: %s", sQuote(pkg)), call. = FALSE)
+  }
+  v <- getNamespaceVersion(pkg)[[1L]]
+  structure(list(as.integer(strsplit(v, "[.-]")[[1L]])),
+            class = c("package_version", "numeric_version"))
 }

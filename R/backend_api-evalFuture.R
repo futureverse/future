@@ -406,9 +406,9 @@ evalFuture <- function(
     } else {
       ns <- getNamespace("future")
       if (!exists("evalFutureInternal", mode = "function", envir = ns, inherits = FALSE)) {
-        msg <- sprintf("%s. Package 'future' version %s is too old. Please update and retry", msg, packageVersion("future"))
+        msg <- sprintf("%s. Package 'future' version %s is too old. Please update and retry", msg, .package[["version"]])
       } else {
-        msg <- sprintf("%s. Using package 'future' v%s", msg, packageVersion("future"))
+        msg <- sprintf("%s. Using package 'future' v%s", msg, .package[["version"]])
       }
     }
     msg <- sprintf("%s. Possible other reasons: %s", msg, conditionMessage(ex))
