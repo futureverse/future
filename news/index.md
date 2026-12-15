@@ -38,9 +38,10 @@
 - Argument `earlySignal` of
   [`future()`](https://future.futureverse.org/reference/future.md),
   [`futureAssign()`](https://future.futureverse.org/reference/futureAssign.md),
-  and
-  [`futureCall()`](https://future.futureverse.org/reference/future.md)
-  is now ignored with a deprecation warning.
+  [`futureCall()`](https://future.futureverse.org/reference/future.md),
+  [`plan()`](https://future.futureverse.org/reference/plan.md), and
+  [`tweak()`](https://future.futureverse.org/reference/plan.md) is now
+  ignored with a deprecation warning.
 
 ## Version 1.83.0
 
