@@ -1,4 +1,7 @@
 library(future)
+if (!requireNamespace("listenv", quietly = TRUE)) {
+  stop("This demo requires the 'listenv' package")
+}
 library(listenv)
 
 ## IMPORTANT:
