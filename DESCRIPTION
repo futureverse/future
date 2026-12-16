@@ -5,12 +5,12 @@ Depends:
     R (>= 3.2.0)
 Imports:
     globals (>= 0.20.0),
-    listenv (>= 1.1.0),
     parallel,
     parallelly (>= 1.48.0),
     tools,
     utils
 Suggests:
+    listenv (>= 1.1.0),
     digest,
     methods,
     RhpcBLASctl,

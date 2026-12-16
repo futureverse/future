@@ -1,5 +1,10 @@
 # Version (development version)
 
+## Signficant Changes
+
+ * The `listenv` package is no longer a hard dependency. It is now
+   only a suggested package.
+
 ## New Features
 
  * `Future`, `FutureBackend`, `FutureCluster`, `FutureNode`,
