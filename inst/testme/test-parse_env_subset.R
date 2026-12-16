@@ -90,7 +90,12 @@ if (requireNamespace("listenv", quietly = TRUE)) {
     compare(e$x$y, env)
     compare(e[["x"]][["y"]], env)
     compare(e$"x"[1], env)
-    compare(e[character(0)], env)
+    if (packageVersion("listenv") > "1.1.0") {
+      compare(e[character(0)], env)
+    } else {
+      res <- tryCatch(parse_env_subset(e[character(0)], envir = env), error = identity)
+      stopifnot(inherits(res, "error"), grepl("Invalid subset", conditionMessage(res), fixed = TRUE))
+    }
     compare(e[[character(0)]], env)
 
     ## Invalid targets
