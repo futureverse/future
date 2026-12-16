@@ -14,6 +14,15 @@
 
 ### Bug Fixes
 
+- [`value()`](https://future.futureverse.org/reference/value.md) on an
+  environment with future assignments (`%<-%`) forced the futures one by
+  one. If one of them failed, the other, still running futures were
+  therefore not canceled, as is done for lists. Now
+  [`value()`](https://future.futureverse.org/reference/value.md) on an
+  environment behaves like
+  [`value()`](https://future.futureverse.org/reference/value.md) on a
+  list of futures.
+
 - [`all.equal()`](https://rspatial.github.io/terra/reference/all.equal.html)
   for `future` strategies used internally by
   [`plan()`](https://future.futureverse.org/reference/plan.md) could
