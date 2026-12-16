@@ -511,12 +511,9 @@ adhoc_native_to_utf8 <- function(x) {
 }
 
 prepend_class <- function(x, class, package = .packageName) {
-  old_class <- class(x)
-  pkgs <- attr(old_class, "package", exact = TRUE)
-  pkgs <- unique(c(package, if (is.character(pkgs)) pkgs))
-  new_class <- c(class, old_class)
+  new_class <- c(class, class(x))
   new_class <- new_class[!duplicated(new_class, fromLast = TRUE)]
-  attr(new_class, "package") <- pkgs
+  attr(new_class, "package") <- package
   class(x) <- new_class
   x
 }

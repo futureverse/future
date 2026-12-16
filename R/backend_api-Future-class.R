@@ -602,8 +602,9 @@ run.Future <- function(future, ...) {
     
     ## Coerce to target Future class
     future_classes <- backend[["futureClasses"]]
-    pkgs <- unique(c(attr(future_classes, "package", exact = TRUE), attr(class(future), "package", exact = TRUE), .packageName))
-    attr(future_classes, "package") <- pkgs
+    pkg <- attr(future_classes, "package", exact = TRUE)
+    if (is.null(pkg)) pkg <- .packageName
+    attr(future_classes, "package") <- pkg
     class(future) <- future_classes
 
     ## Add future settings with defaults from the backend
