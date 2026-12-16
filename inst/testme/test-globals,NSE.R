@@ -1,11 +1,9 @@
 #' @tags globals
 #' @tags nse
-#' @tags listenv
 #' @tags nested-futures
 #' @tags sequential multisession multicore
 
 library(future)
-library(listenv)
 options(future.debug = FALSE)
 
 message("*** Globals w/ non-standard evaluation (NSE) ...")

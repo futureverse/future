@@ -1,8 +1,7 @@
-#' @tags dotdotdot listenv
+#' @tags dotdotdot
 #' @tags sequential cluster multisession multicore
 
 library(future)
-library(listenv)
 
 for (cores in 1:availCores) {
   message(sprintf("Testing with %d cores ...", cores))

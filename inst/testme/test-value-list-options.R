@@ -1,7 +1,6 @@
 #' @tags value futures sequential listenv
 
 library(future)
-library(listenv)
 
 ## Debug output is costly, especially on MS Windows. It is tested
 ## explicitly in the 'with debug output' section below
@@ -115,29 +114,31 @@ stopifnot(inherits(res, "error"))
 ## An empty set of indices selects nothing
 stopifnot(length(value(mkfutures(), idxs = integer(0))) == 0L)
 
-## The same subsetting works for 'listenv' objects
-mklistenv <- function() {
-  x <- listenv()
-  x$a <- future(10L)
-  x$b <- future(20L)
-  x$c <- future(30L)
-  x
-}
+if (requireNamespace("listenv", quietly = TRUE)) {
+  ## The same subsetting works for 'listenv' objects
+  mklistenv <- function() {
+    x <- listenv::listenv()
+    x$a <- future(10L)
+    x$b <- future(20L)
+    x$c <- future(30L)
+    x
+  }
 
-stopifnot(identical(unname(unlist(value(mklistenv(), idxs = c(1L, 3L)))),
-                    c(10L, 30L)))
-stopifnot(identical(unname(unlist(value(mklistenv(), idxs = c("a", "c")))),
-                    c(10L, 30L)))
+  stopifnot(identical(unname(unlist(value(mklistenv(), idxs = c(1L, 3L)))),
+                      c(10L, 30L)))
+  stopifnot(identical(unname(unlist(value(mklistenv(), idxs = c("a", "c")))),
+                      c(10L, 30L)))
 
-## ... including the boundary cases
-stopifnot(length(value(mklistenv(), idxs = integer(0))) == 0L)
+  ## ... including the boundary cases
+  stopifnot(length(value(mklistenv(), idxs = integer(0))) == 0L)
 
-res <- tryCatch(value(mklistenv(), idxs = 99L), error = identity)
-print(res)
-stopifnot(inherits(res, "error"), grepl("out of range", conditionMessage(res)))
+  res <- tryCatch(value(mklistenv(), idxs = 99L), error = identity)
+  print(res)
+  stopifnot(inherits(res, "error"), grepl("out of range", conditionMessage(res)))
 
-## Without 'idxs' a listenv works too
-stopifnot(identical(unname(unlist(value(mklistenv()))), c(10L, 20L, 30L)))
+  ## Without 'idxs' a listenv works too
+  stopifnot(identical(unname(unlist(value(mklistenv()))), c(10L, 20L, 30L)))
+} ## if (requireNamespace("listenv", quietly = TRUE))
 
 message("*** value() - 'idxs' subsetting ... DONE")
 

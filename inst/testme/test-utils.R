@@ -159,7 +159,7 @@ message("*** geval() et al. ... DONE")
 message("*** requirePackages() ...")
 
 res <- requirePackages("future")
-res <- requirePackages(c("future", "listenv"))
+res <- requirePackages(c("future", "parallelly"))
 
 res <- try(requirePackages("<unknown package>"), silent = TRUE)
 stopifnot(inherits(res, "try-error"))

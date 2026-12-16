@@ -1,10 +1,8 @@
 #' @tags globals resolve
-#' @tags listenv
 #' @tags multisession
 #' @tags skip_on_cran
 
 library(future)
-library(listenv)
 
 ## Make sure futures are automatically resolved
 oopts <- c(oopts, options(future.globals.resolve = TRUE))

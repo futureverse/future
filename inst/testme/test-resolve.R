@@ -3,7 +3,6 @@
 #' @tags sequential multisession multicore
 
 library(future)
-library(listenv)
 options(future.debug = FALSE)
 
 sleep <- function(n) Sys.sleep(0.01*n)
@@ -211,85 +210,87 @@ for (strategy in strategies) {
   message("*** resolve() for environments ... DONE")
 
 
-  message("*** resolve() for list environments ...")
+  if (requireNamespace("listenv", quietly = TRUE)) {
+    message("*** resolve() for list environments ...")
 
-  x <- listenv()
-  y <- resolve(x)
-  stopifnot(identical(y, x))
+    x <- listenv::listenv()
+    y <- resolve(x)
+    stopifnot(identical(y, x))
 
-  x <- listenv()
-  x$a <- 1
-  x$b <- 2
-  stopifnot(length(futureOf(envir = x, drop = TRUE)) == 0L)
-  y <- resolve(x)
-  stopifnot(identical(y, x))
+    x <- listenv::listenv()
+    x$a <- 1
+    x$b <- 2
+    stopifnot(length(futureOf(envir = x, drop = TRUE)) == 0L)
+    y <- resolve(x)
+    stopifnot(identical(y, x))
 
-  x <- listenv()
-  x$a <- future(1)
-  x$b <- future(2)
-  x$c <- 3
-  names <- names(x)
-  dim(x) <- c(1, 3)
-  names(x) <- names
-  stopifnot(length(futureOf(envir = x, drop = TRUE)) == 2L)
-  y <- resolve(x)
-  stopifnot(identical(y, x))
-  stopifnot(length(futureOf(envir = x, drop = TRUE)) == 2L)
+    x <- listenv::listenv()
+    x$a <- future(1)
+    x$b <- future(2)
+    x$c <- 3
+    names <- names(x)
+    dim(x) <- c(1, 3)
+    names(x) <- names
+    stopifnot(length(futureOf(envir = x, drop = TRUE)) == 2L)
+    y <- resolve(x)
+    stopifnot(identical(y, x))
+    stopifnot(length(futureOf(envir = x, drop = TRUE)) == 2L)
 
-  x <- listenv()
-  x$a %<-% { 1 }
-  x$b %<-% { 2 }
-  x$c <- 3
-  stopifnot(length(futureOf(envir = x, drop = TRUE)) == 2L)
-  y <- resolve(x)  ## FIXME: Should not do value()!
-  stopifnot(identical(y, x))
-  #stopifnot(is.na(futureOf(x$a, mustExist = FALSE)))
-  #stopifnot(is.na(futureOf(x$b, mustExist = FALSE)))
-  stopifnot(length(futureOf(envir = x, drop = TRUE)) == 2L)
+    x <- listenv::listenv()
+    x$a %<-% { 1 }
+    x$b %<-% { 2 }
+    x$c <- 3
+    stopifnot(length(futureOf(envir = x, drop = TRUE)) == 2L)
+    y <- resolve(x)  ## FIXME: Should not do value()!
+    stopifnot(identical(y, x))
+    #stopifnot(is.na(futureOf(x$a, mustExist = FALSE)))
+    #stopifnot(is.na(futureOf(x$b, mustExist = FALSE)))
+    stopifnot(length(futureOf(envir = x, drop = TRUE)) == 2L)
 
-  x <- listenv()
-  x$a <- future({ 1 })
-  x$b %<-% { sleep(2); 2 }
-  x$c %<-% { 3 }
-  x$d <- 4
-  names <- names(x)
-  dim(x) <- c(2, 2)
-  names(x) <- names
-  stopifnot(length(futureOf(envir = x, drop = TRUE)) == 3L)
-  y <- resolve(x, idxs = "a")
-  stopifnot(identical(y, x))
-  stopifnot(identical(futureOf(x$a, mustExist = FALSE), x$a))
-  stopifnot(resolved(x$a))
-  y <- resolve(x, idxs = "b")
-  stopifnot(identical(y, x))
-  stopifnot(length(futureOf(envir = x, drop = TRUE)) == 3L)
+    x <- listenv::listenv()
+    x$a <- future({ 1 })
+    x$b %<-% { sleep(2); 2 }
+    x$c %<-% { 3 }
+    x$d <- 4
+    names <- names(x)
+    dim(x) <- c(2, 2)
+    names(x) <- names
+    stopifnot(length(futureOf(envir = x, drop = TRUE)) == 3L)
+    y <- resolve(x, idxs = "a")
+    stopifnot(identical(y, x))
+    stopifnot(identical(futureOf(x$a, mustExist = FALSE), x$a))
+    stopifnot(resolved(x$a))
+    y <- resolve(x, idxs = "b")
+    stopifnot(identical(y, x))
+    stopifnot(length(futureOf(envir = x, drop = TRUE)) == 3L)
 
-  idxs <- matrix(c(1, 2), ncol = 2L)
-  y <- resolve(x, idxs = idxs)
-  stopifnot(identical(y, x))
-  #stopifnot(is.na(futureOf(x$c, mustExist = FALSE)))
-  stopifnot(length(futureOf(envir = x, drop = TRUE)) == 3L)
+    idxs <- matrix(c(1, 2), ncol = 2L)
+    y <- resolve(x, idxs = idxs)
+    stopifnot(identical(y, x))
+    #stopifnot(is.na(futureOf(x$c, mustExist = FALSE)))
+    stopifnot(length(futureOf(envir = x, drop = TRUE)) == 3L)
 
-  y <- resolve(x, idxs = 4L)
-  stopifnot(identical(y, x))
-  #stopifnot(is.na(futureOf(x[[4L]], mustExist = FALSE)))
-  stopifnot(length(futureOf(envir = x, drop = TRUE)) == 3L)
+    y <- resolve(x, idxs = 4L)
+    stopifnot(identical(y, x))
+    #stopifnot(is.na(futureOf(x[[4L]], mustExist = FALSE)))
+    stopifnot(length(futureOf(envir = x, drop = TRUE)) == 3L)
 
-  y <- resolve(x, idxs = names(x), result = TRUE)
-  stopifnot(identical(y, x))
-  stopifnot(length(futureOf(envir = x, drop = TRUE)) == 3L)
+    y <- resolve(x, idxs = names(x), result = TRUE)
+    stopifnot(identical(y, x))
+    stopifnot(length(futureOf(envir = x, drop = TRUE)) == 3L)
 
-  y <- resolve(x, recursive = TRUE, result = TRUE)
-  stopifnot(identical(y, x))
+    y <- resolve(x, recursive = TRUE, result = TRUE)
+    stopifnot(identical(y, x))
 
-  ## Exceptions
-  res <- tryCatch(y <- resolve(x, idxs = 0L), error = identity)
-  stopifnot(inherits(res, "error"))
+    ## Exceptions
+    res <- tryCatch(y <- resolve(x, idxs = 0L), error = identity)
+    stopifnot(inherits(res, "error"))
 
-  res <- tryCatch(y <- resolve(x, idxs = "unknown"), error = identity)
-  stopifnot(inherits(res, "error"))
+    res <- tryCatch(y <- resolve(x, idxs = "unknown"), error = identity)
+    stopifnot(inherits(res, "error"))
 
-  message("*** resolve() for list environments ... DONE")
+    message("*** resolve() for list environments ... DONE")
+  } ## if (requireNamespace("listenv", quietly = TRUE))
 
   message(sprintf("- plan('%s') ...", strategy))
 } ## for (strategy ...)
@@ -317,12 +318,14 @@ local({
   plan(sequential)
 
   ## resolve() on containers with recursive >= 1 must not double-relay
-  for (kind in c("list", "environment", "listenv")) {
+  kinds <- c("list", "environment")
+  if (requireNamespace("listenv", quietly = TRUE)) kinds <- c(kinds, "listenv")
+  for (kind in kinds) {
     f <- future({ cat("HELLO\n"); warning("WARN"); 42L })
     x <- switch(kind,
       list = list(a = f),
       environment = { e <- new.env(parent = emptyenv()); e$a <- f; e },
-      listenv = { le <- listenv(); le$a <- f; le }
+      listenv = { le <- listenv::listenv(); le$a <- f; le }
     )
     warns <- character(0L)
     out <- capture.output({
