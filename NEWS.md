@@ -12,6 +12,12 @@
 
 ## Bug Fixes
 
+ * `value()` on an environment with future assignments (`%<-%`) forced
+   the futures one by one. If one of them failed, the other, still
+   running futures were therefore not canceled, as is done for lists.
+   Now `value()` on an environment behaves like `value()` on a list of
+   futures.
+
  * `all.equal()` for `future` strategies used internally by `plan()`
    could trigger a `node stack overflow` error due to a bug in
    `base::all.equal.function()` in R (>= 4.1.0 && <= 4.5.3).

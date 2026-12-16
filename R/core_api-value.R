@@ -921,8 +921,10 @@ value.listenv <- value.list
 
 
 #' @rdname value
-#' @importFrom listenv as.listenv
 #' @export
 value.environment <- function(x, ...) {
-  value(as.listenv(x), ...)
+  ## Turn future promises (from future assignments) into futures, to avoid
+  ## forcing them one by one, which would prevent value() from canceling
+  ## the other futures if one of them fails
+  value(as.list(futures(x)), ...)
 }
