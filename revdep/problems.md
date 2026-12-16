@@ -11,7 +11,7 @@ Run `revdepcheck::revdep_details(, "altdoc")` for more info
 *   checking for non-standard things in the check directory ... NOTE
      ```
      Found the following files/directories:
-       ‘testpkg15ae471f52efb3’
+       ‘testpkg3412a652033ae1’
      ```
 
 # batchtools (0.9.18)
@@ -27,10 +27,10 @@ Run `revdepcheck::revdep_details(, "batchtools")` for more info
 *   checking dependencies in R code ... NOTE
      ```
      ...
-     dev3.wynton.ucsf.edu:pid1532132.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
-     dev3.wynton.ucsf.edu:pid1532132: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid1532132.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid1532132.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid3491363.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid3491363: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid3491363.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid3491363.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      No OpenFabrics connection schemes reported that they were able to be
      used on a specific port.  As such, the openib BTL (OpenFabrics
@@ -41,9 +41,9 @@ Run `revdepcheck::revdep_details(, "batchtools")` for more info
        Local port:           1
        CPCs attempted:       rdmacm, udcm
      --------------------------------------------------------------------------
-     dev3.wynton.ucsf.edu:pid1532132: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid1532132.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid1532132.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid3491363: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid3491363.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid3491363.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
      unusual; your job may behave unpredictably (and/or abort) after this.
@@ -504,7 +504,7 @@ Run `revdepcheck::revdep_details(, "GSVA")` for more info
 *   checking examples ... ERROR
      ```
      ...
-     ℹ Reading the metadata of '/scratch/hb/Rtmp9LaPvT/working_dir/RtmpqchaYH/file1993ff2158b77a.h5'
+     ℹ Reading the metadata of '/scratch/hb/RtmpW7Pzdn/working_dir/RtmpBWYpYV/file3445897f904f73.h5'
      ℹ Restored a SummarizedExperiment object with 10 rows and 30 columns
      > 
      > ## check that the loaded ranks provide the
@@ -697,10 +697,10 @@ Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
 *   checking dependencies in R code ... NOTE
      ```
      ...
-     dev3.wynton.ucsf.edu:pid3814703.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
-     dev3.wynton.ucsf.edu:pid3814703: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid3814703.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid3814703.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1610420.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1610420: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid1610420.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid1610420.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      No OpenFabrics connection schemes reported that they were able to be
      used on a specific port.  As such, the openib BTL (OpenFabrics
@@ -711,9 +711,9 @@ Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
        Local port:           1
        CPCs attempted:       rdmacm, udcm
      --------------------------------------------------------------------------
-     dev3.wynton.ucsf.edu:pid3814703: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid3814703.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid3814703.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1610420: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid1610420.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid1610420.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
      unusual; your job may behave unpredictably (and/or abort) after this.
@@ -1004,9 +1004,9 @@ Run `revdepcheck::revdep_details(, "sdmTMB")` for more info
 *   checking tests ...
      ```
      ...
-         'test-waywiser.R:2:3', 'test-waywiser.R:41:3', 'test-waywiser.R:71:3',
-         'test-waywiser.R:95:3', 'test-without-spatial.R:2:3',
-         'test-zero-one-map.R:203:3'
+         'test-truncated-dists.R:130:3', 'test-utm-conversions.R:2:3',
+         'test-without-spatial.R:2:3', 'test-waywiser.R:2:3', 'test-waywiser.R:41:3',
+         'test-waywiser.R:71:3', 'test-waywiser.R:95:3', 'test-zero-one-map.R:203:3'
        • {sdmTMBextra} is not installed (1): 'test-rtmb-fields.R:240:3'
        
        ══ Failed tests ════════════════════════════════════════════════════════════════
@@ -1067,7 +1067,7 @@ Run `revdepcheck::revdep_details(, "Seqtometry")` for more info
        (/scratch/henrik/revdep/future/checks/Seqtometry/new/Seqtometry.Rcheck/00_pkg_src/Seqtometry/R/score.R:58)
      ```
 
-# shiny (1.16.0)
+# shiny (1.16.1)
 
 * GitHub: <https://github.com/rstudio/shiny>
 * Email: <mailto:carson@posit.co>
@@ -1101,7 +1101,7 @@ Run `revdepcheck::revdep_details(, "shiny")` for more info
        `expected`: "observe event <anonymous>"
        
        
-       [ FAIL 2 | WARN 0 | SKIP 44 | PASS 2843 ]
+       [ FAIL 2 | WARN 0 | SKIP 44 | PASS 2871 ]
        Error:
        ! Test failures.
        Execution halted

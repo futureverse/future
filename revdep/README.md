@@ -10,7 +10,7 @@
 |collate  |en_US.UTF-8                                                            |
 |ctype    |en_US.UTF-8                                                            |
 |tz       |America/Los_Angeles                                                    |
-|date     |2026-12-15                                                             |
+|date     |2026-12-16                                                             |
 |pandoc   |3.14 @ /wynton/home/cbi/shared/software/CBI/pandoc-3.14/bin/pandoc     |
 |quarto   |1.11.9 @ /wynton/home/cbi/shared/software/CBI/quarto-1.11.9/bin/quarto |
 
@@ -18,7 +18,7 @@
 
 |package    |old    |new         |Δ  |
 |:----------|:------|:-----------|:--|
-|future     |1.83.0 |1.83.0-9007 |*  |
+|future     |1.83.0 |1.83.0-9016 |*  |
 |codetools  |0.2-20 |0.2-20      |   |
 |globals    |0.20.0 |0.20.0      |   |
 |listenv    |1.1.0  |1.1.0       |   |
@@ -26,7 +26,7 @@
 
 # Revdeps
 
-## All (605)
+## All (606)
 
 |package                      |version      |error |warning |note |
 |:----------------------------|:------------|:-----|:-------|:----|
@@ -416,7 +416,7 @@
 |plumber                      |1.3.3        |      |        |     |
 |polarisR                     |0.1.4        |      |        |     |
 |polle                        |1.6.7        |      |        |     |
-|polykde                      |1.3.0        |-1    |        |     |
+|polykde                      |1.3.0        |      |        |     |
 |POMADE                       |0.2.1        |      |        |     |
 |portvine                     |1.0.3        |      |        |     |
 |powergrid                    |0.6.2        |      |        |     |
@@ -443,6 +443,7 @@
 |RAINBOWR                     |0.1.38       |      |        |     |
 |rangeMapper                  |2.0.3        |      |        |     |
 |rapidcodeR                   |0.1.1        |      |        |     |
+|rarefun                      |0.2.0        |      |        |     |
 |ravepipeline                 |0.2.0        |      |        |     |
 |rBiasCorrection              |0.3.6        |      |        |     |
 |RBPEqBind                    |1.0.0        |      |        |     |
@@ -510,7 +511,7 @@
 |SeuratObject                 |5.4.0        |      |        |     |
 |shapr                        |1.1.0        |      |        |     |
 |sharp                        |1.4.8        |      |        |     |
-|[shiny](problems.md#shiny)   |1.16.0       |1     |        |     |
+|[shiny](problems.md#shiny)   |1.16.1       |1     |        |     |
 |shinyCLT                     |0.9.4        |      |        |     |
 |shinyOAuth                   |0.9.1        |      |        |     |
 |shinyrecap                   |0.2.0        |      |        |     |
