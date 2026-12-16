@@ -18,6 +18,10 @@ futureSessionInfo <- function(test = TRUE, anonymize = TRUE) {
   message("*** Package versions")
   p <- c("future", "parallelly", "parallel", "globals", "listenv")
   v <- vapply(p, FUN = function(pkg) {
+    ## Suggested packages may not be installed or loaded
+    if (!isNamespaceLoaded(pkg)) {
+      if (!requireNamespace(pkg, quietly = TRUE)) return("<not installed>")
+    }
     as.character(get_namespace_version(pkg))
   }, FUN.VALUE = NA_character_)
   message(comma(sprintf("%s %s", p, v)))

@@ -21,7 +21,7 @@
 }
 
 
-#' @importFrom listenv get_variable parse_env_subset
+#' @importFrom listenv parse_env_subset
 futureAssignInternal <- function(target, expr, envir = parent.frame(), substitute = FALSE) {
   target <- parse_env_subset(target, envir = envir, substitute = substitute)
   assign.env <- target[["envir"]]
@@ -35,12 +35,12 @@ futureAssignInternal <- function(target, expr, envir = parent.frame(), substitut
       stop("Cannot future assign to more than one element")
     }
     if (target[["exists"]]) {
-      name <- get_variable(target[["envir"]], target[["idx"]], mustExist = TRUE, create = FALSE)
+      name <- listenv::get_variable(target[["envir"]], target[["idx"]], mustExist = TRUE, create = FALSE)
     } else {
       if (!is.na(name) && nzchar(name)) {
-        name <- get_variable(target[["envir"]], name, mustExist = FALSE, create = TRUE)
+        name <- listenv::get_variable(target[["envir"]], name, mustExist = FALSE, create = TRUE)
       } else if (all(is.finite(target[["idx"]]))) {
-        name <- get_variable(target[["envir"]], target[["idx"]], mustExist = FALSE, create = TRUE)
+        name <- listenv::get_variable(target[["envir"]], target[["idx"]], mustExist = FALSE, create = TRUE)
       } else if (all(is.na(target[["idx"]]))) {
         stop("subscript out of bounds")
       } else {
