@@ -97,10 +97,12 @@ jobs:
           if (nzchar(pver)) {
             remotes::install_github("futureverse/parallelly", ref = pver)
           }
+          ## FIXME: Use the CRAN versions when listenv (> 1.1.0) and
+          ## globals (> 0.20.0) have been released
+          remotes::install_github("futureverse/listenv", ref = "develop")
           gver <- Sys.getenv("R_GLOBALS_BRANCH")
-          if (nzchar(gver)) {
-            remotes::install_github("futureverse/globals", ref = gver)
-          }
+          if (!nzchar(gver)) gver <- "develop"
+          remotes::install_github("futureverse/globals", ref = gver)
           
         shell: Rscript {0}
 

@@ -41,6 +41,26 @@ if (requireNamespace("listenv", quietly = TRUE)) {
         stopifnot(inherits(v, "error"))
       }
     } ## for (attach in ...)
+
+    ## Export a listenv object as a global and use its S3 methods on the worker
+    ## (requires 'listenv' namespace to be loaded on the worker even when
+    ## 'future' does not import 'listenv' and 'listenv' is not attached)
+    if ("package:listenv" %in% search()) detach(package:listenv)
+    x <- listenv::listenv(a = 10L, b = 20L)
+    f <- future({
+      list(
+        loaded = isNamespaceLoaded("listenv"),
+        elem1 = x[[1]],
+        len = length(x)
+      )
+    })
+    res <- value(f)
+    print(res)
+    stopifnot(
+      isTRUE(res[["loaded"]]),
+      identical(res[["elem1"]], 10L),
+      identical(res[["len"]], 2L)
+    )
   
     message(sprintf("- Strategy: %s ... DONE", strategy))
   }
