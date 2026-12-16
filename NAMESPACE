@@ -228,7 +228,6 @@ importFrom(graphics,
   par,
   plot
 )
-importFrom(listenv,parse_env_subset)
 importFrom(parallel,
   clusterCall,
   clusterEvalQ,

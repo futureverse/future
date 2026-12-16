@@ -99,6 +99,7 @@ Collate:
     'utils-marshalling.R'
     'utils-objectSize.R'
     'utils-options.R'
+    'utils-parse_env_subset.R'
     'utils-prune_pkg_code.R'
     'utils-registerClusterTypes.R'
     'utils-rng_utils.R'

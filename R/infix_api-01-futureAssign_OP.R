@@ -21,7 +21,6 @@
 }
 
 
-#' @importFrom listenv parse_env_subset
 futureAssignInternal <- function(target, expr, envir = parent.frame(), substitute = FALSE) {
   target <- parse_env_subset(target, envir = envir, substitute = substitute)
   assign.env <- target[["envir"]]

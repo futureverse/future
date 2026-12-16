@@ -22,7 +22,6 @@
 #' @example incl/futureOf.R
 #'
 #' @export
-#' @importFrom listenv parse_env_subset
 futureOf <- function(var = NULL, envir = parent.frame(), mustExist = TRUE, default = NA, drop = FALSE) {
   ## Argument 'expr':
   expr <- substitute(var)
