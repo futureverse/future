@@ -3,7 +3,6 @@
 #' @tags sequential multisession multicore
 
 library(future)
-library(listenv)
 
 oopts <- c(oopts, options(
   future.debug = FALSE,
@@ -85,47 +84,49 @@ for (cores in 1:availCores) {
       }
 
 
-      res <- listenv()
-      a <- 1
-      for (ii in 1:3) {
-        res[[ii]] %<-% {
-          b <- a * ii
-          a <- 0
-          b
+      if (requireNamespace("listenv", quietly = TRUE)) {
+        res <- listenv::listenv()
+        a <- 1
+        for (ii in 1:3) {
+          res[[ii]] %<-% {
+            b <- a * ii
+            a <- 0
+            b
+          }
         }
-      }
-      rm(list = "a")
+        rm(list = "a")
 
-      res <- try(unlist(res), silent = TRUE)
-      if (method == "conservative" && strategy %in% c("multisession", "cluster")) {
-        str(list(res = res))
-        stopifnot(inherits(res, "try-error"))
-      } else {
-        print(res)
-        stopifnot(all(res == 1:3))
-      }
+        res <- try(unlist(res), silent = TRUE)
+        if (method == "conservative" && strategy %in% c("multisession", "cluster")) {
+          str(list(res = res))
+          stopifnot(inherits(res, "try-error"))
+        } else {
+          print(res)
+          stopifnot(all(res == 1:3))
+        }
 
 
-      ## Same with forced lazy evaluation
-      res <- listenv()
-      a <- 1
-      for (ii in 1:3) {
-        res[[ii]] %<-% {
-          b <- a * ii
-          a <- 0
-          b
-        } %lazy% TRUE
-      }
-      rm(list = "a")
+        ## Same with forced lazy evaluation
+        res <- listenv::listenv()
+        a <- 1
+        for (ii in 1:3) {
+          res[[ii]] %<-% {
+            b <- a * ii
+            a <- 0
+            b
+          } %lazy% TRUE
+        }
+        rm(list = "a")
 
-      res <- try(unlist(res), silent = TRUE)
-      if (method == "conservative") {
-        str(list(res = res))
-        stopifnot(inherits(res, "try-error"))
-      } else {
-        print(res)
-        stopifnot(all(res == 1:3))
-      }
+        res <- try(unlist(res), silent = TRUE)
+        if (method == "conservative") {
+          str(list(res = res))
+          stopifnot(inherits(res, "try-error"))
+        } else {
+          print(res)
+          stopifnot(all(res == 1:3))
+        }
+      } ## if (requireNamespace("listenv", quietly = TRUE))
 
 
       ## Assert that `a` is resolved and turned into a constant future

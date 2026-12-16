@@ -3,7 +3,6 @@
 #' @tags sequential multisession multicore
 
 library(future)
-library(listenv)
 
 dims <- list(
   NULL,
@@ -20,7 +19,9 @@ for (cores in 1:availCores) {
   message(sprintf("Testing with %d cores ...", cores))
   options(mc.cores = cores)
 
-  for (type in c("list", "environment", "listenv")) {
+  types <- c("list", "environment")
+  if (requireNamespace("listenv", quietly = TRUE)) types <- c(types, "listenv")
+  for (type in types) {
     message(sprintf("Type of object: %s", type))
 
     for (strategy in supportedStrategies(cores)) {
@@ -37,7 +38,7 @@ for (cores in 1:availCores) {
         if (type == "list") {
           x <- list()
         } else if (type == "listenv") {
-          x <- listenv()
+          x <- listenv::listenv()
         } else if (type == "environment") {
           x <- new.env()
         }

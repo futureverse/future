@@ -1,10 +1,8 @@
 #' @tags globals
 #' @tags local
-#' @tags listenv
 #' @tags sequential multisession multicore
 
 library(future)
-library(listenv)
 oopts <- c(oopts, options(
   future.debug = FALSE
 ))

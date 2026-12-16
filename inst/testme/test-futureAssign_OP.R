@@ -36,22 +36,24 @@ for (cores in 1:availCores) {
     stopifnot(inherits(res, "error"))
 
 
-    y <- listenv::listenv()
-    for (ii in 1:3) {
-      y[[ii]] %<-% {
-        if (ii %% 2 == 0) stop("Woops!")
-        ii
+    if (requireNamespace("listenv", quietly = TRUE)) {
+      y <- listenv::listenv()
+      for (ii in 1:3) {
+        y[[ii]] %<-% {
+          if (ii %% 2 == 0) stop("Woops!")
+          ii
+        }
       }
-    }
-    res <- tryCatch(as.list(y), error = identity)
-    stopifnot(inherits(res, "error"))
-    z <- y[c(1, 3)]
-    z <- unlist(z)
-    stopifnot(all(z == c(1, 3)))
-    res <- tryCatch(y[[2]], error = identity)
-    stopifnot(inherits(res, "error"))
-    res <- tryCatch(y[1:2], error = identity)
-    stopifnot(inherits(res, "error"))
+      res <- tryCatch(as.list(y), error = identity)
+      stopifnot(inherits(res, "error"))
+      z <- y[c(1, 3)]
+      z <- unlist(z)
+      stopifnot(all(z == c(1, 3)))
+      res <- tryCatch(y[[2]], error = identity)
+      stopifnot(inherits(res, "error"))
+      res <- tryCatch(y[1:2], error = identity)
+      stopifnot(inherits(res, "error"))
+    } ## if (requireNamespace("listenv", quietly = TRUE))
 
 
     message("** Future evaluation with a poor-man's \"progress bar\"")

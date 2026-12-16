@@ -352,9 +352,6 @@ subset_env <- function(x, idxs = NULL) {
     ## names(x) is only supported in R (>= 3.2.0)
     names <- ls(envir = x, all.names = TRUE)
 
-    ## Sanity check (because nx == 0 returns early above)
-    stop_if_not(length(names) > 0)
-
     if (length(idxs) > 1L) idxs <- unique(idxs)
 
     idxs <- as.character(idxs)
@@ -540,8 +537,9 @@ subset_listenv <- function(x, idxs = NULL) {
     } else {
       names <- names(x)
       
-      ## Sanity check (because nx == 0 returns early above)
-      stop_if_not(length(names) > 0)
+      if (length(names) == 0L) {
+        stop("Named subsetting not possible. Elements are not named")
+      }
 
       idxs <- as.character(idxs)
       unknown <- idxs[!is.element(idxs, names)]

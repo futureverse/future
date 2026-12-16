@@ -1,5 +1,5 @@
 Package: future
-Version: 1.83.0-9007
+Version: 1.83.0-9012
 Title: Unified Parallel and Distributed Processing in R for Everyone
 Depends:
     R (>= 3.2.0)
@@ -99,6 +99,7 @@ Collate:
     'utils-marshalling.R'
     'utils-objectSize.R'
     'utils-options.R'
+    'utils-parse_env_subset.R'
     'utils-prune_pkg_code.R'
     'utils-registerClusterTypes.R'
     'utils-rng_utils.R'

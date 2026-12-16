@@ -3,7 +3,6 @@
 #' @tags sequential multisession multicore
 
 library(future)
-library(listenv)
 options(future.debug = FALSE)
 
 ## https://stat.ethz.ch/pipermail/r-devel/2025-March/083892.html
@@ -39,12 +38,14 @@ for (strategy in strategies) {
   truth <- list(a = 1, b = 42L)
 
 
-  for (container in c("list", "listenv", "environment")) {
+  containers <- c("list", "environment")
+  if (requireNamespace("listenv", quietly = TRUE)) containers <- c(containers, "listenv")
+  for (container in containers) {
     message(sprintf("  Container %s ...", container))
     
     coerce <- switch(container,
              list = as.list,
-          listenv = as.listenv,
+          listenv = listenv::as.listenv,
       environment = as.environment
     )
     equals <- switch(container,

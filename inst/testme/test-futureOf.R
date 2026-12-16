@@ -1,9 +1,8 @@
 #' @tags futureOf
-#' @tags listenv environment
+#' @tags environment
 #' @tags sequential
 
 library(future)
-library(listenv)
 
 message("*** futureOf() ...")
 

@@ -5,7 +5,6 @@
 options(future.debug = FALSE)
 
 library(future)
-library(listenv)
 
 message("*** rng ...")
 
@@ -131,7 +130,10 @@ for (cores in 1:availCores) {
 
     plan(strategy)
 
-    for (what in c("future", "%<-%")) {
+    whats <- "future"
+    ## Future assignments to an element of a list environment
+    if (requireNamespace("listenv", quietly = TRUE)) whats <- c(whats, "%<-%")
+    for (what in whats) {
       .GlobalEnv$.Random.seed <- seed0
 
       ## Fixed random seed

@@ -1,10 +1,8 @@
 #' @tags nested-futures
-#' @tags listenv
 #' @tags detritus-files
 #' @tags sequential multisession multicore
 
 library(future)
-library(listenv)
 options(future.debug = FALSE)
 
 ## WORKAROUND: R CMD check --as-cran on Windows will report
