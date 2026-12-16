@@ -19,11 +19,11 @@ stopifnot(grepl("some message", conditionMessage(c1), fixed = TRUE))
 e1 <- FutureCanceledError("canceled")
 stopifnot(identical(attr(class(e1), "package", exact = TRUE), "future"))
 
-## Pre-existing 'package' attribute is preserved after "future"
+## Pre-existing 'package' attribute is replaced by "future" (must be length 1 for methods::show())
 base_pkg_cond <- structure(list(message = "ext", call = NULL),
                            class = structure(c("extCondition", "condition"), package = "otherpkg"))
 c_ext <- FutureCondition(base_pkg_cond)
-stopifnot(identical(attr(class(c_ext), "package", exact = TRUE), c("future", "otherpkg")))
+stopifnot(identical(attr(class(c_ext), "package", exact = TRUE), "future"))
 
 ## An existing condition keeps its own classes
 base_cond <- simpleWarning("wrapped message")

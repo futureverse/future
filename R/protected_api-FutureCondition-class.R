@@ -64,11 +64,9 @@ FutureCondition <- function(message, call = NULL, by = session_uuid(), when = NU
   }
   
   ## Create a condition object
-  pkgs <- attr(class, "package", exact = TRUE)
-  pkgs <- unique(c(.packageName, if (is.character(pkgs)) pkgs))
   class <- c("FutureCondition", class)
   class <- class[!duplicated(class, fromLast = TRUE)]
-  attr(class, "package") <- pkgs
+  attr(class, "package") <- .packageName
   structure(list(message = message, call = call), 
             class = class,
             by = by, when = when,
