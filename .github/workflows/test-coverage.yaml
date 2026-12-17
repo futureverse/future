@@ -27,16 +27,12 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::covr, any::remotes, any::xml2
+          extra-packages: any::covr, any::xml2
           needs: coverage
 
       - name: Install itself
         run: |
           install.packages(".", repos = NULL, type = "source")
-          ## FIXME: Use the CRAN versions when listenv (> 1.1.0) and
-          ## globals (> 0.20.0) have been released
-          remotes::install_github("futureverse/listenv", ref = "develop")
-          remotes::install_github("futureverse/globals", ref = "develop")
         shell: Rscript {0}
 
       - name: Test coverage
