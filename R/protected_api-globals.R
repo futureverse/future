@@ -133,7 +133,9 @@ getGlobalsAndPackages <- function(expr, envir = parent.frame(), tweak = tweakExp
         unlist = TRUE,
         ## Passed to globals::globalsByName()
         mustExist = mustExist,
-        recursive = TRUE
+        recursive = TRUE,
+        ## Do not search for these globals
+        ignore = ignore
       )
       
       if (debug) mdebugf("globals found: [%d] %s", length(globals), commaq(names(globals)))
@@ -144,13 +146,18 @@ getGlobalsAndPackages <- function(expr, envir = parent.frame(), tweak = tweakExp
     }
   } else if (is.character(globals)) {
     if (debug) mdebug_push("Retrieving globals ...")
+    ## Drop 'ignore' globals before they are looked up
+    globals <- globals[!globals %in% ignore]
     globals <- globalsByName(globals, envir = envir, mustExist = mustExist)
     if (debug) mdebugf("globals retrieved: [%d] %s", length(globals), commaq(names(globals)))
     if (debug) mdebug_pop()
-  } else if (inherits(globals, "Globals")) {
-    if (debug) mdebugf("globals passed as-is: [%d] %s", length(globals), commaq(names(globals)))
   } else if (is.list(globals)) {
-    if (debug) mdebugf("globals passed as-list: [%d] %s", length(globals), commaq(names(globals)))
+    ## A named list or a Globals object
+    if (debug) mdebugf("globals passed as-is: [%d] %s", length(globals), commaq(names(globals)))
+    if (any(ignore %in% names(globals))) {
+      globals <- as.FutureGlobals(globals)
+      globals <- globals[setdiff(names(globals), ignore)]
+    }
   } else {
     stopf("Argument 'globals' must be either a logical scalar or a character vector: %s", mode(globals))
   }
@@ -158,14 +165,6 @@ getGlobalsAndPackages <- function(expr, envir = parent.frame(), tweak = tweakExp
   ## Make sure to preserve 'resolved' attribute
   globals <- as.FutureGlobals(globals)
   stop_if_not(inherits(globals, "FutureGlobals"))
-
-  ## Drop 'ignore' globals?
-  ## FIXME: This should really be implemented in globals::globalsOf()
-  if (!is.null(ignore)) {
-    if (any(ignore %in% names(globals))) {
-      globals <- globals[setdiff(names(globals), ignore)]
-    }
-  }
 
   ## Append 'add' globals?
   if (inherits(add, "FutureGlobals")) {

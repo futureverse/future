@@ -1,5 +1,12 @@
 # Version (development version)
 
+## Significant Changes
+
+ * Globals listed in attribute `ignore`, e.g.
+   `globals = structure(TRUE, ignore = "f")`, are no longer searched for.
+   As a consequence, globals used only by an ignored function are no
+   longer collected.
+
 ## New Features
 
  * `Future`, `FutureBackend`, `FutureCluster`, `FutureNode`,
