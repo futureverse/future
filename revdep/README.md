@@ -10,7 +10,7 @@
 |collate  |en_US.UTF-8                                                            |
 |ctype    |en_US.UTF-8                                                            |
 |tz       |America/Los_Angeles                                                    |
-|date     |2026-12-16                                                             |
+|date     |2026-12-18                                                             |
 |pandoc   |3.14 @ /wynton/home/cbi/shared/software/CBI/pandoc-3.14/bin/pandoc     |
 |quarto   |1.11.9 @ /wynton/home/cbi/shared/software/CBI/quarto-1.11.9/bin/quarto |
 
@@ -20,19 +20,20 @@
 |:----------|:------|:-----------|:--|
 |future     |1.83.0 |1.83.0-9016 |*  |
 |codetools  |0.2-20 |0.2-20      |   |
-|globals    |0.20.0 |0.20.0      |   |
+|globals    |0.20.0 |0.21.0      |*  |
 |listenv    |1.1.0  |1.1.0       |   |
 |parallelly |1.50.0 |1.50.0      |   |
 
 # Revdeps
 
-## All (606)
+## All (610)
 
 |package                      |version      |error |warning |note |
 |:----------------------------|:------------|:-----|:-------|:----|
 |ACEP                         |0.1.2        |      |        |     |
 |ackwards                     |0.3.0        |      |        |     |
 |actuary                      |0.1.2        |      |        |     |
+|adrftools                    |0.2.0        |      |        |     |
 |AgePopDenom                  |1.2.3        |      |        |     |
 |aifeducation                 |1.1.6        |      |        |     |
 |AIscreenR                    |0.5.1        |      |        |     |
@@ -76,6 +77,7 @@
 |bivarhr                      |0.1.6        |      |        |     |
 |bkmrhat                      |1.1.7        |      |        |     |
 |blavaan                      |0.6-1        |      |        |     |
+|blvim                        |0.2.0        |      |        |     |
 |bmetapred                    |0.1.0        |      |        |     |
 |brapiR2                      |0.2.2        |      |        |     |
 |brms                         |2.24.1       |      |        |     |
@@ -153,6 +155,7 @@
 |drake                        |7.13.11      |      |        |     |
 |DRPT                         |1.1          |      |        |     |
 |DT                           |0.34.0       |      |        |     |
+|DynForest                    |1.3.0        |      |        |     |
 |easyalluvial                 |0.4.1        |      |        |     |
 |eatRep                       |0.15.3       |      |        |     |
 |ecic                         |0.0.4        |      |        |     |
@@ -225,7 +228,7 @@
 |GeometricMorphometricsMix    |0.6.1.3      |      |        |     |
 |GeoModels                    |2.3.0        |      |        |     |
 |geomorphR                    |0.2.1        |      |        |     |
-|GetBCBData                   |0.9.5        |      |        |     |
+|GetBCBData                   |0.9.6        |      |        |     |
 |ggchangepoint                |0.8.0        |      |        |     |
 |gllvmTMB                     |0.9.1        |      |        |     |
 |gloBFPr                      |2.0.0        |      |        |     |
@@ -242,9 +245,9 @@
 |greta                        |0.6.0        |      |        |     |
 |gsDesignNB                   |1.0.0        |      |        |     |
 |gsDesignTune                 |0.1.0        |      |        |     |
-|GSEAlens                     |1.0.0        |      |        |     |
+|[GSEAlens](problems.md#gsealens)|1.0.0        |      |1       |     |
 |gstat                        |2.1-7        |      |        |     |
-|[GSVA](problems.md#gsva)     |3.0.9        |2     |        |     |
+|[GSVA](problems.md#gsva)     |3.0.10       |2     |        |     |
 |gtfs2emis                    |0.2.0        |      |        |     |
 |GWPR.light                   |1.0.0        |      |        |     |
 |gWQS                         |3.0.5        |      |        |     |
@@ -306,6 +309,7 @@
 |latentcor                    |2.0.2        |      |        |     |
 |lava                         |1.11         |      |        |     |
 |lavaangui                    |0.4.0        |      |        |     |
+|[lavDiag](problems.md#lavdiag)|0.2.0        |1     |        |     |
 |ldmppr                       |1.1.3        |      |        |     |
 |lemna                        |1.0.2        |      |        |     |
 |lgr                          |0.5.2        |      |        |     |
@@ -479,7 +483,7 @@
 |S3VS                         |1.1          |      |        |     |
 |saeczi                       |0.2.0        |      |        |     |
 |sampcompR                    |0.3.3        |      |        |     |
-|[sapfluxnetr](problems.md#sapfluxnetr)|0.1.5        |2     |        |     |
+|sapfluxnetr                  |0.1.6        |      |        |     |
 |sasctl                       |0.9.0        |      |        |     |
 |[SCArray.sat](problems.md#scarraysat)|1.14.0       |      |        |1    |
 |scDiffCom                    |1.2.0        |      |        |     |
@@ -574,7 +578,7 @@
 |telegramR                    |0.0.2        |      |        |     |
 |templr                       |0.2-4        |      |        |     |
 |tenm                         |0.5.1        |      |        |     |
-|terra                        |1.9-62       |      |        |     |
+|terra                        |1.9-67       |      |        |     |
 |TesiproV                     |1.0.1        |      |        |     |
 |text                         |1.9          |      |        |     |
 |tglkmeans                    |0.6.1        |      |        |     |
@@ -586,7 +590,7 @@
 |tidySEM                      |0.3.0        |      |        |     |
 |tipmap                       |1.0.1        |      |        |     |
 |Tivy                         |0.1.1        |      |        |     |
-|TKCat                        |1.3.0        |      |        |     |
+|TKCat                        |1.5.3        |      |        |     |
 |toolero                      |0.4.0        |      |        |     |
 |topolow                      |2.1.0        |      |        |     |
 |tramvs                       |0.0-10       |      |        |     |
@@ -609,7 +613,7 @@
 |vecmatch                     |1.4.1        |      |        |     |
 |vennabers                    |1.0.0        |      |        |     |
 |VIM                          |7.5.1        |      |        |     |
-|vital                        |2.1.1        |      |        |     |
+|vital                        |3.0.0        |      |        |     |
 |[vmeasur](problems.md#vmeasur)|0.1.4        |      |1       |     |
 |WARDEN                       |2.0.6        |      |        |     |
 |wcswatin                     |0.2.0        |      |        |     |
@@ -628,7 +632,7 @@
 |wqspt                        |1.0.2        |      |        |     |
 |wru                          |3.1.0        |      |        |     |
 |xegaPopulation               |1.0.0.16     |      |        |     |
-|xiacf                        |0.6.5        |      |        |     |
+|xiacf                        |0.6.6        |      |        |     |
 |xmlrectr                     |0.1.0        |      |        |     |
 |xpect                        |1.2          |      |        |     |
 |xplainfi                     |1.2.0        |      |        |     |
