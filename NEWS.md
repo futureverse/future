@@ -18,6 +18,9 @@
 
 ## Bug Fixes
 
+ * Missing arguments can now be forwarded in a future expression without
+   being retrieved as ordinary global objects (#756).
+
  * `value()` on an environment with future assignments (`%<-%`) forced
    the futures one by one. If one of them failed, the other, still
    running futures were therefore not canceled, as is done for lists.
