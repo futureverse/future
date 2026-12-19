@@ -1,7 +1,10 @@
 #' @tags value futures sequential listenv
 
 library(future)
-library(listenv)
+
+## Debug output is costly, especially on MS Windows. It is tested
+## explicitly in the 'with debug output' section below
+options(future.debug = FALSE)
 
 plan(sequential)
 
@@ -64,6 +67,28 @@ stopifnot(length(value(list())) == 0L)
 message("*** value() - 'reduce' with 'inorder' ... DONE")
 
 
+message("*** value() - 'signal' and 'stdout' with 'inorder = FALSE' ...")
+
+## 'signal = FALSE' should be honored also when 'inorder = FALSE',
+## i.e. errors should be returned as-is rather than being signaled
+fs <- list(future(stop("boom")))
+res <- value(fs, signal = FALSE, inorder = FALSE)
+stopifnot(inherits(res[[1]], "error"))
+
+## ... and 'signal = TRUE' (the default) should still signal the error
+fs <- list(future(stop("boom")))
+res <- tryCatch(value(fs, signal = TRUE, inorder = FALSE), error = identity)
+stopifnot(inherits(res, "error"))
+
+## 'stdout = FALSE' should be honored also when 'inorder = FALSE',
+## i.e. standard output should not be relayed
+fs <- list(future(cat("this should not be relayed\n")))
+stdout <- utils::capture.output(res <- value(fs, stdout = FALSE, inorder = FALSE))
+stopifnot(!any(grepl("this should not be relayed", stdout, fixed = TRUE)))
+
+message("*** value() - 'signal' and 'stdout' with 'inorder = FALSE' ... DONE")
+
+
 message("*** value() - 'idxs' subsetting ...")
 
 ## Numeric indices
@@ -89,29 +114,31 @@ stopifnot(inherits(res, "error"))
 ## An empty set of indices selects nothing
 stopifnot(length(value(mkfutures(), idxs = integer(0))) == 0L)
 
-## The same subsetting works for 'listenv' objects
-mklistenv <- function() {
-  x <- listenv()
-  x$a <- future(10L)
-  x$b <- future(20L)
-  x$c <- future(30L)
-  x
-}
+if (requireNamespace("listenv", quietly = TRUE)) {
+  ## The same subsetting works for 'listenv' objects
+  mklistenv <- function() {
+    x <- listenv::listenv()
+    x$a <- future(10L)
+    x$b <- future(20L)
+    x$c <- future(30L)
+    x
+  }
 
-stopifnot(identical(unname(unlist(value(mklistenv(), idxs = c(1L, 3L)))),
-                    c(10L, 30L)))
-stopifnot(identical(unname(unlist(value(mklistenv(), idxs = c("a", "c")))),
-                    c(10L, 30L)))
+  stopifnot(identical(unname(unlist(value(mklistenv(), idxs = c(1L, 3L)))),
+                      c(10L, 30L)))
+  stopifnot(identical(unname(unlist(value(mklistenv(), idxs = c("a", "c")))),
+                      c(10L, 30L)))
 
-## ... including the boundary cases
-stopifnot(length(value(mklistenv(), idxs = integer(0))) == 0L)
+  ## ... including the boundary cases
+  stopifnot(length(value(mklistenv(), idxs = integer(0))) == 0L)
 
-res <- tryCatch(value(mklistenv(), idxs = 99L), error = identity)
-print(res)
-stopifnot(inherits(res, "error"), grepl("out of range", conditionMessage(res)))
+  res <- tryCatch(value(mklistenv(), idxs = 99L), error = identity)
+  print(res)
+  stopifnot(inherits(res, "error"), grepl("out of range", conditionMessage(res)))
 
-## Without 'idxs' a listenv works too
-stopifnot(identical(unname(unlist(value(mklistenv()))), c(10L, 20L, 30L)))
+  ## Without 'idxs' a listenv works too
+  stopifnot(identical(unname(unlist(value(mklistenv()))), c(10L, 20L, 30L)))
+} ## if (requireNamespace("listenv", quietly = TRUE))
 
 message("*** value() - 'idxs' subsetting ... DONE")
 
@@ -137,6 +164,33 @@ message("*** value() - 'recursive' ...")
 stopifnot(length(value(mkfutures(), recursive = FALSE)) == 4L)
 stopifnot(length(value(mkfutures(), recursive = TRUE)) == 4L)
 stopifnot(length(value(mkfutures(), recursive = 0)) == 4L)
+
+## 'recursive = TRUE' does not double-relay stdout/conditions and works with drop = TRUE
+local({
+  oopts <- options(future.debug = FALSE)
+  on.exit(options(oopts))
+  msgs <- character(0L)
+  out <- capture.output({
+    withCallingHandlers({
+      v <- value(list(future({ cat("HELLO\n"); message("MSG"); 42L })), recursive = TRUE)
+    }, message = function(m) {
+      msgs <<- c(msgs, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    })
+  })
+  stopifnot(
+    identical(v, list(42L)),
+    identical(out, "HELLO"),
+    identical(msgs, "MSG\n")
+  )
+})
+v_drop <- value(list(future(42L)), recursive = TRUE, drop = TRUE)
+stopifnot(identical(v_drop, list(42L)))
+
+## 'recursive = TRUE' resolves nested futures inside non-future list elements
+f_inner <- future(99L, lazy = TRUE)
+v_nested <- value(list(list(f_inner)), recursive = TRUE)
+stopifnot(resolved(f_inner), identical(value(v_nested[[1]][[1]]), 99L))
 
 message("*** value() - 'recursive' ... DONE")
 

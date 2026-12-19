@@ -233,12 +233,7 @@ Future <- function(expr = NULL, envir = parent.frame(), substitute = TRUE, stdou
   ## Additional named arguments
   for (key in args_names) core[[key]] <- args[[key]]
 
-  ## Backward compatibility: drop field 'envir' in future (>= 1.69.0)
-  if (getOption("future.Future.envir.keep", FALSE)) {
-    core[["envir"]] <- envir
-  }
-  
-  structure(core, class = c("Future", class(core)))
+  prepend_class(core, "Future")
 }
 
 
@@ -548,6 +543,10 @@ assertOwner <- local({
 
 #' Run a future
 #'
+#' @usage
+#' run(future, ...)
+#' \method{run}{Future}(future, ...)
+#'
 #' @param future A \link{Future}.
 #' @param \ldots Not used.
 #'
@@ -567,9 +566,9 @@ assertOwner <- local({
 run.Future <- function(future, ...) {
   debug <- isTRUE(getOption("future.debug"))
   if (debug) {
-    mdebugf_push("run() for %s (%s) ...", sQuote(class(future)[1]), sQuoteLabel(future))
+    depth <- mdebugf_push("run() for %s (%s) ...", sQuote(class(future)[1]), sQuoteLabel(future))
     mdebug("state: ", sQuote(future[["state"]]))
-    on.exit(mdebugf_pop())
+    on.exit(mdebugf_pop(depth = depth))
   }
 
   if (future[["state"]] != "created") {
@@ -581,7 +580,7 @@ run.Future <- function(future, ...) {
   ## Be conservative for now; don't allow lazy futures created in another R
   ## session to be launched. This will hopefully change later, but we won't
   ## open this door until we understand the ramifications. /HB 2020-12-21
-  if (isTRUE(getOption("future.lazy.assertOwner"))) {
+  if (isTRUE(getOption("future.lazy.assertOwner", TRUE))) {
     assertOwner(future)
   }
 
@@ -602,7 +601,11 @@ run.Future <- function(future, ...) {
     stop_if_not(inherits(future, "Future"))
     
     ## Coerce to target Future class
-    class(future) <- backend[["futureClasses"]]
+    future_classes <- backend[["futureClasses"]]
+    pkg <- attr(future_classes, "package", exact = TRUE)
+    if (is.null(pkg)) pkg <- .packageName
+    attr(future_classes, "package") <- pkg
+    class(future) <- future_classes
 
     ## Add future settings with defaults from the backend
     for (name in c("earlySignal", "gc")) {
@@ -617,10 +620,14 @@ run.Future <- function(future, ...) {
     future2 <- tryCatch({
       launchFuture(backend, future = future)
     }, FutureError = function(ex) {
-      future[["state"]] <- "failed"
+      if (future[["state"]] != "finished") future[["state"]] <- "failed"
       ## Known error caught by the future backend
       stop(ex)
     }, error = function(ex) {
+      ## Early-signaled runtime error from an already-finished future
+      if (future[["state"]] == "finished") {
+        stop(ex)
+      }
       ## Unexpected error
       msg <- conditionMessage(ex)
       label <- sQuoteLabel(future)

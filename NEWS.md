@@ -1,5 +1,445 @@
 # Version (development version)
 
+## Significant Changes
+
+ * Globals listed in attribute `ignore`, e.g.
+   `globals = structure(TRUE, ignore = "f")`, are no longer searched for.
+   As a consequence, globals used only by an ignored function are no
+   longer collected.
+
+## New Features
+
+ * `Future`, `FutureBackend`, `FutureCluster`, `FutureNode`,
+   `FutureGlobals`, `FutureResult`, `FutureCondition` (and subclasses),
+   `FutureJournal`, `FutureJournalList`, `FutureJournalSummary`,
+   `sessionDetails`, and `Mandelbrot` objects now have attribute
+   `package = "future"` set on their `class` attribute, following the
+   same convention as S4 classes (`methods::packageSlot(class(x))`).
+
+## Bug Fixes
+
+ * Missing arguments can now be forwarded in a future expression without
+   being retrieved as ordinary global objects (#756).
+
+ * `value()` on an environment with future assignments (`%<-%`) forced
+   the futures one by one. If one of them failed, the other, still
+   running futures were therefore not canceled, as is done for lists.
+   Now `value()` on an environment behaves like `value()` on a list of
+   futures.
+
+ * `all.equal()` for `future` strategies used internally by `plan()`
+   could trigger a `node stack overflow` error due to a bug in
+   `base::all.equal.function()` in R (>= 4.1.0 && <= 4.5.3).
+
+ * `result()` on a canceled cluster future (e.g. `multisession` or
+   `cluster`) whose worker still produced a `FutureResult` (e.g.
+   `cancel(f, interrupt = FALSE)` or after already collecting the
+   result) returned the `FutureResult` instead of signaling a
+   `FutureCanceledError`.
+
+ * `sequential` and `multicore` futures still relayed
+   `immediateCondition`s live even when immediate relaying was disabled
+   via `conditions = structure(..., immediateConditionClasses = character(0L))`.
+
+## Deprecated and Defunct
+
+ * Argument `earlySignal` of `future()`, `futureAssign()`,
+   `futureCall()`, `plan()`, and `tweak()` is now ignored with a
+   deprecation warning.
+
+
+# Version 1.83.0 [2026-12-04]
+
+## New Features
+
+ * Long future errors and warnings outputted by R's default error and
+   warning handlers are now truncated at R's maximum 8170, instead of
+   `getOption("warning.length")`, characters. Previously, valuable
+   information could be dropped from long error messages.
+
+ * Printing a future backend now lists its arguments under a single
+   `Arguments:` entry, instead of one `Argument ...` entry per
+   argument.
+
+## Performance
+
+ * Cluster-based futures (e.g. `multisession`) no longer make a
+   separate, blocking round-trip to the worker to erase its global
+   environment before each future is launched. Instead, the global
+   environment is erased on the parallel worker right before and after
+   the future has been evaluated.
+
+ * `plan(cluster)` no longer calls `gc()` on the parallel worker after
+   each future, which was a regression since **future** 1.76.0.
+
+## Documentation
+
+ * Document that `%<-%` on a list environment ('listenv') can only
+   assign to a single element, and that assigning to multiple elements,
+   e.g. `x[1, ] %<-% 1:2`, is not supported.
+
+ * Add **hdf5r** and **rhdf5** to the 'Non-Exportable Objects'
+   vignette.
+
+## Bug Fixes
+
+ * If `plan()` fails to initiate the new backend, it did not reset to
+   the default `sequential` plan.
+
+ * Option `future.plan.disallow` was bypassed when a disallowed
+   strategy was tweaked, e.g. `plan(multisession, workers = 2)` with
+   `options(future.plan.disallow = "multisession")`.
+
+ * `tweak()`, and therefore `plan()`, ignored the `tweakable` and
+   `untweakable` attributes of a future strategy if its package was
+   not attached. For example,
+   `plan(future.batchtools::batchtools_custom, cluster.functions = cf)`
+   would produce a warning on "Detected 1 unknown future arguments:
+   'cluster.functions'", unless **future.batchtools** was attached.
+
+ * Tweaking a future strategy argument to `NULL` (e.g.
+   `plan(multisession, rscript_libs = NULL)`) was silently dropped by
+   `makeFutureBackend()`.
+
+ * `plan(cluster)` defaulted to `gc = TRUE` (instead of `gc = FALSE`),
+   causing `gc()` to be called on the parallel worker for every
+   future. This regression was introduced in **future** 1.76.0
+   (2026-09-23).
+
+ * `with(plan(...), expr, envir = env)` evaluated `expr` in the
+   caller's frame instead of `env`, and double-evaluated quoted
+   expressions.
+
+ * Printing `plan()` for backends without a `workers` argument, e.g.
+   `sequential`, would report a non-existing `workers = "<NULL>"`
+   argument. Also, simplified `workers` values, e.g.
+   `workers = <Socket cluster with ...>`, are no longer displayed as
+   quoted strings.
+
+ * `print()` for `ClusterFutureBackend` with `validate = TRUE` failed
+   with an error when it could not be determined whether a cluster
+   worker was alive (`isNodeAlive()` returning `NA`).
+
+ * `getGlobalsAndPackages()` could falsely drop an unexported package
+   object from `globals` if another attached package further down the
+   search path exported a symbol with the same name.
+
+ * `validateFutureGlobals()` for `FutureBackend` failed with
+   `argument is of length zero` when `maxSizeOfObjects` was finite and
+   `globals` lacked a `"total_size"` attribute.
+
+ * Captured conditions were not muffled during evaluation when
+   `immediateConditionClasses` was empty.
+
+ * `evalFuture()` could silently abort a future and return `NULL`
+   when two or more `immediateConditionHandlers` were registered and a
+   condition did not match the first handler.
+
+ * `evalFuture()` silently ignored `interrupt` conditions and returned
+   `value = NULL` when `conditions` did not include `"interrupt"` or
+   `"condition"`.
+
+ * A future that produced a run-time error, or was interrupted, when
+   R option `future.connections.onMisuse` was set to `"ignore"`, would
+   fail with a `FutureLaunchError` on "object '...future.connections'
+   not found", instead of relaying the original error.
+
+ * Internal `is_valid_random_seed()` could change the RNG kind, e.g.
+   from `"Mersenne-Twister"` to `"L'Ecuyer-CMRG"`, when validating a
+   seed while there was no `.Random.seed` in the global environment.
+
+ * `immediateCondition` conditions were never relayed for future
+   backends that do not relay such conditions as soon as possible,
+   e.g. `future.mirai::mirai_cluster` and `cluster` with R option
+   `future.psock.relay.immediate = FALSE`. Now they are
+   relayed by `value()`, but only once.
+
+ * On MS Windows, when relaying captured standard output with non-ASCII
+   symbols from a parallel worker that does not support capturing
+   UTF-8, backslashes in the output were interpreted as escape
+   sequences, e.g. `C:\temp\new` was outputted with a TAB and a
+   newline. Backslash sequences that are not valid escape sequences,
+   e.g. `C:\Users`, resulted in non-ASCII symbols not being restored.
+
+ * `value()` on a list with `recursive = TRUE` (or `recursive >= 1`)
+   relayed stdout and conditions twice for `Future` elements and
+   signaled a `FutureDroppedError` when `drop = TRUE`.
+
+ * `value()` on a list relayed stdout and warnings of a failing future
+   twice before signaling its error.
+
+ * `resolve()` on a `list`, `environment`, or `listenv` with
+   `recursive >= 1` (or `recursive = TRUE`) relayed stdout and
+   conditions twice for `Future` elements. Also, `resolve()` on a
+   `Future` ignored `force = FALSE` and always re-relayed stdout and
+   conditions.
+
+ * `value()` and `resolve()` on a list, an environment, or a list
+   environment could relay standard output and conditions of futures
+   out of order, if the container also held non-future elements,
+   e.g. `value(list(f1, f2, 3))` could relay the output of `f2`
+   before that of `f1`.
+
+ * `resolve()` and `value()` on a `list` or `listenv` failed when
+   `idxs` was a logical vector.
+
+ * `resolve(x, idxs = idxs)` ignored argument `idxs` when `x` was an
+   environment or a list environment, resulting in all elements being
+   resolved, instead of only the ones selected.
+
+ * `reset()` and `resolved()` on an `environment` containing hidden
+   variables threw an error (`'names' attribute [...]  must be the
+   same length as the vector [...]`).
+
+ * `cancel()` on a `listenv` or `environment` evaluated `%<-%` future
+   assignments (promises) instead of canceling them, and returned a
+   `list` instead of returning the input container invisibly.
+   `cancel()` on a `list` with attributes (e.g. a list-matrix) also
+   dropped attributes on its return value.
+
+ * `result()` for the base `Future` class could enter infinite
+   recursion if result collections had already been collected.
+
+ * Internal `FutureRegistry` failed with a "Cannot reset a running
+   future" error when collecting a future whose backend signaled a
+   `FutureError` or `FutureInterruptError` without first updating the
+   future's state from `"submitted"` or `"running"`.
+
+ * `MulticoreFuture` could leak a worker slot in the internal future
+   registry (and break subsequent queries) if `parallel::mcparallel()`
+   failed to launch the forked process.
+
+ * `result()` for `multicore` futures did not remove the future from
+   the internal `FutureRegistry` when a `FutureLaunchError` or
+   `FutureInterruptError` was returned from the worker, leaking a
+   worker slot in `nbrOfFreeWorkers()`.
+
+ * A `cluster` or `multisession` future that failed to launch would
+   occupy a worker slot in `nbrOfFreeWorkers()` indefinitely, if
+   `resolved()` was called before `value()`, or if `value()` was
+   called on a list of futures.
+
+ * Querying `value()` or `result()` on a `MulticoreFuture` after
+   shutting down the backend (e.g. via `plan(sequential)`) failed with
+   an internal error (`MulticoreFuture not registered`).
+
+ * Calling `result()` on a canceled `MulticoreFuture` could signal a
+   `FutureInterruptError` instead of a `FutureCanceledError`, or
+   return a `FutureResult` instead of discarding it and signaling a
+   `FutureCanceledError`.
+
+ * With journaling enabled (`options(future.journal = TRUE)`),
+   querying `value()` or `result()` on a canceled or interrupted future
+   failed in `journal()` and masked the `FutureCanceledError` /
+   `FutureInterruptError`.
+
+ * `summary()` on a `FutureJournal` produced incorrect `walltime`,
+   `evaluate_ratio`, and `overhead_ratio` values for futures lasting
+   longer than 60 seconds.
+
+ * Calling `clusterEvalQ()` with a non-supported expression on a
+   `makeClusterFuture()` cluster produced a warning, instead of an
+   error as documented.
+
+ * Calling `clusterCall()` at the top level on a `makeClusterFuture()`
+   cluster threw an error (`attempt to select less than one element in
+   integerOneIndex`).
+
+ * Calling `clusterExport()` on a `makeClusterFuture()` cluster
+   silently dropped variables whose value was `NULL`.
+
+## Deprecated and Defunct
+
+ * Remove internal R option `future.Future.envir.keep`, which was a
+   temporary workaround in **future** 1.69.0 for packages that still
+   relied on the internal future field `envir`.
+
+ * Setting R option `future.globals.keepWhere` to `FALSE` is now
+   deprecated and produces a deprecation warning. The default has been
+   `TRUE` since **future** 1.49.0 [2025-05-08].
+
+
+# Version 1.82.0 [2026-11-01]
+
+This is another rollout of several towards a near-future major
+release. This has been made possible due to a multi-year effort of
+internal re-designs, work with package maintainers, release, and
+repeat. This release focuses on cancellation of futures.
+
+## Significant Changes
+
+ * `cancel()` now also cancels lazy futures, which invalidates them.
+
+ * `digest` is no longer a hard dependency. The package now uses
+   `tools::md5sum(bytes = ...)`, which is available in R (>= 4.5.0), to
+   generate unique IDs for R objects. For older versions of R, it uses
+   `tools::md5sum(files = ...)` via a temporary file, which does not add
+   much overhead because these internal IDs are not generated
+   frequently. For the time being, `digest::digest()` is still used for
+   older versions of R, if **digest** is installed.
+
+## Performance
+
+ * `resolve()` on lists of globals now uses less memory, which reduces
+   the overhead of nested **future.apply** and **furrr** calls.
+
+## Bug Fixes
+
+ * If `value(<list>)` detected one of the futures produced an error,
+   the default is to cancel the remaining future and the resignal the
+   captured error.  When that happened, it would incorrectly cancel
+   also the failed future and any already resolved futures, resulting
+   in them also being invalidated.
+
+ * `value(<list>)` would leave the remaining futures running, instead of
+   canceling them, if a lazy future failed to launch.
+
+ * Contrary to `value(<Future>)`, `value(<list>)` would throw an error
+   for a future whose value is an error condition.
+
+ * `cancel()` ignored lazy futures, so `value()` on a canceled lazy
+   future would launch the future and return its value. Canceling a
+   lazy future now invalidates it.
+
+ * `value()` on a canceled sequential future or a canceled cluster
+   future with interrupts disabled (default), returned the value,
+   instead of signaling a `FutureCanceledError`.
+   
+ * `value()` on a future that was canceled with `cancel()` and
+   interrupted could signal a `FutureInterruptError` instead of a
+   `FutureCanceledError`, e.g. for 'multicore' futures.
+   
+ * `futureCall(FUN, globals = <character>)` did not look the globals
+   in the calling environment (`envir`), as `future()` does, plus
+   non-found globals were silently dropped. Non-existing globals now
+   produce an error.
+   
+ * `futureCall()` would evaluate language objects (e.g. call, symbol,
+   formula, ...) part of argument `args`, instead of passing them
+   as-is to `FUN`.
+
+ * A cluster created by `makeClusterFuture()` would evaluate language
+   objects (e.g. call, symbol, formula, ...) passed via
+   `parLapply()`, `clusterCall()`, and friends, instead of passing
+   them as-is.
+
+ * `value(<list>, reduce = ..., inorder = FALSE)` ignored attribute
+   `init` of `reduce`.
+
+ * `value(<list>, stdout = FALSE, inorder = FALSE)` and
+   `value(<list>, signal = FALSE, inorder = FALSE)` ignored arguments
+   `stdout` and `signal` when `inorder` was FALSE.
+
+ * When launching a 'cluster' or 'multisession' future timed out while
+   waiting for an available worker, it would produce an obscure
+   error instead of an informative timeout error.
+
+ * Waiting for an available 'multicore', 'multisession', and 'cluster'
+   worker with a timeout greater than 60 seconds could take much
+   longer than that.
+
+ * The pre-created cluster `cl` set via `plan(cluster, workers = cl)`,
+   would mistakenly be shut down by `plan(sequential)`, if one of the
+   workers crashed and was relaunched.
+
+ * When one of the futures produced an error, `value(<list>)` would
+   launch any lazy futures, wait for them to finish, before signaling
+   the error.
+
+ * `value(<list>, drop = TRUE, inorder = TRUE)` lost stdout and
+   conditions of futures resolved out of order.
+
+ * `value(<list>)` would neither cancel nor resolve the remaining
+   futures when one produced an error (`inorder = FALSE`) or was
+   interrupted (`inorder = TRUE`). With `inorder = FALSE`, an
+   interrupt was not even signaled.
+
+ * Environment variable `R_FUTURE_RELAY_IMMEDIATE` was parsed as a
+   logical flag instead of as a comma-separated string.
+
+
+# Version 1.80.0 [2026-10-15]
+
+## Significant Changes
+
+ * Memory use on parallel workers has gone down significantly in some
+   cases. A side effect is also significantly faster processing in
+   those cases. This improvement has an immediate effect on several
+   **future.apply** functions: `future_lapply()`, `future_sapply()`,
+   `future_apply()`, `future_tapply()`, `future_by()`,
+   `future_Filter()`, `future_eapply()`, `future_mapply()`, and
+   `future_Map()`.
+
+## Bug Fixes
+
+ * `cluster` and `multisession` futures could leave a stray, unclosed
+   worker connection behind if a worker was relaunched. This would
+   eventually result in warnings on "closing unused connection" when
+   the garbage collector ran.
+
+ * Explicitly specifying globals as a character vector via attributes
+   `add` or `ignore` would be ignored silently, e.g. `globals =
+   structure(c("a", "b"), add = "c")`.
+
+ * A future that uses a global `...` together with a global
+   `...future.FUN()` function, which is what **future.apply** uses,
+   could fail with "cycles in parent chains are not allowed". In R (<
+   4.5.0), it ended up in an infinite loop. This bug was introduced in
+   **future** 1.40.0 (2025-04-10).
+
+ * A sequential future that uses a global `...` together with a global
+   `...future.FUN()` function, which is what **future.apply** uses,
+   could permanently change the parent of the function's environment,
+   if that environment inherits from the global environment. This bug
+   was introduced in **future** 1.40.0 (2025-04-10).
+
+ * `makeClusterFuture(globals = ...)` would result in an future
+   evaluation error.
+
+ * Futures failed on R (< 4.0.0). This bug was introduced in **future**
+   1.68.0 (2025-11-17).
+
+ * Globals identified automatically (the default) could carry extra,
+   unneeded load that was exported to the parallel workers. This could
+   result in significant overhead in both total memory use and total
+   processing time. This affected **future** (< 1.22.0) [before
+   2021-08-11] and **future** (>= 1.49.0 & <= 1.76.0) [2025-05-08 --
+   2026-09-24].
+
+
+# Version 1.76.0 [2026-09-24]
+
+## New Features
+
+ * `parallel::clusterEvalQ()` on a `makeClusterFuture()` used to be
+   produce an error, because one cannot assume that future clusters
+   have persistent workers. That is now relaxed when the expression
+   only attaches packages, e.g.  `clusterEvalQ(cl, library(pkg))`,
+   `clusterEvalQ(cl, { library(pkg1); library(pkg2) })`, and
+   `clusterEvalQ(cl, library(pkg, character.only = TRUE))`. Such
+   packages are recorded and attached by all futures when launched.
+   Other types of expressions are still not supported and produce
+   errors.
+
+## Bug Fixes
+
+ * A future failed with "cannot change working directory" if the
+   current working directory could not be entered (some file systems
+   might not allow it). This was a regression bug introduced in
+   **future** 1.40.0 (2025-04-10).
+
+ * Using the deprecated argument `gc = TRUE` in `future()` would crash
+   `multisession` or `cluster` backends due to an internal error
+   passing unused arguments (`verbose = FALSE`, `reset = FALSE`) to
+   `gc()`.
+
+
+# Version 1.75.0 [2026-07-20]
+
+## Significant Changes
+
+ * Changed the package license to permissive Apache License (>= 2).
+
 ## New Features
 
  * `print()` for `Future` objects now reports on parallelization
@@ -24,9 +464,6 @@
  * The default for R option `future.globals.maxSize` is now `+Inf`
    everywhere. It was still 500 MiB is some cases, e.g. `futureCall()`
    had a limit although `future()` did not.
-
- * Missing arguments can now be forwarded in a future expression without
-   being retrieved as ordinary global objects (#756).
 
  * On MS Windows, a future startup script specified by environment
    variable `R_FUTURE_STARTUP_SCRIPT` was silently ignored due to a

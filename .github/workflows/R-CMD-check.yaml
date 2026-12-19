@@ -27,7 +27,10 @@ jobs:
           - {os: ubuntu-latest,  r: 'oldrel'   }
           - {os: ubuntu-latest,  r: 'oldrel-1' }
           - {os: ubuntu-latest,  r: 'oldrel-2' }
-          - {os: ubuntu-latest,  r: '4.0'      , testme_exclude: 'mpi' }
+          ## R 3.6 and R 4.0 run out of C stack in the 'fibonacci' demo
+          ## on ubuntu-26.04 (= ubuntu-latest since 2026-11-16)
+          - {os: ubuntu-24.04,   r: '4.0'      , testme_exclude: 'mpi' }
+          - {os: ubuntu-24.04,   r: '3.6'      , testme_exclude: 'mpi' }
 
           - {os: ubuntu-latest,  r: 'release'  , strict: true, label: 'strict' }
 
@@ -50,22 +53,22 @@ jobs:
       _R_COMPARE_LANG_OBJECTS: eqonly
       ## R CMD check
       _R_CHECK_CRAN_INCOMING_: false
+      _R_CHECK_CODOC_FUNCTIONS_MISSING_FROM_USAGES_: true
       _R_CHECK_MATRIX_DATA_: true
       _R_CHECK_SUGGESTS_ONLY_: true
       _R_CHECK_THINGS_IN_TEMP_DIR_: true
       _R_CHECK_TESTS_NLINES_: 300
-      RCMDCHECK_ERROR_ON: error
+      RCMDCHECK_ERROR_ON: note
       NOT_CRAN: true
       R_TESTME_EXCLUDE_NAME: ${{ matrix.config.testme_exclude }}
       ## Specific to futures
       R_PARALLELLY_AVAILABLECORES_SYSTEM: ${{ matrix.config.availablecores }}
       R_FUTURE_RNG_ONMISUSE: error
-      R_FUTURE_GLOBALS_KEEPWHERE: ${{ matrix.config.globals_keepWhere }}
       R_PARALLELLY_BRANCH: ${{ matrix.config.parallelly }}
       R_GLOBALS_BRANCH: ${{ matrix.config.globals }}
       
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -178,7 +181,7 @@ jobs:
 
       - name: Upload check results
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ runner.os }}-r${{ matrix.config.r }}-results
           path: check

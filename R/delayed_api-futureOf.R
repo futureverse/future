@@ -22,7 +22,6 @@
 #' @example incl/futureOf.R
 #'
 #' @export
-#' @importFrom listenv mapping parse_env_subset
 futureOf <- function(var = NULL, envir = parent.frame(), mustExist = TRUE, default = NA, drop = FALSE) {
   ## Argument 'expr':
   expr <- substitute(var)
@@ -38,7 +37,7 @@ futureOf <- function(var = NULL, envir = parent.frame(), mustExist = TRUE, defau
 
   ## Otherwise, inspect all variables in environment
   if (inherits(envir, "listenv")) {
-    map <- mapping(envir)
+    map <- listenv::mapping(envir)
     res <- list()
     length(res) <- length(map)
     names(res) <- names(map)
@@ -51,7 +50,7 @@ futureOf <- function(var = NULL, envir = parent.frame(), mustExist = TRUE, defau
   } else {
     ## names(x) is only supported in R (>= 3.2.0)
     vars <- ls(envir = envir, all.names = TRUE)
-    vars <- grep("^.future_", vars, invert = TRUE, value = TRUE)
+    vars <- grep("^[.]future_", vars, invert = TRUE, value = TRUE)
     res <- lapply(vars, FUN = function(var) {
       target <- parse_env_subset(var, envir = envir, substitute = FALSE)
       get_future(target, mustExist = FALSE, default = default)
@@ -95,7 +94,7 @@ get_future <- function(target, mustExist = TRUE, default = NA) {
 
   ## (a) Check if element is a future promise
   if (inherits(envir, "listenv")) {
-    map <- mapping(envir)
+    map <- listenv::mapping(envir)
     name <- map[target[["idx"]]]
   } else {
     name <- target[["name"]]

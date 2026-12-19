@@ -95,6 +95,15 @@ stopifnot(inherits(res, "error"))
 futures <- FutureRegistry(where = "test", action = "list")
 stopifnot(length(futures) == 0)
 
+## Removing a non-registered future is a no-op when mustWork = FALSE
+futures <- FutureRegistry(where = "test", action = "remove", future = f, mustWork = FALSE)
+stopifnot(length(futures) == 0)
+FutureRegistry(where = "test", action = "add", future = f)
+futures <- FutureRegistry(where = "test", action = "remove", future = f, mustWork = FALSE)
+stopifnot(length(futures) == 0)
+futures <- FutureRegistry(where = "test", action = "list")
+stopifnot(length(futures) == 0)
+
 FutureRegistry(where = "test", action = "reset")
 futures <- FutureRegistry(where = "test", action = "list")
 stopifnot(length(futures) == 0)

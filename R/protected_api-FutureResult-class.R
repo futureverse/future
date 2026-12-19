@@ -84,7 +84,7 @@ FutureResult <- local({
       session_uuid = session_uuid(),
       r_info       = r_info,
       version      = version
-    ), class = "FutureResult")
+    ), class = structure("FutureResult", package = .packageName))
   }
 })
 

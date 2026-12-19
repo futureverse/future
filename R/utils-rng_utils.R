@@ -44,11 +44,12 @@ get_random_seed <- function() {
 #' @rdname random_seed_utils
 #' @noRd
 next_random_seed <- function(seed = get_random_seed()) {
+  force(seed)
   sample.int(n = 1L, size = 1L, replace = FALSE)
   seed_next <- get_random_seed()
   
   ## Assert RNG state changed
-  stop_if_not(identical(seed_next, seed))
+  stop_if_not(!identical(seed_next, seed))
   
   invisible(seed_next)
 }
@@ -77,13 +78,25 @@ set_random_seed <- function(seed, kind = NULL, set_kind) {
 #' @noRd
 is_valid_random_seed <- function(seed) {
   oseed <- get_random_seed()
-  on.exit(set_random_seed(oseed))
+  ## If there is no .Random.seed, we also need to restore the RNG kind,
+  ## because using 'seed' below may change it. If there is a .Random.seed,
+  ## restoring it also restores the RNG kind
+  if (is.null(oseed)) {
+    okind <- RNGkind()
+    set_kind <- function(kind) {
+      ## Avoid warning on "non-uniform 'Rounding' sampler used"
+      suppressWarnings(do.call(RNGkind, args = as.list(kind)))
+    }
+    on.exit(set_random_seed(oseed, kind = okind, set_kind = set_kind))
+  } else {
+    on.exit(set_random_seed(oseed))
+  }
   env <- globalenv()
   env$.Random.seed <- seed
   res <- tryCatch({
     sample.int(n = 1L, size = 1L, replace = FALSE)
-  }, simpleWarning = function(w) w)
-  !inherits(res, "simpleWarning")
+  }, warning = identity, error = identity)
+  !inherits(res, "condition")
 }
 
 

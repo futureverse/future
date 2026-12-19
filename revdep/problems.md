@@ -11,25 +11,7 @@ Run `revdepcheck::revdep_details(, "altdoc")` for more info
 *   checking for non-standard things in the check directory ... NOTE
      ```
      Found the following files/directories:
-       ‘testpkg8661611a1ac1b’
-     ```
-
-# baseballr (1.6.0)
-
-* GitHub: <https://github.com/BillPetti/baseballr>
-* Email: <mailto:saiem.gilani@gmail.com>
-* GitHub mirror: <https://github.com/cran/baseballr>
-
-Run `revdepcheck::revdep_details(, "baseballr")` for more info
-
-## In both
-
-*   checking DESCRIPTION meta-information ... NOTE
-     ```
-       Missing dependency on R >= 4.1.0 because package code uses the pipe
-       |> or function shorthand \(...) syntax added in R 4.1.0.
-       File(s) using such syntax:
-         ‘chadwick_installation.R’
+       ‘testpkg15ae471f52efb3’
      ```
 
 # batchtools (0.9.18)
@@ -45,10 +27,10 @@ Run `revdepcheck::revdep_details(, "batchtools")` for more info
 *   checking dependencies in R code ... NOTE
      ```
      ...
-     dev3.wynton.ucsf.edu:pid904276.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
-     dev3.wynton.ucsf.edu:pid904276: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid904276.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid904276.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1532132.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1532132: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid1532132.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid1532132.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      No OpenFabrics connection schemes reported that they were able to be
      used on a specific port.  As such, the openib BTL (OpenFabrics
@@ -59,9 +41,9 @@ Run `revdepcheck::revdep_details(, "batchtools")` for more info
        Local port:           1
        CPCs attempted:       rdmacm, udcm
      --------------------------------------------------------------------------
-     dev3.wynton.ucsf.edu:pid904276: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid904276.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid904276.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1532132: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid1532132.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid1532132.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
      unusual; your job may behave unpredictably (and/or abort) after this.
@@ -99,124 +81,47 @@ Run `revdepcheck::revdep_details(, "bayesian")` for more info
      manual.
      ```
 
-# BayesPET (0.1.0)
+# bspcov (1.0.3)
 
-* Email: <mailto:xinyi.he@uth.tmc.edu>
-* GitHub mirror: <https://github.com/cran/BayesPET>
+* GitHub: <https://github.com/statjs/bspcov>
+* Email: <mailto:kwlee1718@gmail.com>
+* GitHub mirror: <https://github.com/cran/bspcov>
 
-Run `revdepcheck::revdep_details(, "BayesPET")` for more info
-
-## In both
-
-*   checking whether package ‘BayesPET’ can be installed ... ERROR
-     ```
-     Installation failed.
-     See ‘/scratch/henrik/revdep/future/checks/BayesPET/new/BayesPET.Rcheck/00install.out’ for details.
-     ```
-
-## Installation
-
-### Devel
-
-```
-* installing *source* package ‘BayesPET’ ...
-** this is package ‘BayesPET’ version ‘0.1.0’
-** package ‘BayesPET’ successfully unpacked and MD5 sums checked
-** using staged installation
-Error in loadNamespace(x) : there is no package called ‘rstantools’
-Calls: loadNamespace -> withRestarts -> withOneRestart -> doWithOneRestart
-Execution halted
-ERROR: configuration failed for package ‘BayesPET’
-* removing ‘/scratch/henrik/revdep/future/checks/BayesPET/new/BayesPET.Rcheck/BayesPET’
-
-
-```
-### CRAN
-
-```
-* installing *source* package ‘BayesPET’ ...
-** this is package ‘BayesPET’ version ‘0.1.0’
-** package ‘BayesPET’ successfully unpacked and MD5 sums checked
-** using staged installation
-Error in loadNamespace(x) : there is no package called ‘rstantools’
-Calls: loadNamespace -> withRestarts -> withOneRestart -> doWithOneRestart
-Execution halted
-ERROR: configuration failed for package ‘BayesPET’
-* removing ‘/scratch/henrik/revdep/future/checks/BayesPET/old/BayesPET.Rcheck/BayesPET’
-
-
-```
-# caretSDM (1.9.7)
-
-* GitHub: <https://github.com/luizesser/caretSDM>
-* Email: <mailto:luizesser@gmail.com>
-* GitHub mirror: <https://github.com/cran/caretSDM>
-
-Run `revdepcheck::revdep_details(, "caretSDM")` for more info
+Run `revdepcheck::revdep_details(, "bspcov")` for more info
 
 ## In both
 
 *   checking examples ... ERROR
      ```
      ...
-     Warning in CPL_write_gdal(mat, file, driver, options, type, dims, from,  :
-       GDAL Error 1: PROJ: proj_as_wkt: DatumEnsemble can only be exported to WKT2:2019
-     Warning in CPL_write_gdal(mat, file, driver, options, type, dims, from,  :
-       GDAL Error 1: PROJ: proj_as_wkt: DatumEnsemble can only be exported to WKT2:2019
-     Warning in CPL_gdalwarp(source, destination, options, oo, doo, config_options,  :
-       GDAL Error 1: Cannot compute bounding box of cutline. Cannot find source SRS
-     Error in `value[[3L]]()`:
-     ✖ GDAL warp failed.
-     In index: 1.
+     Error:
+     ! `rerun()` was deprecated in purrr 1.0.0 and is now defunct.
+     ℹ Please use `map()` instead.
+       # Previously
+     rerun(100, CholWishart::rInvWishart(1, param_initpost$nu, param_initpost$A)[, ,
+     1] %>% Matrix::Matrix(sparse = T) %>% Matrix::band(k1 = -k, k2 = k) %>%
+     pd_adjustment_Matrix(eps = eps))
+     
+       # Now
+     map(1:100, ~ CholWishart::rInvWishart(1, param_initpost$nu, param_initpost$A)[,
+     ,
+     1] %>% Matrix::Matrix(sparse = T) %>% Matrix::band(k1 = -k, k2 = k) %>%
+     pd_adjustment_Matrix(eps = eps))
      Backtrace:
-          ▆
-       1. ├─caretSDM::add_predictors(sa, bioc)
-       2. └─caretSDM:::add_predictors.stars(sa, bioc) at caretSDM/R/add_predictors.R:83:3
-       3.   └─caretSDM:::.add_predictors(...) at caretSDM/R/add_predictors.R:109:3
-       4.     ├─caretSDM::sdm_area(...) at caretSDM/R/add_predictors.R:123:3
-       5.     └─caretSDM:::sdm_area.stars(...) at caretSDM/R/sdm_area.R:121:3
-       6.       ├─dplyr::select(...) at caretSDM/R/sdm_area.R:283:5
-       7.       └─caretSDM:::.sdm_area_from_stars_using_gdal(...) at caretSDM/R/sdm_area.R:283:5
-       8.         └─base::tryCatch(...) at caretSDM/R/sdm_area.R:379:3
-       9.           └─base (local) tryCatchList(expr, classes, parentenv, handlers)
-      10.             └─base (local) tryCatchOne(expr, names, parentenv, handlers[[1L]])
-      11.               └─value[[3L]](cond)
-      12.                 └─cli::cli_abort(c(x = "GDAL warp failed.", i = e$message)) at caretSDM/R/sdm_area.R:430:7
-      13.                   └─rlang::abort(...)
+         ▆
+      1. ├─bspcov::bandPPP(X, 2, 0.01, nsample = 100)
+      2. │ ├─... %>% purrr::map(~ matrixcalc::vech(as.matrix(.x))) at bspcov/R/bandPPP.R:79:3
+      3. │ └─purrr::rerun(...)
+      4. │   └─lifecycle::deprecate_stop(...)
+      5. │     └─lifecycle:::deprecate_stop0(msg)
+      6. │       └─rlang::cnd_signal(...)
+      7. └─purrr::map(., ~matrixcalc::vech(as.matrix(.x)))
+      8.   └─purrr:::map_(.type = "list", .x, .f, ..., .progress = .progress)
+      9.     └─purrr:::vctrs_vec_compat(.x, .purrr_user_env)
      Execution halted
      ```
 
-*   checking tests ...
-     ```
-     ...
-         9.             └─cli::cli_abort(c(x = "GDAL warp failed.", i = e$message)) at caretSDM/R/sdm_area.R:430:7
-        10.               └─rlang::abort(...)
-       ── Error ('test-train_sdm.R:4:3'): (code run outside of `test_that()`) ─────────
-       Error in `value[[3L]](cond)`: x GDAL warp failed.
-       In index: 1.
-       Backtrace:
-            ▆
-         1. ├─caretSDM::add_predictors(sa, bioc) at test-train_sdm.R:4:3
-         2. └─caretSDM:::add_predictors.stars(sa, bioc) at caretSDM/R/add_predictors.R:83:3
-         3.   └─caretSDM:::.add_predictors(...) at caretSDM/R/add_predictors.R:109:3
-         4.     ├─caretSDM::sdm_area(...) at caretSDM/R/add_predictors.R:123:3
-         5.     └─caretSDM:::sdm_area.stars(...) at caretSDM/R/sdm_area.R:121:3
-         6.       ├─dplyr::select(...) at caretSDM/R/sdm_area.R:283:5
-         7.       └─caretSDM:::.sdm_area_from_stars_using_gdal(...) at caretSDM/R/sdm_area.R:283:5
-         8.         └─base::tryCatch(...) at caretSDM/R/sdm_area.R:379:3
-         9.           └─base (local) tryCatchList(expr, classes, parentenv, handlers)
-        10.             └─base (local) tryCatchOne(expr, names, parentenv, handlers[[1L]])
-        11.               └─value[[3L]](cond)
-        12.                 └─cli::cli_abort(c(x = "GDAL warp failed.", i = e$message)) at caretSDM/R/sdm_area.R:430:7
-        13.                   └─rlang::abort(...)
-       
-       [ FAIL 18 | WARN 63 | SKIP 75 | PASS 304 ]
-       Error:
-       ! Test failures.
-       Execution halted
-     ```
-
-# ceRNAnetsim (1.24.0)
+# ceRNAnetsim (1.26.0)
 
 * GitHub: <https://github.com/selcenari/ceRNAnetsim>
 * Email: <mailto:selcenarii@gmail.com>
@@ -254,7 +159,7 @@ Run `revdepcheck::revdep_details(, "ceRNAnetsim")` for more info
        perturbed_count
      ```
 
-# chevreulShiny (1.4.0)
+# chevreulShiny (1.6.0)
 
 * GitHub: <https://github.com/cobriniklab/chevreulShiny>
 * Email: <mailto:kevin.stachelek@gmail.com>
@@ -268,47 +173,7 @@ Run `revdepcheck::revdep_details(, "chevreulShiny")` for more info
      License stub is invalid DCF.
      ```
 
-# chopin (0.9.9-5)
-
-* GitHub: <https://github.com/ropensci/chopin>
-* Email: <mailto:geoissong@gmail.com>
-* GitHub mirror: <https://github.com/cran/chopin>
-
-Run `revdepcheck::revdep_details(, "chopin")` for more info
-
-## In both
-
-*   checking re-building of vignette outputs ... ERROR
-     ```
-     ...
-     ✖ Input sf object should be able to be converted to polygons.
-     ---
-     Backtrace:
-         ▆
-      1. ├─base::suppressWarnings(...)
-      2. │ └─base::withCallingHandlers(...)
-      3. └─chopin::par_pad_grid(ncpoints_tr, mode = "h3", res = 4L, padding = 10000)
-      4.   └─chopin::par_make_h3(x = input, res = res) at chopin/R/gridding.R:136:5
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     
-     Error: processing vignette 'v03_par_pad_grid.Rmd' failed with diagnostics:
-     ✖ Input sf object should be able to be converted to polygons.
-     --- failed re-building ‘v03_par_pad_grid.Rmd’
-     
-     --- re-building ‘v04_climate_examples.Rmd’ using rmarkdown
-     --- finished re-building ‘v04_climate_examples.Rmd’
-     
-     --- re-building ‘v05_targets.Rmd’ using rmarkdown
-     --- finished re-building ‘v05_targets.Rmd’
-     
-     SUMMARY: processing the following file failed:
-       ‘v03_par_pad_grid.Rmd’
-     
-     Error: Vignette re-building failed.
-     Execution halted
-     ```
-
-# ChromSCape (1.22.0)
+# ChromSCape (1.24.0)
 
 * GitHub: <https://github.com/vallotlab/ChromSCape>
 * Email: <mailto:pacome.pr@gmail.com>
@@ -381,7 +246,7 @@ Run `revdepcheck::revdep_details(, "conformalInference.fd")` for more info
      manual.
      ```
 
-# CrcBiomeScreen (1.0.0)
+# CrcBiomeScreen (1.2.0)
 
 * GitHub: <https://github.com/omicsForestry/CrcBiomeScreen>
 * Email: <mailto:ngzh5554@leeds.ac.uk>
@@ -390,13 +255,87 @@ Run `revdepcheck::revdep_details(, "CrcBiomeScreen")` for more info
 
 ## In both
 
-*   checking for non-standard things in the check directory ... NOTE
+*   checking package subdirectories ... NOTE
      ```
-     Found the following files/directories:
-       ‘roc.curve.rf.RF_TSS_toydata_Validation.pdf’
+     Problems with news in ‘NEWS.md’:
+       Cannot extract version info from the following section titles:
+         Overview
+         New Features
+         Documentation and Testing
+         Technical and Compliance Updates
+         Future Plans
      ```
 
-# cSEM (0.6.1)
+# crossmap (0.5.0)
+
+* GitHub: <https://github.com/rossellhayes/crossmap>
+* Email: <mailto:alexander@rossellhayes.com>
+* GitHub mirror: <https://github.com/cran/crossmap>
+
+Run `revdepcheck::revdep_details(, "crossmap")` for more info
+
+## In both
+
+*   checking examples ... ERROR
+     ```
+     Running examples in ‘crossmap-Ex.R’ failed
+     The error most likely occurred in:
+     
+     > ### Name: cross_fit
+     > ### Title: Cross map a model across multiple formulas, subsets, and weights
+     > ### Aliases: cross_fit
+     > 
+     > ### ** Examples
+     > 
+     > cross_fit(mtcars, mpg ~ wt, cyl)
+     Warning: Using `by = character()` to perform a cross join was deprecated in dplyr 1.1.0.
+     ℹ Please use `cross_join()` instead.
+     ℹ The deprecated feature was likely used in the crossmap package.
+       Please report the issue at <https://github.com/rossellhayes/crossmap/issues>.
+     Error:
+     ! `lift()` was deprecated in purrr 1.0.0 and is now defunct.
+     Backtrace:
+         ▆
+      1. └─crossmap::cross_fit(mtcars, mpg ~ wt, cyl)
+      2.   └─crossmap:::cross_fit_internal(...) at crossmap/R/cross_fit.R:72:3
+      3.     └─purrr::lift(tidy) at crossmap/R/cross_fit_internal.R:46:3
+      4.       └─lifecycle::deprecate_stop("1.0.0", "lift()")
+      5.         └─lifecycle:::deprecate_stop0(msg)
+      6.           └─rlang::cnd_signal(...)
+     Execution halted
+     ```
+
+*   checking tests ...
+     ```
+     ...
+         5. │   └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+         6. └─crossmap::cross_fit(df, x ~ m, n, errors = "warn")
+         7.   └─crossmap:::cross_fit_internal(...) at crossmap/R/cross_fit.R:72:3
+         8.     └─purrr::lift(tidy) at crossmap/R/cross_fit_internal.R:46:3
+         9.       └─lifecycle::deprecate_stop("1.0.0", "lift()")
+        10.         └─lifecycle:::deprecate_stop0(msg)
+        11.           └─rlang::cnd_signal(...)
+       ── Error ('test-cross_fit_glm.R:11:3'): cross_fit_glm ──────────────────────────
+       <lifecycle_error_deprecated/defunctError/rlang_error/error/condition>
+       Error: `lift()` was deprecated in purrr 1.0.0 and is now defunct.
+       Backtrace:
+           ▆
+        1. ├─base::suppressWarnings(...) at test-cross_fit_glm.R:11:3
+        2. │ └─base::withCallingHandlers(...)
+        3. └─crossmap::cross_fit_glm(...)
+        4.   └─crossmap:::cross_fit_internal(...) at crossmap/R/cross_fit_glm.R:29:3
+        5.     └─purrr::lift(tidy) at crossmap/R/cross_fit_internal.R:46:3
+        6.       └─lifecycle::deprecate_stop("1.0.0", "lift()")
+        7.         └─lifecycle:::deprecate_stop0(msg)
+        8.           └─rlang::cnd_signal(...)
+       
+       [ FAIL 14 | WARN 0 | SKIP 2 | PASS 161 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+# cSEM (0.7.1)
 
 * GitHub: <https://github.com/FloSchuberth/cSEM>
 * Email: <mailto:f.schuberth@utwente.nl>
@@ -412,44 +351,25 @@ Run `revdepcheck::revdep_details(, "cSEM")` for more info
        All declared Imports should be used.
      ```
 
-# dispositionEffect (1.0.1)
+# doppelgangR (1.42.0)
 
-* GitHub: <https://github.com/marcozanotti/dispositionEffect>
-* Email: <mailto:zanottimarco17@gmail.com>
-* GitHub mirror: <https://github.com/cran/dispositionEffect>
+* GitHub: <https://github.com/lwaldron/doppelgangR>
+* Email: <mailto:lwaldron.research@gmail.com>
 
-Run `revdepcheck::revdep_details(, "dispositionEffect")` for more info
+Run `revdepcheck::revdep_details(, "doppelgangR")` for more info
 
 ## In both
 
-*   checking tests ...
+*   checking package subdirectories ... NOTE
      ```
-     ...
-       ── Failure ('test-realized_duration.R:152:2'): realized_duration works (realized_only = TRUE) ──
-       Expected `realized_duration(...)` to equal `c(...)`.
-       Differences:
-       1/4 mismatches
-       [2] 34 - 28 == 6
-       ── Failure ('test-realized_duration.R:155:2'): realized_duration works (realized_only = TRUE) ──
-       Expected `realized_duration(...)` to equal `c(...)`.
-       Differences:
-       1/4 mismatches
-       [1] 34 - 28 == 6
-       ── Failure ('test-realized_duration.R:158:2'): realized_duration works (realized_only = TRUE) ──
-       Expected `realized_duration(...)` to equal `c(...)`.
-       Differences:
-       1/4 mismatches
-       [2] 34 - 28 == 6
-       ── Failure ('test-realized_duration.R:161:2'): realized_duration works (realized_only = TRUE) ──
-       Expected `realized_duration(...)` to equal `c(...)`.
-       Differences:
-       1/4 mismatches
-       [1] 34 - 28 == 6
-       
-       [ FAIL 36 | WARN 0 | SKIP 0 | PASS 331 ]
-       Error:
-       ! Test failures.
-       Execution halted
+     Found the following CITATION file in a non-standard place:
+       CITATION.cff
+     Most likely ‘inst/CITATION’ should be used instead.
+     ```
+
+*   checking Rd files ... NOTE
+     ```
+     checkRd: (-1) mst.mle.Rd:118: Escaped LaTeX specials: \&
      ```
 
 # envi (1.0.1)
@@ -469,25 +389,7 @@ Run `revdepcheck::revdep_details(, "envi")` for more info
      See ‘/scratch/henrik/revdep/future/checks/envi/new/envi.Rcheck/00install.out’ for details.
      ```
 
-# fastRhockey (0.4.0)
-
-* GitHub: <https://github.com/sportsdataverse/fastRhockey>
-* Email: <mailto:saiem.gilani@gmail.com>
-* GitHub mirror: <https://github.com/cran/fastRhockey>
-
-Run `revdepcheck::revdep_details(, "fastRhockey")` for more info
-
-## In both
-
-*   checking Rd files ... NOTE
-     ```
-     checkRd: (-1) update_nhl_db.Rd:51-53: Lost braces in \itemize; meant \describe ?
-     checkRd: (-1) update_nhl_db.Rd:54-57: Lost braces in \itemize; meant \describe ?
-     checkRd: (-1) update_phf_db.Rd:51-53: Lost braces in \itemize; meant \describe ?
-     checkRd: (-1) update_phf_db.Rd:54-57: Lost braces in \itemize; meant \describe ?
-     ```
-
-# flowGraph (1.20.0)
+# flowGraph (1.22.0)
 
 * GitHub: <https://github.com/aya49/flowGraph>
 * Email: <mailto:aya43@sfu.ca>
@@ -524,7 +426,7 @@ Run `revdepcheck::revdep_details(, "flowGraph")` for more info
        ‘temp’ ‘tmp’
      ```
 
-# future.batchtools (0.22.0)
+# future.batchtools (0.32.0)
 
 * GitHub: <https://github.com/futureverse/future.batchtools>
 * Email: <mailto:henrikb@braju.com>
@@ -540,44 +442,38 @@ Run `revdepcheck::revdep_details(, "future.batchtools")` for more info
        ‘.future-set-during-startup’
      ```
 
-# geocmeans (0.3.4)
+# genBaRcode (1.2.8)
 
-* GitHub: <https://github.com/JeremyGelb/geocmeans>
-* Email: <mailto:jeremy.gelb@ucs.inrs.ca>
-* GitHub mirror: <https://github.com/cran/geocmeans>
+* Email: <mailto:lars.thielecke@tu-dresden.de>
+* GitHub mirror: <https://github.com/cran/genBaRcode>
 
-Run `revdepcheck::revdep_details(, "geocmeans")` for more info
+Run `revdepcheck::revdep_details(, "genBaRcode")` for more info
 
 ## In both
 
-*   checking re-building of vignette outputs ... ERROR
+*   checking tests ...
      ```
-     ...
-     ! method not available for GDAL: 3.0.4
-     ---
-     Backtrace:
-          ▆
-       1. ├─base::withVisible(knit_print(x, ...))
-       2. ├─knitr::knit_print(x, ...)
-       3. └─tmap:::knit_print.tmap(x, ...)
-       4.   └─tmap:::print.tmap(x, knit = TRUE, options = options, ...)
-       5.     └─tmap:::step4_plot(...)
-       6.       ├─base::do.call(tmaptools::bb, c(list(x = full_bbox(crs)), bbo_args))
-       7.       └─tmap:::full_bbox(crs)
-       8.         ├─sf::st_bbox(sf::st_transform(sf::st_bbox(), crs = crs))
-       9.         ├─sf::st_transform(sf::st_bbox(), crs = crs)
-      10.         └─sf:::st_transform.bbox(sf::st_bbox(), crs = crs)
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     
-     Error: processing vignette 'introduction.Rmd' failed with diagnostics:
-     method not available for GDAL: 3.0.4
-     --- failed re-building ‘introduction.Rmd’
-     
-     SUMMARY: processing the following file failed:
-       ‘introduction.Rmd’
-     
-     Error: Vignette re-building failed.
-     Execution halted
+       Running ‘testthat.R’
+      ERROR
+     Running the tests in ‘tests/testthat.R’ failed.
+     Complete output:
+       > library(testthat)
+       > library(genBaRcode)
+       > 
+       > test_check("genBaRcode")
+       Saving _problems/test_raw_data_functions-72.R
+       [ FAIL 1 | WARN 3 | SKIP 0 | PASS 49 ]
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Failure ('test_raw_data_functions.R:72:3'): processingRawData - extractBarcodes ──
+       Expected `res$warnings` to equal `wM`.
+       Differences:
+       Lengths differ: 2 is not 1
+       
+       [ FAIL 1 | WARN 3 | SKIP 0 | PASS 49 ]
+       Error:
+       ! Test failures.
+       Execution halted
      ```
 
 # googleTagManageR (0.2.0)
@@ -596,7 +492,76 @@ Run `revdepcheck::revdep_details(, "googleTagManageR")` for more info
        All declared Imports should be used.
      ```
 
-# infercnv (1.28.0)
+# GSVA (3.0.9)
+
+* GitHub: <https://github.com/rcastelo/GSVA>
+* Email: <mailto:robert.castelo@upf.edu>
+
+Run `revdepcheck::revdep_details(, "GSVA")` for more info
+
+## In both
+
+*   checking examples ... ERROR
+     ```
+     ...
+     ℹ Reading the metadata of '/scratch/hb/Rtmp9LaPvT/working_dir/RtmpqchaYH/file1993ff2158b77a.h5'
+     ℹ Restored a SummarizedExperiment object with 10 rows and 30 columns
+     > 
+     > ## check that the loaded ranks provide the
+     > ## same scores as the original ranks
+     > loaded_es <- gsvaColScores(loaded_gsvacolranks)
+     ℹ GSVA version 3.0.9
+     ℹ GSVA dense (classical) algorithm
+     ℹ Maximum available memory of the job (90%): 43.200 GiB
+     ℹ Calculations with on-disk input data loaded in main memory fit in the maximum available main memory
+     ℹ Loading input expression data into main memory
+     ✔ Calculations finished
+     > identical(es, loaded_es)
+     [1] TRUE
+     > 
+     > ## the same using Apache Parquet files
+     > if (requireNamespace("arrow", quietly=TRUE)) {
+     +     ranksfile <- tempfile(fileext=".parquet")
+     +     saveParquetGSVA(gsvacolranks, ranksfile)
+     +     loaded_gsvacolranks <- loadParquetGSVA(ranksfile)
+     +     loaded_es <- gsvaColScores(loaded_gsvacolranks)
+     +     all.equal(es, loaded_es, check.attributes=FALSE)
+     + }
+     Error: NotImplemented: Support for codec 'zstd' not built
+     Execution halted
+     ```
+
+*   checking tests ...
+     ```
+     ...
+       
+       ERROR in test_parquetduckdbbackend: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_parquetreplacefile: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_parquetserialization: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_serializationpaths: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_serializationscoresandeset: Error : NotImplemented: Support for codec 'zstd' not built
+       
+       Test files with failing tests
+       
+          test_mapReduce.R 
+            test_mapReduceParquet 
+            test_mapReduceRedo 
+            test_mapReduceScoresOutput 
+       
+          test_serialization.R 
+            test_parquetduckdbbackend 
+            test_parquetreplacefile 
+            test_parquetserialization 
+            test_serializationpaths 
+            test_serializationscoresandeset 
+       
+       
+       Error in BiocGenerics:::testPackage("GSVA") : 
+         unit tests failed for package GSVA
+       Execution halted
+     ```
+
+# infercnv (1.30.0)
 
 * GitHub: <https://github.com/broadinstitute/inferCNV>
 * Email: <mailto:cgeorges@broadinstitute.org>
@@ -618,7 +583,7 @@ Run `revdepcheck::revdep_details(, "infercnv")` for more info
             |                                                                                                                                                                                                                     ^
      ```
 
-# InPAS (2.20.0)
+# InPAS (2.22.0)
 
 * Email: <mailto:jou@morgridge.org>
 
@@ -626,12 +591,10 @@ Run `revdepcheck::revdep_details(, "InPAS")` for more info
 
 ## In both
 
-*   checking package dependencies ... ERROR
+*   checking Rd metadata ... NOTE
      ```
-     Package required but not available: ‘depmixS4’
-     
-     See section ‘The DESCRIPTION file’ in the ‘Writing R Extensions’
-     manual.
+     Invalid package aliases in Rd file 'InPAS.Rd':
+       ‘-package’
      ```
 
 # ivmte (1.4.0)
@@ -653,7 +616,7 @@ Run `revdepcheck::revdep_details(, "ivmte")` for more info
             |                                               ^
      ```
 
-# MAI (1.18.0)
+# MAI (1.20.0)
 
 * GitHub: <https://github.com/KechrisLab/MAI>
 * Email: <mailto:Jonathan.Dekermanjian@CUAnschutz.edu>
@@ -669,81 +632,7 @@ Run `revdepcheck::revdep_details(, "MAI")` for more info
      is not mentioned in the DESCRIPTION file.
      ```
 
-# mapme.biodiversity (0.9.6)
-
-* GitHub: <https://github.com/mapme-initiative/mapme.biodiversity>
-* Email: <mailto:zivan.karaman@gmail.com>
-* GitHub mirror: <https://github.com/cran/mapme.biodiversity>
-
-Run `revdepcheck::revdep_details(, "mapme.biodiversity")` for more info
-
-## In both
-
-*   checking tests ...
-     ```
-     ...
-                            (right here) ------^
-       Backtrace:
-            ▆
-         1. ├─mapme.biodiversity::make_footprints(tifs, what = "raster") at test-get_resources.R:72:3
-         2. │ └─purrr::map2(srcs, oo, function(src, opt) .raster_footprint(src, opt)) at mapme.biodiversity/R/spatial-utils.R:146:5
-         3. │   └─purrr:::map2_("list", .x, .y, .f, ..., .progress = .progress)
-         4. │     ├─purrr:::with_indexed_errors(...)
-         5. │     │ └─base::withCallingHandlers(...)
-         6. │     ├─purrr:::call_with_cleanup(...)
-         7. │     └─mapme.biodiversity (local) .f(.x[[i]], .y[[i]], ...)
-         8. │       └─mapme.biodiversity:::.raster_footprint(src, opt) at mapme.biodiversity/R/spatial-utils.R:146:5
-         9. │         └─mapme.biodiversity:::.raster_info(src, oo) at mapme.biodiversity/R/spatial-utils.R:291:3
-        10. │           └─jsonlite::parse_json(info) at mapme.biodiversity/R/spatial-utils.R:315:3
-        11. │             └─jsonlite:::parse_and_simplify(...)
-        12. │               └─jsonlite:::parseJSON(txt, bigint_as_char)
-        13. │                 └─jsonlite:::parse_string(txt, bigint_as_char)
-        14. └─base::.handleSimpleError(...)
-        15.   └─purrr (local) h(simpleError(msg, call))
-        16.     └─cli::cli_abort(...)
-        17.       └─rlang::abort(...)
-       
-       [ FAIL 2 | WARN 0 | SKIP 44 | PASS 526 ]
-       Error:
-       ! Test failures.
-       Execution halted
-     ```
-
-*   checking whether package ‘mapme.biodiversity’ can be installed ... WARNING
-     ```
-     Found the following significant warnings:
-       Warning: GDAL system library version (3.0.4) < 3.7.0
-     See ‘/scratch/henrik/revdep/future/checks/mapme.biodiversity/new/mapme.biodiversity.Rcheck/00install.out’ for details.
-     ```
-
-*   checking whether the namespace can be loaded with stated dependencies ... NOTE
-     ```
-     Warning: GDAL system library version (3.0.4) < 3.7.0
-     
-     A namespace must be able to be loaded with just the base namespace
-     loaded: otherwise if the namespace gets loaded by a saved object, the
-     session will be unable to start.
-     
-     Probably some imports need to be declared in the NAMESPACE file.
-     ```
-
-# mikropml (1.7.0)
-
-* GitHub: <https://github.com/SchlossLab/mikropml>
-* Email: <mailto:sovacool@umich.edu>
-* GitHub mirror: <https://github.com/cran/mikropml>
-
-Run `revdepcheck::revdep_details(, "mikropml")` for more info
-
-## In both
-
-*   checking dependencies in R code ... NOTE
-     ```
-     Namespace in Imports field not imported from: ‘methods’
-       All declared Imports should be used.
-     ```
-
-# mistyR (1.20.0)
+# mistyR (1.22.0)
 
 * GitHub: <https://github.com/saezlab/mistyR>
 * Email: <mailto:jovan.tanevski@uni-heidelberg.de>
@@ -795,6 +684,46 @@ Run `revdepcheck::revdep_details(, "mistyR")` for more info
        ‘results’
      ```
 
+# mlr3resampling (2026.9.24)
+
+* GitHub: <https://github.com/tdhock/mlr3resampling>
+* Email: <mailto:toby.hocking@r-project.org>
+* GitHub mirror: <https://github.com/cran/mlr3resampling>
+
+Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
+
+## In both
+
+*   checking dependencies in R code ... NOTE
+     ```
+     ...
+     dev3.wynton.ucsf.edu:pid3814703.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid3814703: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid3814703.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid3814703.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     --------------------------------------------------------------------------
+     No OpenFabrics connection schemes reported that they were able to be
+     used on a specific port.  As such, the openib BTL (OpenFabrics
+     support) will be disabled for this port.
+     
+       Local host:           dev3
+       Local device:         mlx5_0
+       Local port:           1
+       CPCs attempted:       rdmacm, udcm
+     --------------------------------------------------------------------------
+     dev3.wynton.ucsf.edu:pid3814703: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid3814703.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid3814703.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     --------------------------------------------------------------------------
+     Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
+     unusual; your job may behave unpredictably (and/or abort) after this.
+     
+       Local host: dev3
+       Location: mtl_ofi_component.c:513
+       Error: Invalid argument (22)
+     --------------------------------------------------------------------------
+     ```
+
 # mlr3summary (0.1.2)
 
 * GitHub: <https://github.com/mlr-org/mlr3summary>
@@ -828,7 +757,7 @@ Run `revdepcheck::revdep_details(, "multiverse")` for more info
          ‘accessors.R’ ‘export_json.R’ ‘extract.R’
      ```
 
-# nfl4th (1.0.7)
+# nfl4th (2.0.0)
 
 * GitHub: <https://github.com/nflverse/nfl4th>
 * Email: <mailto:bbaldwin206@gmail.com>
@@ -860,100 +789,6 @@ Run `revdepcheck::revdep_details(, "OutSeekR")` for more info
      Namespaces in Imports field not imported from:
        ‘future’ ‘truncnorm’
        All declared Imports should be used.
-     ```
-
-# partR2 (0.9.2)
-
-* GitHub: <https://github.com/mastoffel/partR2>
-* Email: <mailto:martin.adam.stoffel@gmail.com>
-* GitHub mirror: <https://github.com/cran/partR2>
-
-Run `revdepcheck::revdep_details(, "partR2")` for more info
-
-## In both
-
-*   checking dependencies in R code ... NOTE
-     ```
-     Namespace in Imports field not imported from: ‘methods’
-       All declared Imports should be used.
-     ```
-
-# pgxRpi (1.7.0)
-
-* GitHub: <https://github.com/progenetix/pgxRpi>
-* Email: <mailto:hangjia.zhao@uzh.ch>
-
-Run `revdepcheck::revdep_details(, "pgxRpi")` for more info
-
-## In both
-
-*   checking tests ...
-     ```
-     ...
-       
-       ══ Failed tests ════════════════════════════════════════════════════════════════
-       ── Failure ('test_variants.R:28:5'): retrieve variants with pgxseg ─────────────
-       Expected `http_type(r)` to equal "text/plain".
-       Differences:
-       1/1 mismatches
-       x[1]: "text/html"
-       y[1]: "text/plain"
-       ── Failure ('test_variants.R:29:5'): retrieve variants with pgxseg ─────────────
-       Expected `... <- NULL` not to throw any errors.
-       Actually got a <simpleError> with message:
-         cannot open the connection to 'https://progenetix.org/services/pgxsegvariants/?biosampleIds=pgxbs-kftvlaih,pgxbs-kftvjgcc'
-       ── Error ('test_variants.R:30:5'): retrieve variants with pgxseg ───────────────
-       Error in `eval(code, test_env)`: object 'result' not found
-       Backtrace:
-           ▆
-        1. ├─testthat::expect_gt(nrow(result), 0) at test_variants.R:30:5
-        2. │ └─testthat::quasi_label(enquo(object), label)
-        3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
-        4. └─base::nrow(result)
-       
-       [ FAIL 3 | WARN 1 | SKIP 0 | PASS 38 ]
-       Error:
-       ! Test failures.
-       Execution halted
-     ```
-
-*   checking re-building of vignette outputs ... ERROR
-     ```
-     ...
-         ▆
-      1. └─pgxRpi::segtoFreq(segdata, cnv_column_idx = 6, cohort_name = "c1")
-      2.   └─base::colSums(bin.dup.data1) at pgxRpi/R/segtoFreq.R:57:9
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     
-     Error: processing vignette 'Introduction_3_access_cnv_frequency.Rmd' failed with diagnostics:
-     'x' must be an array of at least two dimensions
-     --- failed re-building ‘Introduction_3_access_cnv_frequency.Rmd’
-     
-     --- re-building ‘Introduction_4_process_pgxseg.Rmd’ using rmarkdown
-     The magick package is required to crop "/scratch/henrik/revdep/future/checks/pgxRpi/new/pgxRpi.Rcheck/vign_test/pgxRpi/vignettes/Introduction_4_process_pgxseg_files/figure-html/unnamed-chunk-6-1.png" but not available.
-     The magick package is required to crop "/scratch/henrik/revdep/future/checks/pgxRpi/new/pgxRpi.Rcheck/vign_test/pgxRpi/vignettes/Introduction_4_process_pgxseg_files/figure-html/unnamed-chunk-7-1.png" but not available.
-     The magick package is required to crop "/scratch/henrik/revdep/future/checks/pgxRpi/new/pgxRpi.Rcheck/vign_test/pgxRpi/vignettes/Introduction_4_process_pgxseg_files/figure-html/unnamed-chunk-8-1.png" but not available.
-     The magick package is required to crop "/scratch/henrik/revdep/future/checks/pgxRpi/new/pgxRpi.Rcheck/vign_test/pgxRpi/vignettes/Introduction_4_process_pgxseg_files/figure-html/unnamed-chunk-13-1.png" but not available.
-     The magick package is required to crop "/scratch/henrik/revdep/future/checks/pgxRpi/new/pgxRpi.Rcheck/vign_test/pgxRpi/vignettes/Introduction_4_process_pgxseg_files/figure-html/unnamed-chunk-14-1.png" but not available.
-     The magick package is required to crop "/scratch/henrik/revdep/future/checks/pgxRpi/new/pgxRpi.Rcheck/vign_test/pgxRpi/vignettes/Introduction_4_process_pgxseg_files/figure-html/unnamed-chunk-15-1.png" but not available.
-     The magick package is required to crop "/scratch/henrik/revdep/future/checks/pgxRpi/new/pgxRpi.Rcheck/vign_test/pgxRpi/vignettes/Introduction_4_process_pgxseg_files/figure-html/unnamed-chunk-16-1.png" but not available.
-     --- finished re-building ‘Introduction_4_process_pgxseg.Rmd’
-     
-     SUMMARY: processing the following files failed:
-       ‘Introduction_2_query_variants.Rmd’
-       ‘Introduction_3_access_cnv_frequency.Rmd’
-     
-     Error: Vignette re-building failed.
-     Execution halted
-     ```
-
-*   checking R code for possible problems ... NOTE
-     ```
-     pgxSegprocess: no visible binding for global variable
-       ‘followup_state_id’
-       (/scratch/henrik/revdep/future/checks/pgxRpi/new/pgxRpi.Rcheck/00_pkg_src/pgxRpi/R/pgxSegprocess.R:58)
-     Undefined global functions or variables:
-       followup_state_id
      ```
 
 # photosynthesis (2.1.5)
@@ -997,7 +832,7 @@ Run `revdepcheck::revdep_details(, "powRICLPM")` for more info
          ‘save.R’
      ```
 
-# Prostar (1.44.0)
+# Prostar (1.46.0)
 
 * GitHub: <https://github.com/edyp-lab/Prostar>
 * Email: <mailto:samuel.wieczorek@cea.fr>
@@ -1047,45 +882,6 @@ Run `revdepcheck::revdep_details(, "pseudohouseholds")` for more info
          ‘pseudohouseholds.R’
      ```
 
-# reems (0.1.0)
-
-* Email: <mailto:felix.weitkaemper@german-uds.de>
-* GitHub mirror: <https://github.com/cran/reems>
-
-Run `revdepcheck::revdep_details(, "reems")` for more info
-
-## In both
-
-*   checking tests ...
-     ```
-     ...
-       
-       ══ Failed tests ════════════════════════════════════════════════════════════════
-       ── Error ('test-eems.plots.R:32:5'): eems.plots() writes output when called with map overlay ──
-       Error in `st_make_valid.sfc(raw0)`: package lwgeom required, please install it first
-       Backtrace:
-            ▆
-         1. ├─sp::spTransform(map_africa, sp::CRS(projection_mercator)) at test-eems.plots.R:32:5
-         2. └─sp::spTransform(map_africa, sp::CRS(projection_mercator))
-         3.   ├─methods::as(...)
-         4.   │ └─methods:::.class1(object)
-         5.   ├─sf::st_transform(sf::st_as_sf(x), sf::st_crs(CRSobj))
-         6.   ├─sf::st_as_sf(x)
-         7.   └─sf:::st_as_sf.Spatial(x)
-         8.     ├─sf::st_as_sfc(sp::geometry(x), ...)
-         9.     └─sf:::st_as_sfc.SpatialPolygons(sp::geometry(x), ...)
-        10.       └─base::lapply(slot(x, "polygons"), process_pl_comment)
-        11.         └─sf (local) FUN(X[[i]], ...)
-        12.           ├─sf::st_union(st_make_valid(raw0))
-        13.           ├─sf::st_make_valid(raw0)
-        14.           └─sf:::st_make_valid.sfc(raw0)
-       
-       [ FAIL 1 | WARN 0 | SKIP 0 | PASS 34 ]
-       Error:
-       ! Test failures.
-       Execution halted
-     ```
-
 # remiod (1.0.2)
 
 * GitHub: <https://github.com/xsswang/remiod>
@@ -1107,7 +903,77 @@ Run `revdepcheck::revdep_details(, "remiod")` for more info
      manual.
      ```
 
-# SCArray.sat (1.12.0)
+# sapfluxnetr (0.1.5)
+
+* GitHub: <https://github.com/sapfluxnet/sapfluxnetr>
+* Email: <mailto:victorgrandagarcia@gmail.com>
+* GitHub mirror: <https://github.com/cran/sapfluxnetr>
+
+Run `revdepcheck::revdep_details(, "sapfluxnetr")` for more info
+
+## In both
+
+*   checking tests ...
+     ```
+     ...
+       Saving _problems/test-sfn_data_classes-327.R
+       [ FAIL 1 | WARN 0 | SKIP 19 | PASS 324 ]
+       
+       ══ Skipped tests (19) ══════════════════════════════════════════════════════════
+       • On CRAN (19): 'test-metrics.R:345:3', 'test-metrics.R:412:3',
+         'test-metrics.R:459:3', 'test-metrics.R:506:3', 'test-metrics.R:605:3',
+         'test-metrics.R:672:3', 'test-metrics.R:694:3', 'test-metrics.R:716:3',
+         'test-metrics.R:738:3', 'test-metrics.R:760:3', 'test-metrics.R:782:3',
+         'test-metrics.R:804:3', 'test-metrics.R:872:3', 'test-metrics.R:897:3',
+         'test-metrics.R:986:3', 'test-metrics.R:1019:3', 'test-metrics.R:1053:3',
+         'test-metrics.R:1087:3', 'test-sfn_data_classes.R:60:3'
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Error ('test-sfn_data_classes.R:327:3'): get methods returns the correct object ──
+       <purrr_error_indexed/rlang_error/error/condition>
+       Error in `purrr::map(., dplyr::rename, TIMESTAMP = ".x[[i]]")`: i In index: 1.
+       i With name: ARG_TRE.
+       Caused by error in `.f()`:
+       ! Can't rename columns that don't exist.
+       x Column `.x[[i]]` doesn't exist.
+       
+       [ FAIL 1 | WARN 0 | SKIP 19 | PASS 324 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
+*   checking re-building of vignette outputs ... ERROR
+     ```
+     ...
+       4. │   └─... %>% purrr::map(~ tibble::as_tibble(.x)) at sapfluxnetr/R/sfn_data_methods.R:798:5
+       5. ├─purrr::map(., ~tibble::as_tibble(.x))
+       6. │ └─purrr:::map_(.type = "list", .x, .f, ..., .progress = .progress)
+       7. │   └─purrr:::vctrs_vec_compat(.x, .purrr_user_env)
+       8. └─purrr::map(., dplyr::rename, TIMESTAMP = ".x[[i]]")
+       9.   └─purrr:::map_(.type = "list", .x, .f, ..., .progress = .progress)
+      10.     ├─purrr:::with_indexed_errors(...)
+      11.     │ └─base::withCallingHandlers(...)
+      12.     ├─dplyr (local) .f(.x_i, ...)
+      13.     └─dplyr:::rename.data.frame(.x_i, ...)
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     
+     Error: processing vignette 'sfn-data-classes.Rmd' failed with diagnostics:
+     ℹ In index: 1.
+     ℹ With name: ARG_TRE.
+     Caused by error in `.f()`:
+     ! Can't rename columns that don't exist.
+     ✖ Column `.x[[i]]` doesn't exist.
+     --- failed re-building ‘sfn-data-classes.Rmd’
+     
+     SUMMARY: processing the following file failed:
+       ‘sfn-data-classes.Rmd’
+     
+     Error: Vignette re-building failed.
+     Execution halted
+     ```
+
+# SCArray.sat (1.14.0)
 
 * GitHub: <https://github.com/AbbVie-ComputationalGenomics/SCArray>
 * Email: <mailto:xiuwen.zheng@abbvie.com>
@@ -1125,16 +991,47 @@ Run `revdepcheck::revdep_details(, "SCArray.sat")` for more info
        See the note in ?`:::` about the use of this operator.
      ```
 
-*   checking R code for possible problems ... NOTE
+# sdmTMB (1.2.0)
+
+* GitHub: <https://github.com/sdmTMB/sdmTMB>
+* Email: <mailto:sean@seananderson.ca>
+* GitHub mirror: <https://github.com/cran/sdmTMB>
+
+Run `revdepcheck::revdep_details(, "sdmTMB")` for more info
+
+## In both
+
+*   checking tests ...
      ```
-     CreateAssayObject2: no visible global function definition for
-       ‘CreateAssay5Object’
-       (/scratch/henrik/revdep/future/checks/SCArray.sat/new/SCArray.sat.Rcheck/00_pkg_src/SCArray.sat/R/Methods.R:182)
-     Undefined global functions or variables:
-       CreateAssay5Object
+     ...
+         'test-waywiser.R:2:3', 'test-waywiser.R:41:3', 'test-waywiser.R:71:3',
+         'test-waywiser.R:95:3', 'test-without-spatial.R:2:3',
+         'test-zero-one-map.R:203:3'
+       • {sdmTMBextra} is not installed (1): 'test-rtmb-fields.R:240:3'
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Failure ('test-rtmb-families.R:481:3'): censored beta-binomial fits sum the shorter side with a precision check ──
+       Expected `fit_auto <- fit("auto", silent = FALSE)` to throw a message.
+       ── Failure ('test-rtmb-families.R:483:3'): censored beta-binomial fits sum the shorter side with a precision check ──
+       Expected `which(fit_auto$tmb_data$cens_direct == 1L)` to be identical to 1L.
+       Differences:
+         `actual`:  
+       `expected`: 1
+       
+       ── Failure ('test-rtmb-families.R:489:3'): censored beta-binomial fits sum the shorter side with a precision check ──
+       Expected `sqrt(diag(fit_auto$sd_report$cov.fixed))` to equal `sqrt(diag(fit_direct$sd_report$cov.fixed))`.
+       Differences:
+         `actual`: 0.0736078 0.0619672 0.2180376
+       `expected`: 0.0736083 0.0619673 0.2180365
+       
+       
+       [ FAIL 3 | WARN 1 | SKIP 341 | PASS 4221 ]
+       Error:
+       ! Test failures.
+       Execution halted
      ```
 
-# Seqtometry (1.0.0)
+# Seqtometry (1.2.0)
 
 * GitHub: <https://github.com/HawigerLab/Seqtometry>
 * Email: <mailto:robert.kousnetsov@health.slu.edu>
@@ -1156,6 +1053,13 @@ Run `revdepcheck::revdep_details(, "Seqtometry")` for more info
      See ?Deprecated.
      ```
 
+*   checking dependencies in R code ... NOTE
+     ```
+     Namespaces in Imports field not imported from:
+       ‘DelayedMatrixStats’ ‘sparseMatrixStats’
+       All declared Imports should be used.
+     ```
+
 *   checking R code for possible problems ... NOTE
      ```
      score: warning in assert_list(signatures, type = "character"): partial
@@ -1163,7 +1067,7 @@ Run `revdepcheck::revdep_details(, "Seqtometry")` for more info
        (/scratch/henrik/revdep/future/checks/Seqtometry/new/Seqtometry.Rcheck/00_pkg_src/Seqtometry/R/score.R:58)
      ```
 
-# shiny (1.14.0)
+# shiny (1.16.0)
 
 * GitHub: <https://github.com/rstudio/shiny>
 * Email: <mailto:carson@posit.co>
@@ -1176,12 +1080,12 @@ Run `revdepcheck::revdep_details(, "shiny")` for more info
 *   checking tests ...
      ```
      ...
-         'test-stacks.R:249:3', 'test-stacks.R:267:3', 'test-stacks.R:288:3',
-         'test-stacks.R:309:3', 'test-stacks.R:329:3', 'test-tabPanel.R:46:1',
          'test-tabPanel.R:66:1', 'test-tabPanel.R:73:1', 'test-tabPanel.R:83:1',
-         'test-test-server.R:292:3', 'test-timer.R:4:1', 'test-utils.R:210:3',
-         'test-zzz-st2-download.R:1:1'
-       • Refactor test for next release (1): 'test-test-shinyAppTemplate.R:3:1'
+         'test-test-server.R:292:3', 'test-test-shinyAppTemplate.R:30:1',
+         'test-timer.R:4:1', 'test-utils.R:210:3',
+         'test-zzz-st2-busy-indicators.R:1:1', 'test-zzz-st2-download.R:1:1',
+         'test-zzz-st2-error-console.R:1:1', 'test-zzz-st2-file-upload.R:1:1',
+         'test-zzz-st2-input-date.R:1:1'
        
        ══ Failed tests ════════════════════════════════════════════════════════════════
        ── Failure ('test-otel-label.R:33:3'): otel_span_label_reactive generates correct labels ──
@@ -1197,31 +1101,13 @@ Run `revdepcheck::revdep_details(, "shiny")` for more info
        `expected`: "observe event <anonymous>"
        
        
-       [ FAIL 2 | WARN 2 | SKIP 40 | PASS 2313 ]
+       [ FAIL 2 | WARN 0 | SKIP 44 | PASS 2843 ]
        Error:
        ! Test failures.
        Execution halted
      ```
 
-# sigminer (2.3.1)
-
-* GitHub: <https://github.com/ShixiangWang/sigminer>
-* Email: <mailto:w_shixiang@163.com>
-* GitHub mirror: <https://github.com/cran/sigminer>
-
-Run `revdepcheck::revdep_details(, "sigminer")` for more info
-
-## In both
-
-*   checking DESCRIPTION meta-information ... NOTE
-     ```
-       Missing dependency on R >= 4.1.0 because package code uses the pipe
-       |> or function shorthand \(...) syntax added in R 4.1.0.
-       File(s) using such syntax:
-         ‘show_group_enrichment.R’
-     ```
-
-# signeR (2.14.0)
+# signeR (2.16.0)
 
 * GitHub: <https://github.com/TojalLab/signeR>
 * Email: <mailto:renan.valieris@accamargo.org.br>
@@ -1293,64 +1179,60 @@ Run `revdepcheck::revdep_details(, "signeR")` for more info
        ‘tmp.pdf’
      ```
 
-# simhelpers (0.3.1)
+# SmoothPLS (0.1.5)
 
-* GitHub: <https://github.com/meghapsimatrix/simhelpers>
-* Email: <mailto:megha.j456@gmail.com>
-* GitHub mirror: <https://github.com/cran/simhelpers>
+* GitHub: <https://github.com/FrancoisBassac/SmoothPLS>
+* Email: <mailto:fr.bassac@gmail.com>
+* GitHub mirror: <https://github.com/cran/SmoothPLS>
 
-Run `revdepcheck::revdep_details(, "simhelpers")` for more info
-
-## In both
-
-*   checking DESCRIPTION meta-information ... NOTE
-     ```
-       Missing dependency on R >= 4.1.0 because package code uses the pipe
-       |> or function shorthand \(...) syntax added in R 4.1.0.
-       File(s) using such syntax:
-         ‘bootstrap-projection.R’ ‘bootstrap_CIs.Rd’ ‘bundle_sim.R’
-         ‘calc_coverage.R’ ‘calc_rejection.R’ ‘extrapolate_coverage.Rd’
-         ‘utilities.R’
-     ```
-
-# spanishoddata (0.2.6)
-
-* GitHub: <https://github.com/rOpenSpain/spanishoddata>
-* Email: <mailto:kotov.egor@gmail.com>
-* GitHub mirror: <https://github.com/cran/spanishoddata>
-
-Run `revdepcheck::revdep_details(, "spanishoddata")` for more info
+Run `revdepcheck::revdep_details(, "SmoothPLS")` for more info
 
 ## In both
 
 *   checking tests ...
      ```
      ...
-       Data directory successfully set to: /scratch/hb/RtmpOqdXpM/working_dir/RtmpTDIap2/file37cf8a6af30817/new2
-       Saving _problems/test-get-zones-coverage-109.R
-       [ FAIL 1 | WARN 4 | SKIP 5 | PASS 361 ]
-       
-       ══ Skipped tests (5) ═══════════════════════════════════════════════════════════
-       • On CRAN (5): 'test-download-coverage.R:300:3',
-         'test-download-coverage.R:336:3', 'test-download-coverage.R:375:3',
-         'test-live-integration.R:6:3', 'test-quick-get.R:3:3'
+     Complete output:
+       > # This file is part of the standard setup for testthat.
+       > # It is recommended that you do not modify it.
+       > #
+       > # Where should you do additional test configuration?
+       > # Learn more about the roles of various files in:
+       > # * https://r-pkgs.org/testing-design.html#sec-tests-files-overview
+       > # * https://testthat.r-lib.org/articles/special-files.html
+       > 
+       > library(testthat)
+       > library(SmoothPLS)
+       > 
+       > test_check("SmoothPLS")
+       Saving _problems/test-lambda-90.R
+       [ FAIL 1 | WARN 6 | SKIP 0 | PASS 69 ]
        
        ══ Failed tests ════════════════════════════════════════════════════════════════
-       ── Error ('test-get-zones-coverage.R:109:3'): spod_clean_zones_v1 handles invalid geometries ──
-       Error in `st_make_valid.sfc(st_geometry(x), ...)`: package lwgeom required, please install it first
-       Backtrace:
-           ▆
-        1. └─spanishoddata:::spod_clean_zones_v1("dummy_path.shp", "districts") at test-get-zones-coverage.R:109:3
-        2.   ├─sf::st_make_valid(zones_sf[invalid_geometries, ]) at spanishoddata/R/get-zones.R:223:5
-        3.   └─sf:::st_make_valid.sf(zones_sf[invalid_geometries, ])
-        4.     ├─sf::st_set_geometry(x, st_make_valid(st_geometry(x), ...))
-        5.     ├─sf::st_make_valid(st_geometry(x), ...)
-        6.     └─sf:::st_make_valid.sfc(st_geometry(x), ...)
+       ── Failure ('test-lambda.R:82:3'): evaluate_lambda sensitivity to integration parameters ──
+       Expected `evaluate_lambda(...)` to run silently.
+       Actual noise: warnings.
        
-       [ FAIL 1 | WARN 4 | SKIP 5 | PASS 361 ]
+       [ FAIL 1 | WARN 6 | SKIP 0 | PASS 69 ]
        Error:
        ! Test failures.
        Execution halted
+     ```
+
+# SpaDES.core (3.3.0)
+
+* GitHub: <https://github.com/PredictiveEcology/SpaDES.core>
+* Email: <mailto:eliot.mcintire@canada.ca>
+* GitHub mirror: <https://github.com/cran/SpaDES.core>
+
+Run `revdepcheck::revdep_details(, "SpaDES.core")` for more info
+
+## In both
+
+*   checking for non-standard things in the check directory ... NOTE
+     ```
+     Found the following files/directories:
+       ‘pak’
      ```
 
 # sparrpowR (0.2.9)
@@ -1410,7 +1292,7 @@ Run `revdepcheck::revdep_details(, "sperrorest")` for more info
             |                                                             ^
      ```
 
-# sRACIPE (2.4.0)
+# sRACIPE (2.6.0)
 
 * GitHub: <https://github.com/lusystemsbio/sRACIPE>
 * Email: <mailto:m.lu@northeastern.edu>
@@ -1468,256 +1350,20 @@ Run `revdepcheck::revdep_details(, "survstan")` for more info
        All declared Imports should be used.
      ```
 
-# synergyfinder (3.20.0)
+# UniCensorEM (0.1.0)
 
-* Email: <mailto:shuyu.zheng@helsinki.fi>
+* Email: <mailto:shikhar1093tyagi@gmail.com>
+* GitHub mirror: <https://github.com/cran/UniCensorEM>
 
-Run `revdepcheck::revdep_details(, "synergyfinder")` for more info
-
-## In both
-
-*   checking dependencies in R code ... WARNING
-     ```
-     '::' or ':::' import not declared from: ‘scales’
-     Namespaces in Imports field not imported from:
-       ‘future’ ‘gstat’ ‘nleqslv’ ‘sp’ ‘tidyverse’
-       All declared Imports should be used.
-     ```
-
-*   checking R code for possible problems ... NOTE
-     ```
-     ...
-       (/scratch/henrik/revdep/future/checks/synergyfinder/new/synergyfinder.Rcheck/00_pkg_src/synergyfinder/R/calculate_synergy_score.R:371-389)
-     ZIP : <anonymous>: no visible global function definition for ‘:=’
-       (/scratch/henrik/revdep/future/checks/synergyfinder/new/synergyfinder.Rcheck/00_pkg_src/synergyfinder/R/calculate_synergy_score.R:371-389)
-     ZIP: no visible binding for global variable ‘.’
-       (/scratch/henrik/revdep/future/checks/synergyfinder/new/synergyfinder.Rcheck/00_pkg_src/synergyfinder/R/calculate_synergy_score.R:393-395)
-     ZIP: no visible binding for global variable ‘ZIP_fit’
-       (/scratch/henrik/revdep/future/checks/synergyfinder/new/synergyfinder.Rcheck/00_pkg_src/synergyfinder/R/calculate_synergy_score.R:411-413)
-     ZIP: no visible binding for global variable ‘ZIP_ref’
-       (/scratch/henrik/revdep/future/checks/synergyfinder/new/synergyfinder.Rcheck/00_pkg_src/synergyfinder/R/calculate_synergy_score.R:411-413)
-     ZIP: no visible binding for global variable ‘ZIP_synergy’
-       (/scratch/henrik/revdep/future/checks/synergyfinder/new/synergyfinder.Rcheck/00_pkg_src/synergyfinder/R/calculate_synergy_score.R:411-413)
-     Undefined global functions or variables:
-       . := Bliss_ref HSA_ref ZIP_fit ZIP_ref ZIP_synergy adjust angle
-       block_id color conc1 conc2 css data dev.list dev.off end head id
-       input_type label left maxn metric n nn pred predict r response
-       response_CI95 response_mean response_origin response_origin_CI95
-       response_origin_mean response_origin_sd response_origin_sem
-       response_sd response_sem right start synergy t.test text theta value
-       x y
-     Consider adding
-       importFrom("grDevices", "dev.list", "dev.off")
-       importFrom("graphics", "text")
-       importFrom("stats", "end", "predict", "start", "t.test")
-       importFrom("utils", "data", "head")
-     to your NAMESPACE file.
-     ```
-
-*   checking Rd files ... NOTE
-     ```
-     checkRd: (-1) FitDoseResponse.Rd:54: Lost braces
-         54 | href{https://onlinelibrary.wiley.com/doi/book/10.1002/0471725315}{Nonlinear
-            |     ^
-     checkRd: (-1) FitDoseResponse.Rd:54-55: Lost braces
-         54 | href{https://onlinelibrary.wiley.com/doi/book/10.1002/0471725315}{Nonlinear
-            |                                                                  ^
-     checkRd: (-1) FitDoseResponse.Rd:55: Escaped LaTeX specials: \&
-     checkRd: (-1) PlotBarometer.Rd:118: Lost braces
-        118 | href{https://www.frontiersin.org/articles/10.3389/fphar.2015.00181/full}{What
-            |     ^
-     checkRd: (-1) PlotBarometer.Rd:118-119: Lost braces
-        118 | href{https://www.frontiersin.org/articles/10.3389/fphar.2015.00181/full}{What
-            |                                                                         ^
-     checkRd: (-1) PlotDoseResponseCurve.Rd:84: Lost braces
-         84 | link[drc]{plot.drc} function. For example, use xlim = c(0.5, 500) or
-            |          ^
-     ```
-
-# telegramR (0.0.1)
-
-* GitHub: <https://github.com/RomanKyrychenko/telegramR>
-* Email: <mailto:roman.kyrychenko@helsinki.fi>
-* GitHub mirror: <https://github.com/cran/telegramR>
-
-Run `revdepcheck::revdep_details(, "telegramR")` for more info
+Run `revdepcheck::revdep_details(, "UniCensorEM")` for more info
 
 ## In both
 
 *   checking dependencies in R code ... NOTE
      ```
-     Namespace in Imports field not imported from: ‘Rcpp’
+     Namespaces in Imports field not imported from:
+       ‘grDevices’ ‘methods’ ‘utils’
        All declared Imports should be used.
-     ```
-
-# terra (1.9-34)
-
-* GitHub: <https://github.com/rspatial/terra>
-* Email: <mailto:r.hijmans@gmail.com>
-* GitHub mirror: <https://github.com/cran/terra>
-
-Run `revdepcheck::revdep_details(, "terra")` for more info
-
-## In both
-
-*   checking examples ... ERROR
-     ```
-     Running examples in ‘terra-Ex.R’ failed
-     The error most likely occurred in:
-     
-     > ### Name: viewshed
-     > ### Title: Compute a viewshed
-     > ### Aliases: viewshed viewshed,SpatRaster-method
-     > ### Keywords: spatial
-     > 
-     > ### ** Examples
-     > 
-     > 
-     > f <- system.file("ex/elev.tif", package="terra")
-     > r <- rast(f)
-     > x <- project(r, "EPSG:2169")
-     > p <- cbind(70300, 96982)
-     > v <- viewshed(x, p, 0, 0, 0.85714)
-     Error: [viewshed] viewshed is not available for your version of GDAL. Need 3.1 or higher
-     Execution halted
-     ```
-
-*   checking tests ...
-     ```
-     ...
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    0 tests    
-       test_pitfinder.R..............    1 tests [0;32mOK[0m [0;36m32ms[0m
-       
-       test_plot.R...................    0 tests    
-       test_plot.R...................    0 tests    [0;36m56ms[0m
-       
-       test_project.R................    0 tests    
-       test_project.R................    0 tests    
-       test_project.R................    0 tests    
-       test_project.R................    0 tests    
-       test_project.R................    0 tests    
-       test_project.R................    0 tests    
-       test_project.R................    1 tests [0;32mOK[0m Error: GDAL >= 3 and PROJ >= 7.1 required
-       Execution halted
-     ```
-
-# tramvs (0.0-9)
-
-* Email: <mailto:lucasheinrich.kook@gmail.com>
-* GitHub mirror: <https://github.com/cran/tramvs>
-
-Run `revdepcheck::revdep_details(, "tramvs")` for more info
-
-## In both
-
-*   checking re-building of vignette outputs ... WARNING
-     ```
-     Error(s) in re-building vignettes:
-       ...
-     --- re-building ‘tramvs.Rnw’ using knitr
-     Error: processing vignette 'tramvs.Rnw' failed with diagnostics:
-     Running 'texi2dvi' on 'tramvs.tex' failed.
-     LaTeX errors:
-     ! LaTeX Error: File `tabu.sty' not found.
-     
-     Type X to quit or <RETURN> to proceed,
-     or enter new name. (Default extension: sty)
-     
-     ! Emergency stop.
-     <read *> 
-              
-     l.72 \usepackage
-                     {threeparttable}^^M
-     !  ==> Fatal error occurred, no output PDF file produced!
-     --- failed re-building ‘tramvs.Rnw’
-     
-     SUMMARY: processing the following file failed:
-       ‘tramvs.Rnw’
-     
-     Error: Vignette re-building failed.
-     Execution halted
-     ```
-
-# TriDimRegression (1.0.3)
-
-* GitHub: <https://github.com/alexander-pastukhov/tridim-regression>
-* Email: <mailto:pastukhov.alexander@gmail.com>
-* GitHub mirror: <https://github.com/cran/TriDimRegression>
-
-Run `revdepcheck::revdep_details(, "TriDimRegression")` for more info
-
-## In both
-
-*   checking whether package ‘TriDimRegression’ can be installed ... ERROR
-     ```
-     Installation failed.
-     See ‘/scratch/henrik/revdep/future/checks/TriDimRegression/new/TriDimRegression.Rcheck/00install.out’ for details.
-     ```
-
-## Installation
-
-### Devel
-
-```
-* installing *source* package ‘TriDimRegression’ ...
-** this is package ‘TriDimRegression’ version ‘1.0.3’
-** package ‘TriDimRegression’ successfully unpacked and MD5 sums checked
-** using staged installation
-Error in loadNamespace(x) : there is no package called ‘rstantools’
-Calls: loadNamespace -> withRestarts -> withOneRestart -> doWithOneRestart
-Execution halted
-ERROR: configuration failed for package ‘TriDimRegression’
-* removing ‘/scratch/henrik/revdep/future/checks/TriDimRegression/new/TriDimRegression.Rcheck/TriDimRegression’
-
-
-```
-### CRAN
-
-```
-* installing *source* package ‘TriDimRegression’ ...
-** this is package ‘TriDimRegression’ version ‘1.0.3’
-** package ‘TriDimRegression’ successfully unpacked and MD5 sums checked
-** using staged installation
-Error in loadNamespace(x) : there is no package called ‘rstantools’
-Calls: loadNamespace -> withRestarts -> withOneRestart -> doWithOneRestart
-Execution halted
-ERROR: configuration failed for package ‘TriDimRegression’
-* removing ‘/scratch/henrik/revdep/future/checks/TriDimRegression/old/TriDimRegression.Rcheck/TriDimRegression’
-
-
-```
-# txshift (0.3.8)
-
-* GitHub: <https://github.com/nhejazi/txshift>
-* Email: <mailto:nh@nimahejazi.org>
-* GitHub mirror: <https://github.com/cran/txshift>
-
-Run `revdepcheck::revdep_details(, "txshift")` for more info
-
-## In both
-
-*   checking Rd files ... NOTE
-     ```
-     checkRd: (-1) est_g_exp.Rd:55: Lost braces; missing escapes or markup?
-         55 |  {A - delta}, {A + delta}, and {A + 2 * delta}).
-            |  ^
-     checkRd: (-1) est_g_exp.Rd:55: Lost braces; missing escapes or markup?
-         55 |  {A - delta}, {A + delta}, and {A + 2 * delta}).
-            |               ^
-     checkRd: (-1) est_g_exp.Rd:55: Lost braces; missing escapes or markup?
-         55 |  {A - delta}, {A + delta}, and {A + 2 * delta}).
-            |                                ^
      ```
 
 # vmeasur (0.1.4)
@@ -1734,102 +1380,5 @@ Run `revdepcheck::revdep_details(, "vmeasur")` for more info
      Found the following significant warnings:
        Warning: no DISPLAY variable so Tk is not available
      See ‘/scratch/henrik/revdep/future/checks/vmeasur/new/vmeasur.Rcheck/00install.out’ for details.
-     ```
-
-# WeightedCluster (2.0)
-
-* Email: <mailto:matthias.studer@unige.ch>
-* GitHub mirror: <https://github.com/cran/WeightedCluster>
-
-Run `revdepcheck::revdep_details(, "WeightedCluster")` for more info
-
-## In both
-
-*   checking re-building of vignette outputs ... WARNING
-     ```
-     ...
-     --- failed re-building ‘WeightedClusterFR.Rnw’
-     
-     --- re-building ‘WeightedClusterPreview.Rnw’ using knitr
-     Error: processing vignette 'WeightedClusterPreview.Rnw' failed with diagnostics:
-     Running 'texi2dvi' on 'WeightedClusterPreview.tex' failed.
-     LaTeX errors:
-     ! LaTeX Error: File `a4.sty' not found.
-     
-     Type X to quit or <RETURN> to proceed,
-     or enter new name. (Default extension: sty)
-     
-     ! Emergency stop.
-     <read *> 
-              
-     l.66 \usepackage
-                     {ae}^^M
-     !  ==> Fatal error occurred, no output PDF file produced!
-     --- failed re-building ‘WeightedClusterPreview.Rnw’
-     
-     SUMMARY: processing the following files failed:
-       ‘WeightedCluster.Rnw’ ‘WeightedClusterFR.Rnw’
-       ‘WeightedClusterPreview.Rnw’
-     
-     Error: Vignette re-building failed.
-     Execution halted
-     ```
-
-# wingen (2.2.0)
-
-* GitHub: <https://github.com/AnushaPB/wingen>
-* Email: <mailto:anusha.bishop@berkeley.edu>
-* GitHub mirror: <https://github.com/cran/wingen>
-
-Run `revdepcheck::revdep_details(, "wingen")` for more info
-
-## In both
-
-*   checking re-building of vignette outputs ... ERROR
-     ```
-     ...
-     
-     Quitting from wingen-vignette.Rmd:654-662 [mask results 1]
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     <error/rlang_error>
-     Error:
-     ! [resample] 
-     ---
-     Backtrace:
-         ▆
-      1. ├─terra::resample(rast(lotr_lyr), kgd)
-      2. └─terra::resample(rast(lotr_lyr), kgd)
-      3.   └─terra (local) .local(x, y, ...)
-      4.     └─terra:::messages(x, "resample")
-      5.       └─terra:::error(f, x@pntr$getError())
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     
-     Error: processing vignette 'wingen-vignette.Rmd' failed with diagnostics:
-     [resample] 
-     --- failed re-building ‘wingen-vignette.Rmd’
-     
-     SUMMARY: processing the following file failed:
-       ‘wingen-vignette.Rmd’
-     
-     Error: Vignette re-building failed.
-     Execution halted
-     ```
-
-# zarr (0.4.2)
-
-* GitHub: <https://github.com/R-CF/zarr>
-* Email: <mailto:patrick@vanlaake.net>
-* GitHub mirror: <https://github.com/cran/zarr>
-
-Run `revdepcheck::revdep_details(, "zarr")` for more info
-
-## In both
-
-*   checking package dependencies ... ERROR
-     ```
-     Package required but not available: ‘blosc’
-     
-     See section ‘The DESCRIPTION file’ in the ‘Writing R Extensions’
-     manual.
      ```
 

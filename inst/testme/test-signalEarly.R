@@ -24,6 +24,7 @@ message("*** signalEarly() - no early signaling ... DONE")
 ## because plan(..., earlySignal = TRUE) then produces an error rather than
 ## a deprecation warning
 if (!identical(getOption("future.plan.earlySignal"), "defunct")) {
+  oopts_es <- options(future.plan.earlySignal.enable = TRUE)
 
   message("*** signalEarly() - early signaling ...")
 
@@ -77,6 +78,8 @@ if (!identical(getOption("future.plan.earlySignal"), "defunct")) {
     }, message = function(c) invokeRestart("muffleMessage"))
     stopifnot(inherits(res, "Future"))
   })
+
+  options(oopts_es)
 
   message("*** signalEarly() - with debug output ... DONE")
 }

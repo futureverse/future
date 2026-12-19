@@ -74,11 +74,24 @@ saveImmediateCondition(make_cond("a message", "message"), path = path)
 saveImmediateCondition(make_cond("a warning", "warning"), path = path)
 saveImmediateCondition(make_cond("plain", character(0)), path = path)
 
-## They are signalled when read
+## Not signalled when signal = FALSE (default)
+seen <- character(0L)
+conds <- withCallingHandlers({
+  readImmediateConditions(path = path, signal = FALSE, remove = FALSE)
+}, immediateCondition = function(c) {
+  seen <<- c(seen, conditionMessage(c))
+  if (inherits(c, "message")) invokeRestart("muffleMessage")
+  if (inherits(c, "warning")) invokeRestart("muffleWarning")
+})
+
+stopifnot(length(conds) == 3L, length(seen) == 0L)
+for (obj in conds) stopifnot(identical(obj[["signaled"]], 0L))
+
+## They are signalled when signal = TRUE
 msgs <- character(0L)
 warns <- character(0L)
 conds <- withCallingHandlers({
-  readImmediateConditions(path = path)
+  readImmediateConditions(path = path, signal = TRUE)
 }, message = function(c) {
   msgs <<- c(msgs, conditionMessage(c))
   invokeRestart("muffleMessage")

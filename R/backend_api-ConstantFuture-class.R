@@ -9,7 +9,7 @@ ConstantFuture <- function(..., substitute = FALSE, globals = NULL, packages = N
     finished = t_start
   )
   future[["state"]] <- "finished"
-  future <- structure(future, class = c("ConstantFuture", class(future)))
+  future <- prepend_class(future, "ConstantFuture")
   future
 }
 

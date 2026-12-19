@@ -164,28 +164,47 @@ stopifnot(identical(v, 42L))
 plan(sequential)
 
 
-message("*** plan(sequential, gc = TRUE)")
-oplan <- plan(cluster, gc = TRUE)
+message("*** plan(sequential, gc = ...)")
+oplan <- plan(sequential)
+stopifnot(isFALSE(plan("backend")[["gc"]]))
+oplan <- plan(sequential, gc = TRUE)
+stopifnot(isTRUE(plan("backend")[["gc"]]))
 f <- future(42L)
 v <- value(f)
 print(v)
-stopifnot(identical(v, 42L))
+stopifnot(identical(v, 42L), isTRUE(f[["gc"]]))
 plan(sequential)
 
-message("*** plan(cluster, gc = TRUE)")
-oplan <- plan(cluster, gc = TRUE)
+message("*** plan(cluster, gc = ...)")
+oplan <- plan(cluster, workers = cl)
+stopifnot(isFALSE(plan("backend")[["gc"]]))
 f <- future(42L)
 v <- value(f)
 print(v)
-stopifnot(identical(v, 42L))
+stopifnot(identical(v, 42L), isFALSE(f[["gc"]]))
+
+oplan <- plan(cluster, workers = cl, gc = TRUE)
+stopifnot(isTRUE(plan("backend")[["gc"]]))
+f <- future(42L)
+v <- value(f)
+print(v)
+stopifnot(identical(v, 42L), isTRUE(f[["gc"]]))
 plan(sequential)
 
-message("*** plan(cluster, gc = TRUE)")
-oplan <- plan(cluster, gc = TRUE)
+message("*** plan(multisession, gc = ...)")
+oplan <- plan(multisession, workers = I(1L))
+stopifnot(isFALSE(plan("backend")[["gc"]]))
 f <- future(42L)
 v <- value(f)
 print(v)
-stopifnot(identical(v, 42L))
+stopifnot(identical(v, 42L), isFALSE(f[["gc"]]))
+
+oplan <- plan(multisession, workers = I(1L), gc = TRUE)
+stopifnot(isTRUE(plan("backend")[["gc"]]))
+f <- future(42L)
+v <- value(f)
+print(v)
+stopifnot(identical(v, 42L), isTRUE(f[["gc"]]))
 plan(sequential)
 
 
@@ -333,6 +352,55 @@ plan("reset")
 print(plan())
 
 message("*** plan() w/ commands ... DONE")
+
+
+message("*** plan() - print() ...")
+
+## A non-existing 'workers' argument should not be displayed as
+## 'workers = "<NULL>"'
+plan(sequential)
+out <- capture.output(print(plan()))
+print(out)
+args <- grep("^- args:", out, value = TRUE)
+stopifnot(length(args) == 1L, !grepl("workers", args, fixed = TRUE))
+
+out <- capture.output(print(plan("list")))
+print(out)
+stopifnot(!any(grepl("<NULL>", out, fixed = TRUE)))
+
+## Non-atomic 'workers' are simplified to '<...>' without quotes
+plan(cluster, workers = cl)
+out <- capture.output(print(plan()))
+print(out)
+args <- grep("^- args:", out, value = TRUE)
+stopifnot(length(args) == 1L, grepl("workers = <", args, fixed = TRUE))
+
+## Backend arguments are listed under a single 'Arguments:' entry
+stopifnot(sum(out == "Arguments:") == 1L, !any(grepl("^Argument ", out)))
+plan(sequential)
+
+message("*** plan() - print() ... DONE")
+
+
+message("*** plan() - future.plan.disallow ...")
+
+oopt <- options(future.plan.disallow = "multisession")
+res <- tryCatch(plan(multisession), error = identity)
+stopifnot(inherits(res, "FutureError"))
+res <- tryCatch(plan(multisession, workers = 2L), error = identity)
+stopifnot(inherits(res, "FutureError"))
+res <- tryCatch(plan(tweak(multisession, workers = 2L)), error = identity)
+stopifnot(inherits(res, "FutureError"))
+res <- tryCatch(plan(tweak(tweak(multisession, workers = 2L), gc = TRUE)), error = identity)
+stopifnot(inherits(res, "FutureError"))
+res <- tryCatch(plan(list(sequential, tweak(multisession, workers = 2L))), error = identity)
+stopifnot(inherits(res, "FutureError"))
+## Allowed strategies still work
+plan(sequential)
+plan(cluster, workers = cl)
+options(oopt)
+
+message("*** plan() - future.plan.disallow ... DONE")
 
 
 message("*** plan() - odds'n'ends ...")

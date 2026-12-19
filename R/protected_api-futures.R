@@ -43,12 +43,11 @@ futures.environment <- function(x, ...) {
 }
 
 #' @export
-#' @importFrom listenv listenv
 futures.listenv <- function(x, ...) {
   fs <- futureOf(envir = x, mustExist = FALSE, drop = FALSE)
 
   ## Create object of same class as 'x'
-  res <- listenv()
+  res <- listenv::listenv()
   length(res) <- length(fs)
   for (ii in seq_along(fs)) {
     f <- fs[[ii]]

@@ -55,7 +55,7 @@ reset.list <- function(x, ...) {
 reset.environment <- function(x, ...) {
   fs <- futures(x)
   names <- names(fs)
-  fs <- as.list(fs)
+  fs <- as.list(fs, all.names = TRUE)
   names(fs) <- names
   reset(fs, ...)
 }
@@ -94,7 +94,7 @@ reset.Future <- function(x, ...) {
     "state"
   )
   
-  class(future) <- "Future"
+  class(future) <- structure("Future", package = .packageName)
 
   drop <- setdiff(names(future), core_fields)
   for (name in drop) {

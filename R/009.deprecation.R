@@ -5,7 +5,11 @@ deprecateArgument <- function(fcn, name, value) {
   action <- match.arg(action, choices = c("deprecated", "defunct", "ignore"))
   if (action == "ignore") return()
   dfcn <- if (action == "deprecated") .Deprecated else .Defunct
-  msg <- sprintf("future::%s() no longer takes argument '%s'. Attempts to use will eventually be ignored and then become an error: %s = %s", fcn, name, name, deparse(value)[1])
+  ## Arguments that are already ignored
+  ignored <- (fcn == "future" && name == "earlySignal") ||
+             (fcn == "plan" && name == "earlySignal" && !isTRUE(getOption("future.plan.earlySignal.enable", FALSE)))
+  what <- if (ignored) "are ignored and will eventually become an error" else "will eventually be ignored and then become an error"
+  msg <- sprintf("future::%s() no longer takes argument '%s'. Attempts to use %s: %s = %s", fcn, name, what, name, deparse(value)[1])
 
   calls <- sys.calls()
   for (kk in seq_along(calls)) {

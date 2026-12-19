@@ -21,10 +21,10 @@ ClusterFutureBackend <- local({
   ## Most recent 'workers' set up
   last <- NULL
 
-  function(workers = availableWorkers(constraints = "connections"), gc = TRUE, earlySignal = FALSE, interrupts = FALSE, persistent = FALSE, ...) {
+  function(workers = availableWorkers(constraints = "connections"), gc = FALSE, interrupts = FALSE, persistent = FALSE, ...) {
     debug <- isTRUE(getOption("future.debug"))
     if (debug) {
-      mdebugf_push("ClusterFutureBackend(..., persistent = %s, gc = %s, earlySignal = %s) ...", persistent, gc, earlySignal)
+      mdebugf_push("ClusterFutureBackend(..., persistent = %s, gc = %s) ...", persistent, gc)
       on.exit(mdebugf_pop())
     }
     
@@ -55,7 +55,12 @@ ClusterFutureBackend <- local({
         last <<- NULL
         
         if (debug) mdebug_push("Starting new cluster ...")
-        cluster <- clusterRegistry$startCluster(workers, makeCluster = .makeCluster, ..., debug = debug)
+        ## Argument 'earlySignal' is deprecated and hidden, i.e. it arrives
+        ## via '...', but it must not be passed on to makeCluster()
+        startCluster <- function(..., earlySignal = NULL) {
+          clusterRegistry$startCluster(workers, makeCluster = .makeCluster, ..., debug = debug)
+        }
+        cluster <- startCluster(...)
         if (debug) {
           mprint(cluster)
           mdebug_pop()
@@ -106,13 +111,13 @@ ClusterFutureBackend <- local({
     core <- MultiprocessFutureBackend(
       workers = workers,
       reg = reg,
-      earlySignal = earlySignal,
       interrupts = interrupts,
       persistent = persistent,
+      gc = gc,
       ...
     )
     core[["futureClasses"]] <- c("ClusterFuture", core[["futureClasses"]])
-    core <- structure(core, class = c("ClusterFutureBackend", class(core)))
+    core <- prepend_class(core, "ClusterFutureBackend")
     core
   }
 })
@@ -156,7 +161,9 @@ print.ClusterFutureBackend <- function(x, details = c("workers"), validate = FAL
 
       if (validate) {
         alive <- isNodeAlive(node)
-        if (alive) {
+        if (is.na(alive)) {
+          details <- c(details, "unknown if alive")
+        } else if (alive) {
           details <- c(details, "alive")
         } else {
           details <- c(details, "not alive")
@@ -213,7 +220,7 @@ launchFuture.ClusterFutureBackend <- function(backend, future, ...) {
   ## rather than worker index? /HB 2025-07-04
   node_idx <- requestNode(await = function() {
     FutureRegistry(reg, action = "collect-first", earlySignal = TRUE, debug = debug)
-  }, backend = backend, timeout = timeout, delta = delta, alpha = alpha)
+  }, backend = backend, timeout = timeout, delta = delta, alpha = alpha, future = future)
   workers <- backend[["workers"]] ## Backend might have been updated
   future[["node"]] <- node_idx
   
@@ -248,7 +255,7 @@ launchFuture.ClusterFutureBackend <- function(backend, future, ...) {
     if (debug) mdebug_push("requirePackages() ...")
     
     packages <- future[["packages"]]
-    if (debug) mdebug("packages: [n=%d] %s", length(packages), commaq(packages))
+    if (debug) mdebugf("packages: [n=%d] %s", length(packages), commaq(packages))
     
     ## Nothing to do?
     if (length(packages) > 0L) { 
@@ -282,35 +289,14 @@ launchFuture.ClusterFutureBackend <- function(backend, future, ...) {
   ##     previous futures are not affecting this one, which
   ##     may happen even if the future is evaluated inside a
   ##     local, e.g. local({ a <<- 1 }).
+  ##     This is done on the worker, right after the future has been
+  ##     evaluated, cf. evalFuture(), which frees up memory
+  ##     before the next future is sent and avoids an extra
+  ##     round-trip to the worker.
   ##     If the persistent = TRUE, this will be skipped.
   ##
   ##     SPECIAL CASE: Do not erase if a
   ##     parallelly::makeClusterSequential() is used
-  persistent <- isTRUE(future[["persistent"]])
-  if (!persistent && !inherits(node, "sequential_node")) {
-    if (debug) mdebug_push("eraseGlobalEnvironment() ...")
-    
-    t_start <- Sys.time()
-    
-    ## (i) Reset global environment of cluster node such that
-    ##     previous futures are not affecting this one, which
-    ##     may happen even if the future is evaluated inside a
-    ##     local, e.g. local({ a <<- 1 }).
-    ## Blocking cluster-node call
-    cluster_call_blocking(cl, fun = grmall, future = future, when = "call grmall() on", expected = "future-grmall")
-
-    ## Add event to future journal
-    if (inherits(future[[".journal"]], "FutureJournal")) {
-      appendToFutureJournal(future,
-           event = "eraseWorker",
-        category = "overhead",
-          parent = "launch",
-           start = t_start,
-            stop = Sys.time()
-      )
-    }
-    if (debug) mdebug_pop()
-  }
 
 
   ## (3) Garbage collection
@@ -332,6 +318,7 @@ launchFuture.ClusterFutureBackend <- function(backend, future, ...) {
   data <- getFutureData(future, mc.cores = 1L, debug = debug)
   node <- workers[[worker]]
   ## Non-blocking cluster-node call
+  data[["context"]][["eraseGlobalenv"]] <- !isTRUE(future[["persistent"]]) && !inherits(node, "sequential_node")
   node_call_nonblocking(node, fun = evalFuture, args = list(data), future = future, when = "launch future on")
   FutureRegistry(reg, action = "add", future = future, earlySignal = FALSE, debug = debug)
   if (debug) mdebug_pop()
@@ -406,6 +393,20 @@ stopWorkers.ClusterFutureBackend <- function(backend, interrupt = TRUE, ...) {
   
   ## Stop workers
   mdebugf_push("Stop cluster workers ...")
+
+  ## SANITY CHECK: Assert that the backend's worker list is in sync with
+  ## the memoized cluster that clusterRegistry holds.
+  ## See also https://github.com/futureverse/future/issues/820 and
+  ## https://github.com/futureverse/future/issues/830.
+  workers <- backend[["workers"]]
+  registered <- clusterRegistry$getCluster(debug = debug)
+  if (!is.null(registered) && !identical(workers, registered)) {
+    warning(FutureWarning(sprintf(
+      "Detected the workers of %s to be out of sync with the memoized cluster. This leaves stray, unclosed connections behind that will trigger a 'closing unused connection' warning when the garbage collector runs",
+      class(backend)[1]
+    )))
+  }
+
   clusterRegistry$stopCluster(debug = debug)
   env <- environment(ClusterFutureBackend)
   env[["last"]] <- NULL
@@ -462,7 +463,7 @@ nbrOfFreeWorkers.ClusterFutureBackend <- function(evaluator, ...) {
   Sys.unsetenv("R_FUTURE_PLAN")
   on.exit({
     if (!is.na(oenv)) Sys.setenv(R_FUTURE_PLAN = oenv)
-  })
+  }, add = TRUE)
   
   args <- list(...)
   
@@ -530,17 +531,17 @@ getSocketSelectTimeout <- function(future, timeout = NULL) {
 
   timeout <- getOption("future.cluster.resolved.timeout")
   if (is.null(timeout)) {
+    timeout <- getOption("future.resolved.timeout")
     if (is.null(timeout)) {
-      timeout <- getOption("future.resolved.timeout")
-      if (is.null(timeout)) {
-        timeout <- 0.01
-      }
+      timeout <- 0.01
     }
-      
-    if (timeout < 0) {
-      warning("Secret option 'future.resolved.timeout' is negative, which causes resolved() to wait until the future is resolved. This feature is only used for testing purposes of the future framework and must not be used elsewhere", immediate. = TRUE)
-      timeout <- NULL
-    }
+  }
+
+  ## A negative timeout means wait until the future is resolved, which
+  ## is what a NULL timeout does. This is not memoized.
+  if (timeout < 0) {
+    warning("Secret option 'future.resolved.timeout' is negative, which causes resolved() to wait until the future is resolved. This feature is only used for testing purposes of the future framework and must not be used elsewhere", immediate. = TRUE)
+    return(NULL)
   }
 
   ## WORKAROUND: Non-integer timeouts (at least < 2.0 seconds) may result
@@ -639,7 +640,10 @@ resolved.ClusterFuture <- function(x, timeout = NULL, ...) {
   ## also the one that evaluates/resolves/queries it.
   assertOwner(future)
 
-  if (debug) mdebugf_push("resolved() for %s (%s) ...", class(future)[1], sQuoteLabel(future))
+  if (debug) {
+    mdebugf_push("resolved() for %s (%s) ...", class(future)[1], sQuoteLabel(future))
+    on.exit(mdebug_pop())
+  }
 
   node_idx <- future[["node"]]
   cl <- workers[node_idx]
@@ -735,8 +739,6 @@ resolved.ClusterFuture <- function(x, timeout = NULL, ...) {
     res <- TRUE
   }
 
-  if (debug) mdebug_pop()
-
   if (res) {
     ## Assert result is for the expected future
     assertFutureResult(future, debug = debug)
@@ -763,6 +765,7 @@ result.ClusterFuture <- function(future, ...) {
   if (!is.null(result)) { 
     if (debug) mdebugf("result already collected: %s", class(result)[1])
     
+    result <- discardResultOfCanceledFuture(future, result)
     if (inherits(result, "FutureError")) {
       stop(result)
     }
@@ -788,7 +791,7 @@ result.ClusterFuture <- function(future, ...) {
       future <- handleInterruptedFuture(backend, future = future)
       result <- future[["result"]]
       if (inherits(result, "FutureError")) stop(result)
-      stop_if_not(inherits(future, "FutureResult"))
+      stop_if_not(inherits(result, "FutureResult"))
       return(result)
     }
     assertValidConnection(future)
@@ -799,6 +802,8 @@ result.ClusterFuture <- function(future, ...) {
     if (inherits(result, "FutureResult")) {
       ## Assert result is for the expected future
       assertFutureResult(future)
+      result <- discardResultOfCanceledFuture(future, result)
+      if (inherits(result, "FutureError")) stop(result)
       return(result)
     } else if (inherits(result, "FutureInterruptError")) {
       stop(result)
@@ -806,10 +811,10 @@ result.ClusterFuture <- function(future, ...) {
       future[["result"]] <- result
       ## Assert result is for the expected future
       assertFutureResult(future)
-      ## Remove future from registry
+      ## Remove future from registry, if registered
       backend <- future[["backend"]]
       reg <- backend[["reg"]]
-      FutureRegistry(reg, action = "remove", future = future, earlySignal = FALSE, debug = debug)
+      FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE, debug = debug)
       stop(result)
     }
   })
@@ -922,7 +927,7 @@ receiveMessageFromWorker <- local({
     if (inherits(msg, "FutureResult")) {
       result <- msg
       if (debug) mdebug("Received FutureResult")
-  
+
       if (inherits(future[[".journal"]], "FutureJournal")) {
         appendToFutureJournal(future,
              event = "receiveResult",
@@ -960,12 +965,9 @@ receiveMessageFromWorker <- local({
       ## Garbage collect cluster worker?
       if (future[["gc"]]) {
         if (debug) mdebug_push("Garbage collecting worker ...")
-        ## Cleanup global environment while at it
-        if (!isTRUE(future[["persistent"]])) {
-          ## Blocking cluster-node call
-          cluster_call_blocking(cl[1], fun = grmall, future = future, when = "call grmall() on", expected = "future-grmall")
-        }
-        
+        ## NOTE: The global environment of the worker was already
+        ## erased after the future was evaluated, cf. evalFuture()
+        ##
         ## WORKAROUND: Need to clear cluster worker before garbage collection.
         ## This is needed for workers running R (<= 3.3.1). It will create
         ## another teeny, dummy object on the worker allowing any previous
@@ -976,7 +978,7 @@ receiveMessageFromWorker <- local({
         cluster_call_blocking(cl[1], function() "future-clearing-cluster-worker", future = future, when = "call dummy() on", expected = "future-clearing-cluster-worker")
         
         ## Blocking cluster-node call
-        cluster_call_blocking(cl[1], function() { gc(); "future-gc" }, verbose = FALSE, reset = FALSE, future = future, when = "call gc() on", expected = "future-gc")
+        cluster_call_blocking(cl[1], function() { gc(); "future-gc" }, future = future, when = "call gc() on", expected = "future-gc")
         if (debug) mdebug_pop()
       }
 
@@ -985,6 +987,9 @@ receiveMessageFromWorker <- local({
       if (debug) mdebugf("Received %s", class(msg)[1])
       future[["result"]] <- msg
       future[["state"]] <- "failed"
+
+      ## Remove future from registry, if registered
+      FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE, debug = debug)
     } else if (inherits(msg, "condition")) {
       condition <- msg
       
@@ -1046,7 +1051,7 @@ requestNode <- local({
     if (inherits(con, "connection")) close(con)
   })
 
-  function(await, backend, timeout, delta, alpha, validateWorker = TRUE) {
+  function(await, backend, timeout, delta, alpha, validateWorker = TRUE, future = NULL) {
     debug <- isTRUE(getOption("future.debug"))
     if (debug) {
       mdebug_push("requestNode() ...")
@@ -1096,7 +1101,7 @@ requestNode <- local({
       await()
   
       iter <- iter + 1L
-      dt <- difftime(Sys.time(), t0)
+      dt <- difftime(Sys.time(), t0, units = "secs")
     }
     if (debug) {
       mdebugf("Total time: %s", dt)
@@ -1226,6 +1231,7 @@ requestNode <- local({
 
         workers[[node_idx]] <- node2
         backend[["workers"]] <- workers
+        clusterRegistry$setCluster(workers)
         node <- node2
 
         if (debug) {
@@ -1419,9 +1425,10 @@ getPsockImmediateConditionHandler <- local({
       parallel_sendData <- get("sendData", mode = "function", envir = ns)
 
       ## Find the 'master' argument of the worker's {slave,work}Loop()
-      envir <- sys.frame(frame)
+      nframes <- sys.nframe()
       master <- NULL
-      while (!identical(envir, .GlobalEnv) && !identical(envir, emptyenv())) {
+      while (frame <= nframes) {
+        envir <- sys.frame(frame)
         if (exists("master", mode = "list", envir = envir, inherits = FALSE)) {
           master <- get("master", mode = "list", envir = envir, inherits = FALSE)
           if (inherits(master, c("SOCKnode", "SOCK0node"))) {
@@ -1433,12 +1440,11 @@ getPsockImmediateConditionHandler <- local({
           }
         }
         frame <- frame + 1L
-        envir <- sys.frame(frame)
       }
-    }  
+    }
 
     ## Failed to locate 'master' or 'parallel:::sendData()',
-    ## so just ignore immedicate conditions
+    ## so just ignore immediate conditions
     sendCondition <<- function(cond) NULL
   }
 }) ## getPsockImmediateConditionHandler()
@@ -1541,7 +1547,7 @@ handleInterruptedFuture <- local({
     node <- cl[[1]]
     cl <- NULL
     host <- node[["host"]]
-    event <- if (state %in% "running") {
+    if (state %in% "running") {
       event <- sprintf("failed for unknown reason while %s", state)
       future[["state"]] <- "interrupted"
     } else {
@@ -1561,11 +1567,7 @@ handleInterruptedFuture <- local({
   
     ## Remove from backend
     reg <- backend[["reg"]]
-    exists <- FutureRegistry(reg, action = "contains", future = future, debug = debug)
-    if (exists) {
-      FutureRegistry(reg, action = "remove", future = future, earlySignal = FALSE, debug = debug)
-      if (debug) mdebug("Erased future from future backend")
-    }
+    FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE, debug = debug)
 
     if (debug) {
       mdebug("Future workers after handling interrupted future:")
@@ -1604,6 +1606,7 @@ handleInterruptedFuture <- local({
 
         ## Update backend
         backend[["workers"]] <- workers
+        clusterRegistry$setCluster(workers)
 
         node <- NULL
         
@@ -1701,6 +1704,10 @@ clusterRegistry <- local({
   ## We only allow one parallel 'cluster' per session
   cluster <- NULL
 
+  ## Does clusterRegistry() own 'cluster'?
+  ## It owns it if it create it via startCluster(), otherwise not
+  owned <- FALSE
+
   getCluster <- function(..., debug = FALSE) {
     if (debug) {
       mdebug_push("getCluster() ...")
@@ -1734,18 +1741,24 @@ clusterRegistry <- local({
 
     ## Memoize
     cluster <<- cl
+    owned <<- TRUE
 
     cluster
   } ## startCluster()
 
+  setCluster <- function(cl) {
+    ## Update the memoized cluster if we own it, otherise not
+    if (owned) cluster <<- cl
+  }
+
   stopCluster <- function(debug = FALSE) {
     if (debug) {
-      mdebug_push("Stopping existing cluster ...")
+      mdebug_push("Stopping self-owned cluster ...")
       on.exit(mdebug_pop())
     }
     ## Nothing to do?
-    if (is.null(cluster)) {
-      if (debug) mdebug("No pre-existing cluster. Skipping")
+    if (!owned) {
+      if (debug) mdebug("No self-owned cluster. Skipping")
       return(NULL)
     }
 
@@ -1753,6 +1766,7 @@ clusterRegistry <- local({
     ## Clear memoization of cluster, regardless of success or failure
     on.exit({
       cluster <<- NULL
+      owned <<- FALSE
     }, add = TRUE)
 
     if (debug) {
@@ -1795,6 +1809,7 @@ clusterRegistry <- local({
   list(
       getCluster = getCluster,
     startCluster = startCluster,
+      setCluster = setCluster,
      stopCluster = stopCluster
   )
 }) ## clusterRegistry()

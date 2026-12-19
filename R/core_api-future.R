@@ -163,11 +163,11 @@
 future <- function(expr, envir = parent.frame(), substitute = TRUE, lazy = FALSE, seed = FALSE, globals = TRUE, packages = NULL, stdout = TRUE, conditions = "condition", label = NULL, ...) {
   debug <- isTRUE(getOption("future.debug"))
   if (debug) {
-    mdebugf_push("future(..., label = %s) ...", sQuoteLabel(label))
+    depth <- mdebugf_push("future(..., label = %s) ...", sQuoteLabel(label))
     mdebugf("lazy: %s", lazy)
     mdebugf("stdout: %s", stdout)
     mdebugf("conditions: [n=%d] %s", length(conditions), commaq(conditions))
-    on.exit(mdebugf_pop())
+    on.exit(mdebugf_pop(depth = depth))
   }
   
   if (substitute) expr <- substitute(expr)
@@ -197,6 +197,12 @@ future <- function(expr, envir = parent.frame(), substitute = TRUE, lazy = FALSE
         deprecateArgument("future", name, future[[name]])
       }
     }
+  }
+
+  ## Argument 'earlySignal' is ignored. The setting is instead taken from
+  ## the future backend when the future is launched, cf. plan()
+  if (is.element("earlySignal", args_names)) {
+    future[["earlySignal"]] <- NULL
   }
 
   ## WORKAROUND: Was argument 'local' specified?

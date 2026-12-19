@@ -48,6 +48,20 @@ local({
     grepl("plan()", msg, fixed = TRUE),
     grepl("myarg", msg, fixed = TRUE)
   )
+  ## plan(..., earlySignal = ...) reports "are ignored" by default, and
+  ## "will eventually be ignored" when re-enabled via hidden option
+  oopts2 <- options(future.plan.earlySignal = NULL,
+                    future.plan.earlySignal.enable = NULL)
+  res <- tryCatch(deprecateArgument("plan", name = "earlySignal", value = TRUE),
+                  warning = identity)
+  stopifnot(inherits(res, "warning"),
+            grepl("are ignored", conditionMessage(res), fixed = TRUE))
+  options(future.plan.earlySignal.enable = TRUE)
+  res <- tryCatch(deprecateArgument("plan", name = "earlySignal", value = TRUE),
+                  warning = identity)
+  stopifnot(inherits(res, "warning"),
+            grepl("will eventually be ignored", conditionMessage(res), fixed = TRUE))
+  options(oopts2)
 })
 
 ## The action can also be requested explicitly

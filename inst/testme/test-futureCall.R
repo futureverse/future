@@ -120,7 +120,8 @@ for (cores in 1:availCores) {
         }
 
         message("- futureCall() #4")
-        ## FIXME: This works and fails in non-expected ways /HB 2022-05-26
+        ## Assert that globals part of the function's local environment
+        ## ('a' in the environment of g()) are found and exported
         local({
           a <- 2
           g <- function() a
@@ -142,8 +143,7 @@ for (cores in 1:availCores) {
             } else {
               stopifnot(inherits(v4, "error"))
             }
-          } else if (isTRUE(getOption("future.globals.keepWhere", TRUE))) {
-            message("future.globals.keepWhere=TRUE")
+          } else {
             if (isTRUE(getOption("future.globals.globalsOf.locals", TRUE))) {
               message("future.globals.globalsOf.locals=TRUE")
               if (globals) {
@@ -162,19 +162,6 @@ for (cores in 1:availCores) {
               } else {
                 stopifnot(identical(v4, truth))
               }
-            }
-          } else {
-            message("future.globals.keepWhere=FALSE")
-            if (isTRUE(getOption("future.globals.globalsOf.locals", TRUE))) {
-              message("future.globals.globalsOf.locals=TRUE")
-              if (globals) {
-                stopifnot(identical(v4, truth))
-              } else {
-                stopifnot(inherits(v4, "error"))
-              }
-            } else {
-              message("future.globals.globalsOf.locals=FALSE")
-              stopifnot(inherits(v4, "error"))
             }
           }
         })
@@ -206,6 +193,42 @@ stopifnot(!is.null(v))
 ## Bug: Now, it instead fails, because it cannot find 'abc'
 print(v)
 stopifnot(inherits(v, "error"))
+
+## Bug: futureCall(..., globals = <character>) used to look up the globals
+## in its own frame, instead of in 'envir', and silently drop them
+fn <- local({ function() a })
+bar <- function() {
+  a <- 42
+  f <- futureCall(fn, globals = "a")
+  value(f)
+}
+v <- tryCatch(bar(), error = identity)
+print(v)
+stopifnot(identical(v, 42))
+
+## A requested global that does not exist is an error, as in future()
+v <- tryCatch(futureCall(function() 1, globals = "non_existing_global"), error = identity)
+print(v)
+stopifnot(inherits(v, "error"))
+
+## A primitive function cannot hold globals in its environment
+bar <- function() {
+  a <- 42
+  f <- futureCall(sum, args = list(1, 2), globals = "a")
+  value(f)
+}
+v <- tryCatch(bar(), error = identity)
+print(v)
+stopifnot(identical(v, 3))
+
+plan(sequential)
+
+## Assert that futureCall() does not evaluate language-object elements
+## (call, symbol, formula, ...) in the 'args' argument
+arg <- quote(y)
+f <- futureCall(identity, list(arg))
+v <- value(f)
+stopifnot(identical(v, arg))
 
 message("*** futureCall() ... DONE")
 

@@ -1,6 +1,7 @@
 #' @tags worker-interrupt
 #' @tags detritus-files
 #' @tags multisession multicore
+#' @tags skip_on_cran
 
 library(future)
 options(future.debug = FALSE)
@@ -46,6 +47,9 @@ for (strategy in strategies) {
     value(f)
   }, FutureError = identity)
   print(v)
+
+  ## An interruption that was not caused by cancel() is never a cancellation
+  stopifnot(!inherits(v, "FutureCanceledError"))
 
   ## A future interrupting itself is not supported on all backends
   stopifnot(

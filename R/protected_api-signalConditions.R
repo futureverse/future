@@ -153,7 +153,7 @@ signalImmediateConditions <- function(future, include = NULL, resignal = FALSE, 
 }
 
 
-make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = FALSE, debug = FALSE) {
+make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = FALSE, drop = FALSE, debug = FALSE) {
   relay <- (stdout || signal)
   if (!relay && !force) return(function(...) TRUE)
 
@@ -189,8 +189,8 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
         if (relayed[ii]) next
         if (debug) mdebugf("relaying element #%d", ii)
         obj <- queue[[ii]]
-        if (is.null(obj) || is.atomic(obj)) {
-          relayed[ii] <- TRUE
+        if (is.null(obj) || is.atomic(obj) || inherits(obj, "DroppedFuture")) {
+          relayed[ii] <<- TRUE
           next
         }
 
@@ -215,6 +215,10 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
           signalConditions(obj, exclude = c(exclude, immediateConditionClasses), resignal = resignal, ...)
         }
         relayed[ii] <<- TRUE
+        if (drop) {
+          drop_future(obj)
+          queue[ii] <<- list(NULL)
+        }
       }
       ## Assert that everything has been relayed
       stop_if_not(all(relayed))
@@ -241,8 +245,21 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
     if (debug) mdebugf("until=%d", until)
     for (ii in seq_len(until)) {
       if (relayed[ii]) next
-      if (debug) mdebugf("relaying element #%d", ii)
       obj <- queue[[ii]]
+
+      ## A future that was dropped after being queued has nothing to relay
+      if (inherits(obj, "DroppedFuture")) {
+        relayed[ii] <<- TRUE
+        queue[ii] <<- list(NULL)
+        next
+      }
+
+      ## Relay in order: An element that is not yet ready to be relayed,
+      ## blocks all elements after it, also when a later element has
+      ## already been relayed, e.g. a non-future element
+      if (!inherits(obj, "Future")) break
+
+      if (debug) mdebugf("relaying element #%d", ii)
       if (inherits(obj, "Future") && !inherits(obj, "DroppedFuture")) {
         if (stdout) value(obj, stdout = TRUE, signal = FALSE)
         if (signal) {
@@ -264,6 +281,11 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
           signalConditions(obj, exclude = c(exclude, immediateConditionClasses), resignal = resignal, ...)
         }
         relayed[ii] <<- TRUE
+        ## Drop only after relaying, so that nothing captured is lost
+        if (drop) {
+          drop_future(obj)
+          queue[ii] <<- list(NULL)
+        }
       }
     }
 

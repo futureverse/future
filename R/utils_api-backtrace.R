@@ -40,7 +40,7 @@ backtrace <- function(future, envir = parent.frame(), ...) {
   }
 
   if (!resolved(future)) {
-    stopf("No error has been caught because the future is unresolved: %s", sQuote(expr))
+    stopf("No error has been caught because the future is unresolved: %s", sQuote(hexpr(expr)))
   }
 
   result <- result(future)
@@ -57,13 +57,13 @@ backtrace <- function(future, envir = parent.frame(), ...) {
   }
 
   if (is.null(error)) {
-    stopf("No error was caught for this future: %s", sQuote(expr))
+    stopf("No error was caught for this future: %s", sQuote(hexpr(expr)))
   }
 
   calls <- error[["calls"]]
 
   if (is.null(calls)) {
-    stopf("The error call stack was not recorded for this future: %s", sQuote(expr))
+    stopf("The error call stack was not recorded for this future: %s", sQuote(hexpr(expr)))
   }
 
   ## Recreate the full call stack

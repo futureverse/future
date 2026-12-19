@@ -1,17 +1,17 @@
 Package: future
-Version: 1.70.0-9027
+Version: 1.83.0-9016
 Title: Unified Parallel and Distributed Processing in R for Everyone
 Depends:
     R (>= 3.2.0)
 Imports:
-    digest,
-    globals (>= 0.18.0),
-    listenv (>= 0.8.0),
+    globals (>= 0.20.0),
+    listenv (>= 1.1.0),
     parallel,
-    parallelly (>= 1.44.0),
+    parallelly (>= 1.48.0),
     tools,
     utils
 Suggests:
+    digest,
     methods,
     RhpcBLASctl,
     R.rsp,
@@ -37,7 +37,7 @@ Description: The purpose of this package is to provide a lightweight and
     Another strength of this package is that global variables and functions
     are automatically identified and exported as needed, making it
     straightforward to tweak existing code to make use of futures.
-License: LGPL (>= 2.1)
+License: Apache License (>= 2)
 LazyLoad: TRUE
 ByteCompile: TRUE
 URL: https://future.futureverse.org, https://github.com/futureverse/future
@@ -63,6 +63,7 @@ Collate:
     'backend_api-FutureRegistry.R'
     'backend_api-UniprocessFuture-class.R'
     'backend_api-evalFuture.R'
+    'backend_api-waitForWorker.R'
     'core_api-cancel.R'
     'core_api-future.R'
     'core_api-reset.R'
@@ -98,11 +99,11 @@ Collate:
     'utils-marshalling.R'
     'utils-objectSize.R'
     'utils-options.R'
+    'utils-parse_env_subset.R'
     'utils-prune_pkg_code.R'
     'utils-registerClusterTypes.R'
     'utils-rng_utils.R'
     'utils-signalEarly.R'
-    'utils-stealth_sample.R'
     'utils-sticky_globals.R'
     'utils-tweakExpression.R'
     'utils-uuid.R'
@@ -119,4 +120,4 @@ Collate:
     'utils_api-sessionDetails.R'
     'utils_api-tweak.R'
     'zzz.R'
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.2

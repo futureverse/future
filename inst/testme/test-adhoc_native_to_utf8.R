@@ -33,3 +33,30 @@ for (kk in seq_along(strings)) {
   ## the above does not work and input == truth
   stopifnot(identical(input, truth) || identical(output, truth))
 }
+
+
+## Backslashes in the input must be preserved as-is, and not be
+## interpreted as escape sequences, e.g. '\n' and '\t' in Windows paths
+check <- intToUtf8(0x2713L)
+strings <- list(
+  list(input = "C:\\temp\\new <U+2713>",
+       truth = paste0("C:\\temp\\new ", check)),
+  list(input = "C:\\Users\\x <U+2713>",
+       truth = paste0("C:\\Users\\x ", check)),
+  list(input = "\"C:\\\\temp\" <U+2713>",
+       truth = paste0("\"C:\\\\temp\" ", check)),
+  list(input = "trailing backslash <U+2713> \\",
+       truth = paste0("trailing backslash ", check, " \\")),
+  list(input = "C:\\temp\\new",
+       truth = "C:\\temp\\new")
+)
+for (kk in seq_along(strings)) {
+  message(sprintf("Backslash test case #%d:", kk))
+  input <- strings[[kk]][["input"]]
+  truth <- strings[[kk]][["truth"]]
+  output <- adhoc_native_to_utf8(input)
+  message(sprintf(" -  input: %s", input))
+  message(sprintf(" - output: %s", output))
+  message(sprintf(" -  truth: %s", truth))
+  stopifnot(identical(output, truth))
+}

@@ -15,7 +15,7 @@ assert_no_positional_args_but_first <- function(call = sys.call(sys.parent())) {
   if (length(ast) == 0L) return()
   names <- names(ast)
   if (is.null(names) || any(names == "")) {    
-    stopf("Function %s() requires that all arguments beyond the first one are passed by name and not by position: %s", as.character(call[[1L]]), deparse(call, width.cutoff = 100L))
+    stopf("Function %s() requires that all arguments beyond the first one are passed by name and not by position: %s", paste(deparse(call[[1L]], width.cutoff = 500L), collapse = ""), hexpr(call, collapse = " "))
   }
 }
 
@@ -208,7 +208,7 @@ assign_globals <- function(envir, globals, exclude = getOption("future.assign_gl
 
 ## Removes all variables in the global environment.
 grmall <- local(function(envir = .GlobalEnv) {
-  vars <- ls(envir = envir, all.names = TRUE)
+  vars <- ls(envir = envir, all.names = TRUE, sorted = FALSE)
   rm(list = vars, envir = envir, inherits = FALSE)
   ## Return a value identifiable for troubleshooting purposes
   "future-grmall"
@@ -271,6 +271,20 @@ if (getRversion() < "4.0.0") {
 }
 
 
+## base::tryInvokeRestart() was added in R 4.0.0. This is a backport
+## using findRestart() and invokeRestart(), which exist in all R
+## versions that this package supports.
+if (getRversion() < "4.0.0") {
+  tryInvokeRestart <- function(r, ...) {
+    if (is.character(r)) {
+      r <- findRestart(r)
+      if (is.null(r)) return(invisible(NULL))
+    }
+    invokeRestart(r, ...)
+  }
+}
+
+
 parseCmdArgs <- function() {
   cmdargs <- getOption("future.cmdargs", commandArgs())
   args <- list()
@@ -329,6 +343,9 @@ parseCmdArgs <- function() {
   classes <- class(x)
   if (length(classes) == 1L && classes == "list") return(nx)
 
+  ## Early return if a 'FutureGlobals' object
+  if (all(classes %in% c("FutureGlobals", "Globals", "list"))) return(nx)
+
   ## Identify all length() methods for this object
   for (class in classes) {
     fun <- getS3method("length", class, optional = TRUE)
@@ -365,7 +382,6 @@ nullcon <- local({
 
 
 ## https://github.com/futureverse/future/issues/130
-#' @importFrom utils packageVersion
 resolveMPI <- local({
   cache <- list()
   
@@ -373,7 +389,9 @@ resolveMPI <- local({
     resolveMPI <- cache[["resolveMPI"]]
     if (is.null(resolveMPI)) {
       resolveMPI <- function(future) {
-        node <- future[["workers"]][[future[["node"]]]]
+        backend <- future[["backend"]]
+        workers <- backend[["workers"]]
+        node <- workers[[future[["node"]]]]
         warnf("resolved() on %s failed to load the Rmpi package. Will use blocking value() instead and return TRUE", sQuote(class(node)[1]))
         value(future, stdout = FALSE, signal = FALSE)
         TRUE
@@ -383,8 +401,10 @@ resolveMPI <- local({
         ns <- getNamespace("Rmpi")
 
         resolveMPI <- function(future) {
-          node <- future[["workers"]][[future[["node"]]]]
-          warnf("resolved() on %s failed to find mpi.iprobe() and mpi.any.tag() in Rmpi %s. Will use blocking value() instead and return TRUE", sQuote(class(node)[1]), packageVersion("Rmpi"))
+          backend <- future[["backend"]]
+          workers <- backend[["workers"]]
+          node <- workers[[future[["node"]]]]
+          warnf("resolved() on %s failed to find mpi.iprobe() and mpi.any.tag() in Rmpi %s. Will use blocking value() instead and return TRUE", sQuote(class(node)[1]), get_namespace_version("Rmpi"))
           value(future, stdout = FALSE, signal = FALSE)
           TRUE
         }
@@ -477,12 +497,33 @@ can_capture_utf8 <- if (.Platform[["OS.type"]] == "windows") {
 
 ## https://github.com/futureverse/future/issues/473
 adhoc_native_to_utf8 <- function(x) {
-  code <- gsub("<U[+]([[:alnum:]]+)>", "\\\\u\\1", x)
-  if (identical(code, x)) return(x)
+  ## Escape existing backslashes, so that they are not interpreted as
+  ## escape sequences by parse() below, e.g. '\n' and '\t' in 'C:\temp\new'
+  escaped <- gsub("\\", "\\\\", x, fixed = TRUE)
+  code <- gsub("<U[+]([[:alnum:]]+)>", "\\\\u\\1", escaped)
+  if (identical(code, escaped)) return(x)
   code <- gsub('"', '\\"', code, fixed = TRUE)
   code <- paste('"', code, '"', sep = "")
   tryCatch({
     expr <- parse(text = code)
     eval(expr, envir = emptyenv())
   }, error = function(ex) x)
+}
+
+prepend_class <- function(x, class, package = .packageName) {
+  new_class <- c(class, class(x))
+  new_class <- new_class[!duplicated(new_class, fromLast = TRUE)]
+  attr(new_class, "package") <- package
+  class(x) <- new_class
+  x
+}
+
+## Avoid utils::packageVersion(), because it hits the file system each time.
+get_namespace_version <- function(pkg) {
+  if (!isNamespaceLoaded(pkg)) {
+    stop(sprintf("Namespace is not loaded: %s", sQuote(pkg)), call. = FALSE)
+  }
+  v <- getNamespaceVersion(pkg)[[1L]]
+  structure(list(as.integer(strsplit(v, "[.-]")[[1L]])),
+            class = c("package_version", "numeric_version"))
 }

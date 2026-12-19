@@ -22,7 +22,6 @@
 \usage{
 FutureBackend(
   ...,
-  earlySignal = FALSE,
   gc = FALSE,
   maxSizeOfObjects = getOption("future.globals.maxSize", +Inf),
   interrupts = TRUE,
@@ -48,8 +47,7 @@ MultiprocessFutureBackend(
 
 ClusterFutureBackend(
   workers = availableWorkers(constraints = "connections"),
-  gc = TRUE,
-  earlySignal = FALSE,
+  gc = FALSE,
   interrupts = FALSE,
   persistent = FALSE,
   ...
@@ -68,16 +66,10 @@ MultisessionFutureBackend(
   rscript_libs = .libPaths(),
   interrupts = TRUE,
   gc = FALSE,
-  earlySignal = FALSE,
   ...
 )
 }
 \arguments{
-\item{earlySignal}{Overrides the default behavior on whether futures
-should resignal ("relay") conditions captured as soon as possible, or
-delayed, for instance, until \code{\link[=value]{value()}} is called on the future.
-(Default: \code{FALSE})}
-
 \item{gc}{Overrides the default behavior of whether futures should trigger
 garbage collection via \code{\link[=gc]{gc()}} on the parallel worker after the value has
 been collected from the worker.

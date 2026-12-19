@@ -32,12 +32,14 @@ calls <- backtrace(env[["b"]])
 print(calls)
 stopifnot(is.list(calls))
 
-lenv <- listenv::listenv()
-lenv[[1]] %<-% { 42L; stop("Woops") }
-lenv[[2]] %<-% { 42L; stop("Woops") }
-calls <- backtrace(lenv[[2]])
-print(calls)
-stopifnot(is.list(calls))
+if (requireNamespace("listenv", quietly = TRUE)) {
+  lenv <- listenv::listenv()
+  lenv[[1]] %<-% { 42L; stop("Woops") }
+  lenv[[2]] %<-% { 42L; stop("Woops") }
+  calls <- backtrace(lenv[[2]])
+  print(calls)
+  stopifnot(is.list(calls))
+} ## if (requireNamespace("listenv", quietly = TRUE))
 
 ll <- list()
 ll[[1]] <- future({ 42L; stop("Woops") })
@@ -62,7 +64,7 @@ message("- No call stack ...")
 f <- future({ 42L; stop("Woops") })
 v <- value(f, signal = FALSE)
 
-if (availableCores() >= 2L) {
+if (parallelly::availableCores() >= 2L) {
   message("- Non-resolved future ...")
   plan(multisession, workers = 2L)
   message("- plan set")

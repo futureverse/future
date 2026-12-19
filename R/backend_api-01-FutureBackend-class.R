@@ -11,11 +11,6 @@
 #'
 #' @param \ldots (optional) Backend-specific named arguments.
 #'
-#' @param earlySignal Overrides the default behavior on whether futures
-#' should resignal ("relay") conditions captured as soon as possible, or
-#' delayed, for instance, until [value()] is called on the future.
-#' (Default: `FALSE`)
-#'
 #' @param gc Overrides the default behavior of whether futures should trigger
 #' garbage collection via [gc()] on the parallel worker after the value has 
 #' been collected from the worker.
@@ -51,13 +46,18 @@
 #' @name FutureBackend-class
 #' @keywords internal
 #' @export
-FutureBackend <- function(..., earlySignal = FALSE, gc = FALSE, maxSizeOfObjects = getOption("future.globals.maxSize", +Inf), interrupts = TRUE, hooks = FALSE) {
+FutureBackend <- function(..., gc = FALSE, maxSizeOfObjects = getOption("future.globals.maxSize", +Inf), interrupts = TRUE, hooks = FALSE) {
   core <- new.env(parent = emptyenv())
 
   if (!is.logical(gc)) {
     str(gc)
   }
   
+  ## Argument 'earlySignal' is deprecated, and therefore hidden
+  args <- list(...)
+  earlySignal <- args[["earlySignal"]]
+  if (is.null(earlySignal)) earlySignal <- FALSE
+  args[["earlySignal"]] <- NULL
   stop_if_not(length(earlySignal) == 1L, is.logical(earlySignal), !is.na(earlySignal))
   stop_if_not(length(gc) == 1L, is.logical(gc), !is.na(gc))
   stop_if_not(length(maxSizeOfObjects) == 1L, is.numeric(maxSizeOfObjects),
@@ -67,13 +67,13 @@ FutureBackend <- function(..., earlySignal = FALSE, gc = FALSE, maxSizeOfObjects
   
   ## Record future plan tweaks, if any
   counters <- c(created = 0L, launched = 0L, finished = 0L)
-  args <- list(..., earlySignal = earlySignal, maxSizeOfObjects = maxSizeOfObjects, gc = gc, interrupts = interrupts, hooks = hooks, uuid = uuid(proc.time()), counters = counters, runtime = 0.0)
+  args <- c(args, list(earlySignal = earlySignal, maxSizeOfObjects = maxSizeOfObjects, gc = gc, interrupts = interrupts, hooks = hooks, uuid = uuid(proc.time()), counters = counters, runtime = 0.0))
   for (name in names(args)) {
     core[[name]] <- args[[name]]
   }
   
   core[["futureClasses"]] <- c("Future")
-  core <- structure(core, class = c("FutureBackend", class(core)))
+  core <- prepend_class(core, "FutureBackend")
   core
 }
 attr(FutureBackend, "tweakable") <- setdiff(names(formals(FutureBackend)), "...")
@@ -116,8 +116,11 @@ print.FutureBackend <- function(x, ...) {
 
   fields <- tweakable(attr(backend, "factory"))
   fields <- setdiff(fields, done)
-  for (name in fields) {
-    s <- c(s, sprintf("Argument %s: %s", sQuote(name), paste(deparse(backend[[name]]), collapse = "") ))
+  if (length(fields) > 0L) {
+    s <- c(s, "Arguments:")
+    for (name in fields) {
+      s <- c(s, sprintf("- %s: %s", sQuote(name), paste(deparse(backend[[name]]), collapse = "") ))
+    }
   }
 
   ## Active futures
@@ -239,7 +242,7 @@ makeFutureBackend <- function(evaluator, ..., debug = FALSE) {
     return(backend)
   }
   
-  mdebugf("Backend function: <%s>", commaq(class(backend)))
+  if (debug) mdebugf("Backend function: <%s>", commaq(class(evaluator)))
   
   factory <- attr(evaluator, "factory")
   if (is.null(factory)) {
@@ -268,7 +271,7 @@ makeFutureBackend <- function(evaluator, ..., debug = FALSE) {
   }
 
   ## Merge tweaked arguments and future-backend evaluator arguments
-  for (name in names(args2)) args[[name]] <- args2[[name]]
+  for (name in names(args2)) args[name] <- list(args2[[name]])
   if (debug) {
     mdebugf("Arguments passed to the future-backend factory: [n=%d]", length(args))
     mstr(args)
@@ -325,8 +328,8 @@ validateFutureGlobals.FutureBackend <- function(backend, future, ..., debug = FA
   }
       
   ## Calculate the total size of globals, unless already done
-  total_size <- attr(globals, "total_size")
-  if (is.na(total_size)) {
+  total_size <- attr(globals, "total_size", exact = TRUE)
+  if (is.null(total_size) || is.na(total_size)) {
     sizes <- lapply(globals, FUN = objectSize)
     sizes <- unlist(sizes, use.names = TRUE)
     total_size <- sum(sizes, na.rm = TRUE)

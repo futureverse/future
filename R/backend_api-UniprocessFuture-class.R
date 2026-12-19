@@ -14,7 +14,7 @@ UniprocessFuture <- function(expr = NULL, substitute = TRUE, envir = parent.fram
   if (substitute) expr <- substitute(expr)
 
   future <- Future(expr = expr, substitute = FALSE, envir = envir, ...)
-  future <- structure(future, class = c("UniprocessFuture", class(future)))
+  future <- prepend_class(future, "UniprocessFuture")
   future
 }
 
@@ -56,6 +56,10 @@ result.UniprocessFuture <- function(future, ...) {
   ## Has the result already been collected?
   result <- future[["result"]]
   if (!is.null(result)) {
+    ## A canceled future is invalid, even though it was resolved when created
+    if (inherits(result, "FutureResult") && "cancel" %in% future[["actions"]]) {
+      result <- canceledFutureError(future)
+    }
     if (inherits(result, "FutureError")) stop(result)
     return(result)
   }

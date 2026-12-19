@@ -2,12 +2,16 @@
 % Please edit documentation in R/core_api-cancel.R
 \name{cancel}
 \alias{cancel}
-\title{Cancel a future}
+\title{Cancel one or more futures}
 \usage{
 cancel(x, interrupt = TRUE, ...)
 }
 \arguments{
-\item{x}{A Future.}
+\item{x}{A \link{Future}, a list, an environment, or a list environment
+(\link[listenv:listenv]{listenv}). Lists and environments may hold
+a mix of futures and non-future elements, and may be nested, e.g.
+a list of lists of futures; every future found, at any depth, is
+canceled.}
 
 \item{interrupt}{If TRUE, running futures are interrupted, if the
 future backend supports it.}
@@ -15,13 +19,40 @@ future backend supports it.}
 \item{\ldots}{All arguments used by the S3 methods.}
 }
 \value{
-\code{cancel()} returns (invisibly) the canceled \link{Future}s after
-flagging them as "canceled" and possibly interrupting them as well.
-
-Canceling a lazy or a finished future has no effect.
+\code{cancel()} returns (invisibly) \code{x} after canceling every \link{Future}
+therein, that is, after flagging each one as "canceled" and
+possibly interrupting it as well. If \code{x} is not a future, or holds
+non-futures, such elements are unaffected.
 }
 \description{
 Cancels futures, with the option to interrupt running ones.
+A canceled future is invalid, e.g. calling \code{\link[=value]{value()}} on it produces
+an error. \code{cancel()} is vectorized, i.e. accepts a set of futures to
+be canceled.
+}
+\details{
+A canceled future is invalid. Calling \code{\link[=value]{value()}} on it produces a
+\link{FutureCanceledError}, which inherits from \link{FutureInterruptError}.
+A \link{FutureInterruptError} can happen also for external reasons. The
+cancelation error is signaled regardless of:
+\itemize{
+\item \code{interrupt}, that is, also when \code{interrupt = FALSE}, or when the
+future backend does not support interrupts;
+\item the state of the future, that is, if it is non-launched, running,
+finished;
+\item the future would have produced a value or an error or not.
+}
+
+If the future is not interrupted, its parallel worker keeps processing
+it until it is done, when the result is collected and immediately
+discarded.
+
+To keep the value of a future that is already resolved, which still
+canceling others, use something like \code{cancel(fs[!resolved(fs)])}.
+
+Canceling an already canceled future, or an interrupted one has no
+effect. Neither has canceling a future that was dropped using
+\code{value(..., drop = TRUE)}.
 }
 \examples{
 \dontshow{if ((interactive() || .Platform[["OS.type"]] != "windows")) withAutoprint(\{ # examplesIf}
@@ -39,7 +70,7 @@ fs <- lapply(c(1, 2), function(duration) {
 ## Wait until at least one of the futures is resolved
 while (!any(resolved(fs))) Sys.sleep(0.1)
 
-## Cancel the future that is not yet resolved
+## Cancel futures that are not yet resolved
 r <- resolved(fs)
 cancel(fs[!r])
 

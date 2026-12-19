@@ -2,6 +2,8 @@
 #'
 #' _WARNING: Please note that this sets up a stateless set of cluster nodes,
 #' which means that `clusterEvalQ(cl, { a <- 3.14 })` will not work.
+#' The exception is `clusterEvalQ()` calls that only attach packages,
+#' e.g. `clusterEvalQ(cl, library(pkg))`, which are supported.
 #' Consider this a first beta version and use it with great care,
 #' particularly because of the stateless nature of the cluster.
 #' For now, I recommend to manually validate that you can get identical
@@ -29,6 +31,14 @@
 #' y <- parallel::parLapply(cl, 11:13, function(x) {
 #'   message("Process ID: ", Sys.getpid())
 #'   mean(rnorm(n = x))
+#' })
+#' str(y)
+#'
+#' ## Attach the 'tools' package for all future parallel tasks
+#' parallel::clusterEvalQ(cl, library(tools))
+#'
+#' y <- parallel::parLapply(cl, c("a.txt", "b.R"), function(x) {
+#'   file_ext(x)
 #' })
 #' str(y)
 #'
@@ -63,8 +73,9 @@
 #' `clusterEvalQ(cl[1:2], ...)`, and `clusterEvalQ(cl[2:1], ...)` in
 #' the above example will all give an error.
 #'
-#' Exceptions to the latter limitation are `clusterSetRNGStream()`
-#' and `clusterExport()`, which can be safely used with future clusters.
+#' Exceptions to the latter limitation are `clusterSetRNGStream()`,
+#' `clusterExport()`, and `clusterEvalQ()` calls that only attach
+#' packages, which can be safely used with future clusters.
 #' See below for more details.
 #'
 #' @section clusterSetRNGStream:
@@ -86,9 +97,25 @@
 #' for all futures created there on.
 #'
 #' @section clusterEvalQ:
-#' If `clusterEvalQ()` is called, the call is ignored, and an error
-#' is produced. The error can be de-escalated to a warning by setting
-#' R option `future.ClusterFuture.clusterEvalQ` to `"warning"`.
+#' [parallel::clusterEvalQ()] is supported only for expressions that
+#' attach packages and nothing else, e.g.
+#'
+#'  * `clusterEvalQ(cl, library(pkg))`
+#'  * `clusterEvalQ(cl, { library(pkg1); library(pkg2) })`
+#'  * `clusterEvalQ(cl, require("pkg"))`
+#'  * `clusterEvalQ(cl, suppressPackageStartupMessages(library(pkg)))`
+#'  * `clusterEvalQ(cl, library(pkg, character.only = TRUE))`
+#'
+#' The packages are recorded and attached by all following futures,
+#' similarly to how `future(..., packages = pkgs)` works.
+#' For all other expressions, including those that mix `library()`
+#' calls with other code, are ignored and an error is produced.
+#' The error can be de-escalated to a warning by setting R option
+#' `future.ClusterFuture.clusterEvalQ` to `"warning"`.
+#'
+#' Note that the packages are not attached when `clusterEvalQ()` is
+#' called, but when the futures are evaluated. This means that
+#' package-loading errors are deferred to `parLapply()` etc.
 #'
 #' @section Benefits of using makeClusterFuture():
 #' 
@@ -123,7 +150,7 @@ makeClusterFuture <- function(specs = nbrOfWorkers(), ...) {
 
   if (is.numeric(specs)) {
     if (specs <= 0) {
-      stop("Argument 'specs' must be a positive integer: %s", specs)
+      stop(sprintf("Argument 'specs' must be a positive integer: %s", specs))
     }
     if (specs != n) {
       stop(sprintf("Value of argument 'specs' does not match the number of workers in the registered future backend (%s:%s): %g != %g", class(backend)[1], backend[["uuid"]], specs, n))
@@ -161,11 +188,11 @@ makeClusterFuture <- function(specs = nbrOfWorkers(), ...) {
     node[["options"]] <- options
     node[["backend"]] <- backend
     node[["cluster_env"]] <- env
-    class(node) <- c("FutureNode")
+    class(node) <- structure("FutureNode", package = .packageName)
     cl[[kk]] <- node
   }
   attr(cl, "cluster_env") <- env
-  class(cl) <- c("FutureCluster", "cluster")
+  class(cl) <- structure(c("FutureCluster", "cluster"), package = .packageName)
   env[["cluster"]] <- cl
   cl
 }
@@ -181,6 +208,9 @@ print.FutureCluster <- function(x, ...) {
   types <- vapply(exports, FUN.VALUE = NA_character_, FUN = typeof)
   info <- sprintf("%s (%s)", names, types)
   cat(sprintf("Exports: [n=%d] %s\n", length(exports), comma(info)))
+
+  packages <- cluster_env[["packages"]]
+  cat(sprintf("Packages: [n=%d] %s\n", length(packages), commaq(packages)))
 
   clusterEvalQs <- cluster_env[["clusterEvalQs"]]
   n <- length(clusterEvalQs)
@@ -204,6 +234,8 @@ print.FutureCluster <- function(x, ...) {
       sprintf("This %s cluster was set up under a future backend (%s:%s) that is not compatible with the current future backend (%s:%s). Make sure that the backend was not re-configured since this cluster was created", class(x)[1], class(backend)[1], backend[["uuid"]], class(plan_backend)[1], plan_backend[["uuid"]])
     ), call. = FALSE, immediate. = TRUE)
   }
+
+  invisible(x)
 }
 
 
@@ -283,7 +315,7 @@ sendData.FutureNode <- function(node, data) {
         ## Append <name>=<value> to 'exports'
         name <- args[[1]]
         value <- args[[2]]
-        exports[[name]] <- value
+        exports[name] <- list(value)
         cluster_env[["exports"]] <- exports
       }
 
@@ -307,9 +339,19 @@ sendData.FutureNode <- function(node, data) {
           mdebug("Expression:")
           mprint(expr)
         }
-  
+
         cluster_env <- node[["cluster_env"]]
-  
+
+        ## Does the expression only attach packages? If so, record
+        ## them so that they are attached by all futures created
+        pkgs <- parse_attach_packages(expr, envir = cluster_env[["exports"]])
+        if (!is.null(pkgs)) {
+          if (debug) mdebugf("Packages recorded: [n=%d] %s", length(pkgs), commaq(pkgs))
+          cluster_env[["packages"]] <- unique(c(cluster_env[["packages"]], pkgs))
+          node[["future"]] <- ConstantFuture(list(value = NULL), substitute = FALSE)
+          return(invisible(node))
+        }
+
         ## Record ignored clusterEvalQ() expressions
         clusterEvalQs <- cluster_env[["clusterEvalQs"]]
         if (is.null(clusterEvalQs)) clusterEvalQs <- list()
@@ -357,6 +399,11 @@ sendData.FutureNode <- function(node, data) {
       options[["globals"]] <- globals
     }
 
+    packages <- cluster_env[["packages"]]
+    if (length(packages) > 0) {
+      options[["packages"]] <- unique(c(packages, options[["packages"]]))
+    }
+
     node[["future"]] <- local({
       if (debug) {
         mdebug_push("Create future ...")
@@ -367,7 +414,21 @@ sendData.FutureNode <- function(node, data) {
       fun <- data[["fun"]]
       args <- data[["args"]]
 
-      expr <- quote(do.call(fun, args = args))
+      ## Ensure 'fun' and 'args' are always available on the worker
+      globals <- options[["globals"]]
+      required_globals <- list(fun = fun, args = args)
+      if (is.null(globals)) {
+        globals <- required_globals
+      } else if (is.logical(globals) || is.character(globals)) {
+        attr(globals, "add") <- c(required_globals, attr(globals, "add"))
+      } else if (is.list(globals)) {
+        globals <- c(required_globals, globals)
+      }
+      options[["globals"]] <- globals
+
+      ## quote(..., quote = TRUE) is needed in order to avoid evaluating
+      ## language object (e.g. call, symbol, formula, ...) here
+      expr <- quote(do.call(fun, args = args, quote = TRUE))
       future_args <- list(expr = quote(expr), substitute = FALSE)
       future_args <- c(future_args, options)
 
@@ -455,7 +516,7 @@ called_via_clusterSetRNGStream <- function(calls = sys.calls()) {
       return(FALSE)
     }
   }
-  if (!found) return(FALSE)
+  if (!found || jj <= 1L) return(FALSE)
   jj <- jj - 1L
 
   call <- calls[[jj]][[1]]
@@ -505,7 +566,7 @@ called_via_clusterExport <- function(calls = sys.calls()) {
       return(FALSE)
     }
   }
-  if (!found) return(FALSE)
+  if (!found || jj <= 1L) return(FALSE)
   jj <- jj - 1L
 
   call <- calls[[jj]][[1]]
@@ -553,7 +614,7 @@ called_via_clusterEvalQ <- function(calls = sys.calls()) {
       return(FALSE)
     }
   }
-  if (!found) return(FALSE)
+  if (!found || jj <= 1L) return(FALSE)
   jj <- jj - 1L
 
   call <- calls[[jj]][[1]]
@@ -565,3 +626,89 @@ called_via_clusterEvalQ <- function(calls = sys.calls()) {
   }
   FALSE
 } ## called_via_clusterEvalQ()
+
+
+## Parses a clusterEvalQ() expression and returns the package names
+## attached. This is only done if the expression uses basic library()
+## and require() calls, e.g. `library(pkg)`,
+## `{ library(pkg1); base::library("pkg2") }`, and
+## `library(pkg, character.only = TRUE)`.
+## Such calls wrapped in `invisible()`, `suppressMessages()`, and
+## `suppressPackageStartupMessages()` are also accepted.
+## If the expression cannot be parsed this way, NULL is returned.
+parse_attach_packages <- function(expr, envir = NULL) {
+  pkgs <- character(0L)
+
+  parse_expr <- function(expr) {
+    if (!is.call(expr)) return(FALSE)
+
+    fcn <- expr[[1]]
+    ## Drop 'base::' prefix
+    if (is.call(fcn) && identical(fcn[[1]], as.symbol("::")) &&
+        identical(fcn[[2]], as.symbol("base"))) {
+      fcn <- fcn[[3]]
+    }
+    if (!is.symbol(fcn)) return(FALSE)
+    name <- as.character(fcn)
+
+    if (name == "{") {
+      exprs <- as.list(expr)[-1]
+      for (expr in exprs) {
+        if (!parse_expr(expr)) return(FALSE)
+      }
+      return(TRUE)
+    }
+
+    if (name %in% c("(", "invisible", "suppressMessages", "suppressPackageStartupMessages")) {
+      if (length(expr) != 2L || !is.null(names(expr))) return(FALSE)
+      return(parse_expr(expr[[2]]))
+    }
+
+    if (name == "library") {
+      def <- base::library
+    } else if (name == "require") {
+      def <- base::require
+    } else {
+      return(FALSE)
+    }
+
+    call <- tryCatch(match.call(def, call = expr), error = function(e) NULL)
+    if (is.null(call)) return(FALSE)
+    args <- as.list(call)[-1]
+
+    ## Arguments, e.g. 'lib.loc' and 'help', that affect what is attached
+    ## are not supported
+    known <- c("package", "character.only", "quietly", "warn.conflicts", "verbose", "logical.return")
+    if (!all(names(args) %in% known)) return(FALSE)
+
+    character_only <- args[["character.only"]]
+    if (is.null(character_only)) character_only <- FALSE
+    if (!is.logical(character_only) || length(character_only) != 1L ||
+        is.na(character_only)) return(FALSE)
+
+    pkg <- args[["package"]]
+    if (is.null(pkg)) return(FALSE)
+    if (is.symbol(pkg)) {
+      pkg <- as.character(pkg)
+      if (character_only) {
+        if (!pkg %in% names(envir)) return(FALSE)
+        pkg <- envir[[pkg]]
+      }
+    }
+    if (!is.character(pkg) || length(pkg) != 1L ||
+        is.na(pkg) || !nzchar(pkg)) return(FALSE)
+
+    pkgs <<- c(pkgs, pkg)
+    TRUE
+  } ## parse_expr()
+
+  res <- parse_expr(expr)
+
+  ## Non-supported clusterEvalQ() expression?
+  if (!res) return(NULL)
+
+  ## No packages attached?
+  if (length(pkgs) == 0L) return(NULL)
+
+  unique(pkgs)
+} ## parse_attach_packages()

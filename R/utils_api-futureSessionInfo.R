@@ -18,7 +18,11 @@ futureSessionInfo <- function(test = TRUE, anonymize = TRUE) {
   message("*** Package versions")
   p <- c("future", "parallelly", "parallel", "globals", "listenv")
   v <- vapply(p, FUN = function(pkg) {
-    as.character(packageVersion(pkg))
+    ## Suggested packages may not be installed or loaded
+    if (!isNamespaceLoaded(pkg)) {
+      if (!requireNamespace(pkg, quietly = TRUE)) return("<not installed>")
+    }
+    as.character(get_namespace_version(pkg))
   }, FUN.VALUE = NA_character_)
   message(comma(sprintf("%s %s", p, v)))
   message()
@@ -55,7 +59,7 @@ futureSessionInfo <- function(test = TRUE, anonymize = TRUE) {
   message()
   
   message("*** Backends")
-  msgf("Number of workers: %d\n", nbrOfWorkers())
+  msgf("Number of workers: %.0f\n", nbrOfWorkers())
   mprint0(plan("list"))
   message()
 
@@ -122,7 +126,7 @@ futureSessionInfo <- function(test = TRUE, anonymize = TRUE) {
     if (npid == nbrOfWorkers()) {
       mprintf0("Number of unique worker PIDs: %d (as expected)", npid)
     } else {
-      mprintf0("WARNING: Number of unique worker PIDs does not match number expected workers: %d != %d", npid, nbrOfWorkers())
+      mprintf0("WARNING: Number of unique worker PIDs does not match number expected workers: %d != %.0f", npid, nbrOfWorkers())
     }
   }
   

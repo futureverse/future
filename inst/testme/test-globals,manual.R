@@ -298,6 +298,38 @@ for (strategy in supportedStrategies()) {
   }, error = identity)
   stopifnot(!inherits(f, "ClusterFuture") || inherits(res, "error"))
 
+  message("  + globals only used by ignored functions are not collected")
+  g <- local({
+    a <- 1
+    f <- function() a
+    getGlobalsAndPackages(quote(f()), envir = environment(), globals = structure(TRUE, ignore = "f"))$globals
+  })
+  stopifnot(!any(c("a", "f") %in% names(g)))
+
+  message("  + 'ignore' also applies to character 'globals'")
+  g <- local({
+    a <- 1
+    b <- 2
+    getGlobalsAndPackages(quote(a + b), envir = environment(), globals = structure(c("a", "b"), ignore = "b"))$globals
+  })
+  stopifnot(identical(names(g), "a"))
+
+  message("  + ignored character 'globals' are not touched")
+  g <- local({
+    a <- 1
+    delayedAssign("b", stop("ignored global was evaluated"))
+    getGlobalsAndPackages(quote(a + b), envir = environment(), globals = structure(c("a", "b"), ignore = "b"))$globals
+  })
+  stopifnot(identical(names(g), "a"))
+
+  message("  + 'ignore' also applies to 'globals' as a named list or Globals")
+  g <- getGlobalsAndPackages(quote(a + b), globals = structure(list(a = 1, b = 2), ignore = "b"))$globals
+  stopifnot(identical(names(g), "a"))
+  
+  g <- structure(globals::as.Globals(list(a = 1, b = 2)), ignore = "b")
+  g <- getGlobalsAndPackages(quote(a + b), globals = g)$globals
+  stopifnot(identical(names(g), "a"), identical(names(attr(g, "where")), "a"))
+
   message("  + future(iris, globals = TRUE) without 'datasets'")
   ## Make sure 'iris', and thereby the 'datasets' package,
   ## is not picked up as a global
