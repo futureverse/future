@@ -1,11 +1,11 @@
 Package: future
-Version: 1.83.0-9016
+Version: 1.83.0-9017
 Title: Unified Parallel and Distributed Processing in R for Everyone
 Depends:
     R (>= 3.2.0)
 Imports:
-    globals (>= 0.20.0),
-    listenv (>= 1.1.0),
+    globals (>= 0.21.0),
+    listenv (>= 1.2.0),
     parallel,
     parallelly (>= 1.48.0),
     tools,
