@@ -589,6 +589,13 @@ plan <- local({
     if (is.null(stack)) {
       stack <<- plan_default_stack()
       if (debug) mdebug("Created default stack")
+      if (!identical(strategy, "reset")) {
+        if (debug) mdebug("Initializing plan('default', .init = FALSE)")
+        ok <- FALSE
+        on.exit(if (!ok) stack <<- NULL, add = TRUE)
+        plan("default", .init = FALSE)
+        ok <- TRUE
+      }
     }
     
     ## Predefined "actions":
