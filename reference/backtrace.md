@@ -42,9 +42,9 @@ res <- tryCatch({
 #> [[1]]
 #> base::tryCatch(base::withCallingHandlers({
 #>     NULL
-#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpJobsgd/callr-fun-38b1455ac78608"), 
+#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/Rtmp3VC2an/callr-fun-2f1e6643e1a7e9"), 
 #>         base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
-#>         quote = TRUE), file = "/tmp/hb/RtmpJobsgd/callr-res-38b1455ed584f8", 
+#>         quote = TRUE), file = "/tmp/hb/Rtmp3VC2an/callr-res-2f1e661390e6fc", 
 #>         compress = FALSE)
 #>     base::flush(base::stdout())
 #>     base::flush(base::stderr())
@@ -73,7 +73,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpJobsgd/callr-res-38b1455ed584f8", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/Rtmp3VC2an/callr-res-2f1e661390e6fc", 
 #>             ".error"))
 #>     }
 #> }, interrupt = function(e) {
@@ -99,7 +99,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpJobsgd/callr-res-38b1455ed584f8", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/Rtmp3VC2an/callr-res-2f1e661390e6fc", 
 #>             ".error"))
 #>     }
 #> }, callr_message = function(e) {
@@ -143,9 +143,9 @@ res <- tryCatch({
 #> [[8]]
 #> base::withCallingHandlers({
 #>     NULL
-#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpJobsgd/callr-fun-38b1455ac78608"), 
+#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/Rtmp3VC2an/callr-fun-2f1e6643e1a7e9"), 
 #>         base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
-#>         quote = TRUE), file = "/tmp/hb/RtmpJobsgd/callr-res-38b1455ed584f8", 
+#>         quote = TRUE), file = "/tmp/hb/Rtmp3VC2an/callr-res-2f1e661390e6fc", 
 #>         compress = FALSE)
 #>     base::flush(base::stdout())
 #>     base::flush(base::stderr())
@@ -174,7 +174,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpJobsgd/callr-res-38b1455ed584f8", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/Rtmp3VC2an/callr-res-2f1e661390e6fc", 
 #>             ".error"))
 #>     }
 #> }, interrupt = function(e) {
@@ -200,7 +200,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpJobsgd/callr-res-38b1455ed584f8", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/Rtmp3VC2an/callr-res-2f1e661390e6fc", 
 #>             ".error"))
 #>     }
 #> }, callr_message = function(e) {
@@ -208,13 +208,13 @@ res <- tryCatch({
 #> })
 #> 
 #> [[9]]
-#> base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpJobsgd/callr-fun-38b1455ac78608"), 
+#> base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/Rtmp3VC2an/callr-fun-2f1e6643e1a7e9"), 
 #>     base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
-#>     quote = TRUE), file = "/tmp/hb/RtmpJobsgd/callr-res-38b1455ed584f8", 
+#>     quote = TRUE), file = "/tmp/hb/Rtmp3VC2an/callr-res-2f1e661390e6fc", 
 #>     compress = FALSE)
 #> 
 #> [[10]]
-#> base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpJobsgd/callr-fun-38b1455ac78608"), 
+#> base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/Rtmp3VC2an/callr-fun-2f1e6643e1a7e9"), 
 #>     base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
 #>     quote = TRUE)
 #> 
@@ -231,8 +231,8 @@ res <- tryCatch({
 #>     options(cli.num_colors = cli_colors, cli.hyperlink = hyperlinks, 
 #>         cli.hyperlink_run = hyperlinks)
 #>     pkgdown::build_site(...)
-#> }), base::quote(list(pkg = list(package = "future", version = "1.83.0-9010", 
-#>     src_path = "/tmp/hb/RtmpJobsgd/future", meta = list(url = "https://future.futureverse.org", 
+#> }), base::quote(list(pkg = list(package = "future", version = "1.83.0-9021", 
+#>     src_path = "/tmp/hb/Rtmp3VC2an/future", meta = list(url = "https://future.futureverse.org", 
 #>         home = list(links = list(list(text = "Roadmap/Milestones", 
 #>             href = "https://github.com/futureverse/future/milestones"), 
 #>             list(text = "The Futureverse Project", href = "https://www.futureverse.org/"), 
@@ -274,7 +274,7 @@ res <- tryCatch({
 #>             bootstrap = 5L, `light-switch` = TRUE)), desc = <environment>, 
 #>     bs_version = 5L, development = list(destination = "dev", 
 #>         mode = "default", version_label = "muted", in_dev = FALSE, 
-#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/RtmpJobsgd/future/docs", 
+#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/Rtmp3VC2an/future/docs", 
 #>     lang = "en-US", install_metadata = FALSE, figures = list(
 #>         dev = "ragg::agg_png", dpi = 96L, dev.args = list(), 
 #>         fig.ext = "png", fig.width = 7.29166666666667, fig.height = NULL, 
@@ -3145,8 +3145,8 @@ res <- tryCatch({
 #>     options(cli.num_colors = cli_colors, cli.hyperlink = hyperlinks, 
 #>         cli.hyperlink_run = hyperlinks)
 #>     pkgdown::build_site(...)
-#> })(pkg = base::quote(list(package = "future", version = "1.83.0-9010", 
-#>     src_path = "/tmp/hb/RtmpJobsgd/future", meta = list(url = "https://future.futureverse.org", 
+#> })(pkg = base::quote(list(package = "future", version = "1.83.0-9021", 
+#>     src_path = "/tmp/hb/Rtmp3VC2an/future", meta = list(url = "https://future.futureverse.org", 
 #>         home = list(links = list(list(text = "Roadmap/Milestones", 
 #>             href = "https://github.com/futureverse/future/milestones"), 
 #>             list(text = "The Futureverse Project", href = "https://www.futureverse.org/"), 
@@ -3188,7 +3188,7 @@ res <- tryCatch({
 #>             bootstrap = 5L, `light-switch` = TRUE)), desc = <environment>, 
 #>     bs_version = 5L, development = list(destination = "dev", 
 #>         mode = "default", version_label = "muted", in_dev = FALSE, 
-#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/RtmpJobsgd/future/docs", 
+#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/Rtmp3VC2an/future/docs", 
 #>     lang = "en-US", install_metadata = FALSE, figures = list(
 #>         dev = "ragg::agg_png", dpi = 96L, dev.args = list(), 
 #>         fig.ext = "png", fig.width = 7.29166666666667, fig.height = NULL, 
@@ -6081,12 +6081,12 @@ res <- tryCatch({
 #>     examples_env = examples_env, run_dont_run = run_dont_run)
 #> 
 #> [[19]]
-#> map_("list", .x, .f, ..., .progress = .progress)
+#> map_(.type = "list", .x, .f, ..., .progress = .progress)
 #> 
 #> [[20]]
 #> with_indexed_errors(i = i, names = names, error_call = .purrr_error_call, 
-#>     call_with_cleanup(map_impl, environment(), .type, .progress, 
-#>         n, names, i))
+#>     .Call(map_impl, .x, environment(), .type, .progress, n, names, 
+#>         i))
 #> 
 #> [[21]]
 #> withCallingHandlers(expr, error = function(cnd) {
@@ -6108,38 +6108,34 @@ res <- tryCatch({
 #> })
 #> 
 #> [[22]]
-#> call_with_cleanup(map_impl, environment(), .type, .progress, 
-#>     n, names, i)
+#> .f(.x_i, ...)
 #> 
 #> [[23]]
-#> .f(.x[[i]], ...)
-#> 
-#> [[24]]
 #> withCallingHandlers(data_reference_topic(topic, pkg, examples_env = examples_env, 
 #>     run_dont_run = run_dont_run), error = function(err) {
 #>     cli::cli_abort("Failed to parse Rd in {.file {topic$file_in}}", 
 #>         parent = err, call = quote(build_reference()))
 #> })
 #> 
-#> [[25]]
+#> [[24]]
 #> data_reference_topic(topic, pkg, examples_env = examples_env, 
 #>     run_dont_run = run_dont_run)
 #> 
-#> [[26]]
+#> [[25]]
 #> run_examples(tags$tag_examples[[1]], env = if (is.null(examples_env)) NULL else new.env(parent = examples_env), 
 #>     topic = tools::file_path_sans_ext(topic$file_in), run_dont_run = run_dont_run)
 #> 
-#> [[27]]
+#> [[26]]
 #> highlight_examples(code, topic, env = env)
 #> 
-#> [[28]]
+#> [[27]]
 #> downlit::evaluate_and_highlight(code, fig_save = fig_save_topic, 
 #>     env = eval_env, output_handler = handler)
 #> 
-#> [[29]]
+#> [[28]]
 #> evaluate::evaluate(code, child_env(env), new_device = TRUE, output_handler = output_handler)
 #> 
-#> [[30]]
+#> [[29]]
 #> withRestarts(with_handlers({
 #>     for (expr in tle$exprs) {
 #>         ev <- withVisible(eval(expr, envir))
@@ -6149,25 +6145,25 @@ res <- tryCatch({
 #>     TRUE
 #> }, handlers), eval_continue = function() TRUE, eval_stop = function() FALSE)
 #> 
-#> [[31]]
+#> [[30]]
 #> withRestartList(expr, restarts)
 #> 
-#> [[32]]
+#> [[31]]
 #> withOneRestart(withRestartList(expr, restarts[-nr]), restarts[[nr]])
 #> 
-#> [[33]]
+#> [[32]]
 #> doWithOneRestart(return(expr), restart)
 #> 
-#> [[34]]
+#> [[33]]
 #> withRestartList(expr, restarts[-nr])
 #> 
-#> [[35]]
+#> [[34]]
 #> withOneRestart(expr, restarts[[1L]])
 #> 
-#> [[36]]
+#> [[35]]
 #> doWithOneRestart(return(expr), restart)
 #> 
-#> [[37]]
+#> [[36]]
 #> with_handlers({
 #>     for (expr in tle$exprs) {
 #>         ev <- withVisible(eval(expr, envir))
@@ -6177,13 +6173,13 @@ res <- tryCatch({
 #>     TRUE
 #> }, handlers)
 #> 
+#> [[37]]
+#> eval(call)
+#> 
 #> [[38]]
 #> eval(call)
 #> 
 #> [[39]]
-#> eval(call)
-#> 
-#> [[40]]
 #> withCallingHandlers(code, message = function (cnd) 
 #> {
 #>     watcher$capture_plot_and_output()
@@ -6215,47 +6211,54 @@ res <- tryCatch({
 #>         stop = invokeRestart("eval_stop"), error = NULL)
 #> })
 #> 
-#> [[41]]
+#> [[40]]
 #> withVisible(eval(expr, envir))
+#> 
+#> [[41]]
+#> eval(expr, envir)
 #> 
 #> [[42]]
 #> eval(expr, envir)
 #> 
 #> [[43]]
-#> eval(expr, envir)
-#> 
-#> [[44]]
 #> future({
 #>     foo("a")
 #> })
 #> 
-#> [[45]]
+#> [[44]]
 #> Future(expr, substitute = FALSE, envir = envir, lazy = TRUE, 
 #>     seed = seed, globals = globals, packages = packages, stdout = stdout, 
 #>     conditions = conditions, label = label, onReference = onReference, 
 #>     ...)
 #> 
+#> [[45]]
+#> eval(expr, envir = globalenv())
+#> 
 #> [[46]]
 #> eval(expr, envir = globalenv())
 #> 
 #> [[47]]
-#> eval(expr, envir = globalenv())
-#> 
-#> [[48]]
 #> local({
 #>     {
 #>         foo("a")
 #>     }
 #> })
 #> 
-#> [[49]]
+#> [[48]]
 #> eval.parent(substitute(eval(quote(expr), envir)))
+#> 
+#> [[49]]
+#> eval(expr, p)
 #> 
 #> [[50]]
 #> eval(expr, p)
 #> 
 #> [[51]]
-#> eval(expr, p)
+#> eval(quote({
+#>     {
+#>         foo("a")
+#>     }
+#> }), new.env())
 #> 
 #> [[52]]
 #> eval(quote({
@@ -6265,19 +6268,12 @@ res <- tryCatch({
 #> }), new.env())
 #> 
 #> [[53]]
-#> eval(quote({
-#>     {
-#>         foo("a")
-#>     }
-#> }), new.env())
-#> 
-#> [[54]]
 #> foo("a")
 #> 
-#> [[55]]
+#> [[54]]
 #> my_log(...)
 #> 
-#> [[56]]
+#> [[55]]
 #> log(x)
 #> 
 ```

@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">future</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.83.0-9010</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.83.0-9021</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,11 +85,13 @@
 <div class="section level3">
 <h3 id="new-features-development-version">New Features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
 <ul><li>
-<code>Future</code>, <code>FutureBackend</code>, <code>FutureCluster</code>, <code>FutureNode</code>, <code>FutureGlobals</code>, <code>FutureResult</code>, <code>FutureCondition</code> (and subclasses), <code>FutureJournal</code>, <code>FutureJournalList</code>, <code>FutureJournalSummary</code>, <code>sessionDetails</code>, and <code>Mandelbrot</code> objects now have <code>"future"</code> prepended to the <code>package</code> attribute on their <code>class</code> attribute, following the same convention as S4 classes (<code>methods::packageSlot(class(x))</code>).</li>
+<code>Future</code>, <code>FutureBackend</code>, <code>FutureCluster</code>, <code>FutureNode</code>, <code>FutureGlobals</code>, <code>FutureResult</code>, <code>FutureCondition</code> (and subclasses), <code>FutureJournal</code>, <code>FutureJournalList</code>, <code>FutureJournalSummary</code>, <code>sessionDetails</code>, and <code>Mandelbrot</code> objects now have attribute <code>package = "future"</code> set on their <code>class</code> attribute, following the same convention as S4 classes (<code>methods::packageSlot(class(x))</code>).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/value.html">value()</a></code> on an environment with future assignments (<code>%&lt;-%</code>) forced the futures one by one. If one of them failed, the other, still running futures were therefore not canceled, as is done for lists. Now <code><a href="../reference/value.html">value()</a></code> on an environment behaves like <code><a href="../reference/value.html">value()</a></code> on a list of futures.</p></li>
+<ul><li><p>Globals that need a package that is loaded, but not attached, in the main R session did not cause that package to be loaded on the parallel worker. For example, if <code>m &lt;- Matrix::Matrix(1:4, nrow = 2)</code> was created without calling <code><a href="https://codeberg.org/jaganmn/Matrix" class="external-link">library(Matrix)</a></code>, then <code>m[1, 1]</code> in a future gave an error and <code>dim(m)</code> incorrectly gave <code>NULL</code>. Now such packages are loaded, but not attached, on the worker, if installed there.</p></li>
+<li><p>Globals listed in attribute <code>ignore</code>, e.g. <code>globals = structure(TRUE, ignore = "f")</code>, are no longer searched for. As a consequence, globals used only by an ignored function are no longer collected.</p></li>
+<li><p><code><a href="../reference/value.html">value()</a></code> on an environment with future assignments (<code>%&lt;-%</code>) forced the futures one by one. If one of them failed, the other, still running futures were therefore not canceled, as is done for lists. Now <code><a href="../reference/value.html">value()</a></code> on an environment behaves like <code><a href="../reference/value.html">value()</a></code> on a list of futures.</p></li>
 <li><p><code><a href="https://rspatial.github.io/terra/reference/all.equal.html" class="external-link">all.equal()</a></code> for <code>future</code> strategies used internally by <code><a href="../reference/plan.html">plan()</a></code> could trigger a <code>node stack overflow</code> error due to a bug in <code><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">base::all.equal.function()</a></code> in R (&gt;= 4.1.0 &amp;&amp; &lt;= 4.5.3).</p></li>
 <li><p><code><a href="../reference/result.html">result()</a></code> on a canceled cluster future (e.g. <code>multisession</code> or <code>cluster</code>) whose worker still produced a <code>FutureResult</code> (e.g. <code>cancel(f, interrupt = FALSE)</code> or after already collecting the result) returned the <code>FutureResult</code> instead of signaling a <code>FutureCanceledError</code>.</p></li>
 <li><p><code>sequential</code> and <code>multicore</code> futures still relayed <code>immediateCondition</code>s live even when immediate relaying was disabled via <code>conditions = structure(..., immediateConditionClasses = character(0L))</code>.</p></li>
@@ -1706,7 +1708,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1</p> and <a href="https://github.com/HenrikBengtsson/pkgdown.extras/">pkgdown.extras</a> 0.0.0.9008.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1</p> and <a href="https://github.com/HenrikBengtsson/pkgdown.extras/">pkgdown.extras</a> 0.0.0.9009.</p>
 </div>
 
     </footer></div>
