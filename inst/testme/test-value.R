@@ -1,5 +1,5 @@
 #' @tags value
-#' @tags list listenv environment
+#' @tags list environment
 #' @tags sequential multisession multicore
 
 library(future)
@@ -39,18 +39,15 @@ for (strategy in strategies) {
 
 
   containers <- c("list", "environment")
-  if (requireNamespace("listenv", quietly = TRUE)) containers <- c(containers, "listenv")
   for (container in containers) {
     message(sprintf("  Container %s ...", container))
     
     coerce <- switch(container,
              list = as.list,
-          listenv = listenv::as.listenv,
       environment = as.environment
     )
     equals <- switch(container,
              list = identical,
-          listenv = identical,
       environment = identical_envs
     )
       

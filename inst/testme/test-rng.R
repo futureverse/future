@@ -1,5 +1,5 @@
 #' @tags rng
-#' @tags listenv
+#' @tags environment
 #' @tags sequential multisession multicore
 
 options(future.debug = FALSE)
@@ -57,12 +57,14 @@ fsample <- function(x, size = 4L, seed = NULL, what = c("future", "%<-%")) {
       }
       res <- value(fs)
     } else {
-      res <- listenv::listenv()
+      names <- sprintf("sample_%d", seq_len(size))
+      res <- new.env()
       for (ii in seq_len(size)) {
+        name <- names[ii]
         label <- sprintf("fsample_%d-%d", ii, sample.int(1e6, size=1L))
-        res[[ii]] %<-% { sample(x, size = 1L) } %seed% seed %label% label
+        res[[name]] %<-% { sample(x, size = 1L) } %seed% seed %label% label
       }
-      res <- as.list(res)
+      res <- lapply(names, FUN = function(name) res[[name]])
     }
   } else {
     ## Reset state of random seed afterwards?
@@ -86,12 +88,14 @@ fsample <- function(x, size = 4L, seed = NULL, what = c("future", "%<-%")) {
       }
       res <- value(fs)
     } else {
-      res <- listenv::listenv()
+      names <- sprintf("sample_%d", seq_len(size))
+      res <- new.env()
       for (ii in seq_len(size)) {
+        name <- names[ii]
         .seed <- parallel::nextRNGStream(.seed)
-        res[[ii]] %<-% { sample(x, size = 1L) } %seed% .seed
+        res[[name]] %<-% { sample(x, size = 1L) } %seed% .seed
       }
-      res <- as.list(res)
+      res <- lapply(names, FUN = function(name) res[[name]])
     }
   }
   
@@ -130,10 +134,7 @@ for (cores in 1:availCores) {
 
     plan(strategy)
 
-    whats <- "future"
-    ## Future assignments to an element of a list environment
-    if (requireNamespace("listenv", quietly = TRUE)) whats <- c(whats, "%<-%")
-    for (what in whats) {
+    for (what in c("future", "%<-%")) {
       .GlobalEnv$.Random.seed <- seed0
 
       ## Fixed random seed

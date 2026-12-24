@@ -1,5 +1,4 @@
 #' @tags globals tricky
-#' @tags listenv
 #' @tags sequential multisession multicore
 
 library(future)

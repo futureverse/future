@@ -1,5 +1,4 @@
 #' @tags plan %plan%
-#' @tags listenv
 #' @tags sequential cluster 
 
 library(future)

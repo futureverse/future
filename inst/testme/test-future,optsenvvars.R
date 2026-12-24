@@ -1,5 +1,4 @@
 #' @tags undo-options undo-envvars
-#' @tags listenv
 #' @tags sequential multisession multicore
 
 library(future)

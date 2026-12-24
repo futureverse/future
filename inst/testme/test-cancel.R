@@ -77,7 +77,7 @@ for (strategy in strategies) {
   message(sprintf("plan('%s') .. done", strategy))
 }
 
-message("  Containers: list, listenv, environment with %<-% promises")
+message("  Containers: list, environment with %<-% promises")
 plan(sequential)
 
 ## list-matrix preserves dim/attributes and returns x invisibly
@@ -90,24 +90,6 @@ stopifnot(
   m[[1]]$state == "canceled",
   m[[2]]$state == "canceled"
 )
-
-if (requireNamespace("listenv", quietly = TRUE)) {
-  ## listenv with %<-% promises cancels without forcing promises and returns x invisibly
-  le <- listenv::listenv()
-  le[[1]] %<-% { 1L } %lazy% TRUE
-  le[[2]] <- 2L
-  le[[3]] <- list(future(3L, lazy = TRUE))
-  f1 <- futureOf(le[[1]])
-  res <- withVisible(cancel(le))
-  stopifnot(
-    !res$visible,
-    identical(res$value, le),
-    f1$state == "canceled",
-    inherits(tryCatch(le[[1]], error = identity), "FutureCanceledError"),
-    identical(le[[2]], 2L),
-    le[[3]][[1]]$state == "canceled"
-  )
-} ## if (requireNamespace("listenv", quietly = TRUE))
 
 ## environment with %<-% promises and hidden future cancels without forcing and returns x invisibly
 env <- new.env(parent = emptyenv())

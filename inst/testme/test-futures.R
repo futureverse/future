@@ -1,5 +1,5 @@
 #' @tags futures resolved value
-#' @tags list listenv environment
+#' @tags list environment
 #' @tags sequential multisession multicore
 
 library(future)
@@ -20,7 +20,6 @@ for (cores in 1:availCores) {
   options(mc.cores = cores)
 
   types <- c("list", "environment")
-  if (requireNamespace("listenv", quietly = TRUE)) types <- c(types, "listenv")
   for (type in types) {
     message(sprintf("Type of object: %s", type))
 
@@ -37,8 +36,6 @@ for (cores in 1:availCores) {
 
         if (type == "list") {
           x <- list()
-        } else if (type == "listenv") {
-          x <- listenv::listenv()
         } else if (type == "environment") {
           x <- new.env()
         }
