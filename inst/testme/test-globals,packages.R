@@ -66,24 +66,34 @@ message("*** getGlobalsAndPackages() does not drop unexported objects matching o
 
 message("*** Globals from packages that are loaded but not attached ...")
 
-## An object recording that it needs package 'splines', which is not attached
+## Objects recording that they need package 'splines', which is not attached
 loadNamespace("splines")
 stopifnot(!"package:splines" %in% search())
-obj <- structure(list(), class = structure("splines_object", package = "splines"))
+objs <- list(
+  S3 = structure(list(), class = structure("splines_object", package = "splines")),
+  ## Emulate an S7 object (to avoid depending on the S7 package)
+  S7 = structure(list(), class = c("splines::MyS7", "S7_object"))
+)
 
-plan(multisession, workers = 2L)
-f <- future({
-  obj
-  c(
-    loaded   = "splines" %in% loadedNamespaces(),
-    attached = "package:splines" %in% search()
-  )
-})
-stopifnot(!"splines" %in% f[["packages"]])
-v <- value(f)
-print(v)
-stopifnot(identical(v, c(loaded = TRUE, attached = FALSE)))
-plan(sequential)
+for (type in names(objs)) {
+  message(sprintf("- %s object", type))
+  obj <- objs[[type]]
+
+  ## Use fresh workers, because 'splines' stays loaded on the worker
+  plan(multisession, workers = 2L)
+  f <- future({
+    obj
+    c(
+      loaded   = "splines" %in% loadedNamespaces(),
+      attached = "package:splines" %in% search()
+    )
+  })
+  stopifnot(!"splines" %in% f[["packages"]])
+  v <- value(f)
+  print(v)
+  stopifnot(identical(v, c(loaded = TRUE, attached = FALSE)))
+  plan(sequential)
+}
 
 ## An S4 object, whose S4 methods are only found if package 'stats4' is loaded
 fit <- stats4::mle(function(mu = 1) sum((1:4 - mu)^2), method = "BFGS")
@@ -104,6 +114,7 @@ stopifnot(identical(v, list(output = truth, attached = FALSE)))
 plan(sequential)
 
 ## Packages to be loaded are ignored if they are not installed on the worker
+obj <- objs[["S3"]]
 f <- future({ obj; 42L }, lazy = TRUE)
 data <- future:::getFutureData(f)
 stopifnot(identical(data[["core"]][["namespaces"]], "splines"))
