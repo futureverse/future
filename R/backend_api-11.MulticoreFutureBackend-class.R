@@ -165,7 +165,7 @@ MulticoreFutureBackend <- function(workers = availableCores(constraints = "multi
     maxSizeOfObjects = maxSizeOfObjects
   )
   core[["futureClasses"]] <- c("MulticoreFuture", core[["futureClasses"]])
-  core <- prepend_class(core, "MulticoreFutureBackend")
+  class(core) <- structure(c("MulticoreFutureBackend", class(core)), package = "future")
   core
 }
 tweakable(MulticoreFutureBackend) <- MultiprocessFutureBackend

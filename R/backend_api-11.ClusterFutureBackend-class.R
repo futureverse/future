@@ -117,7 +117,7 @@ ClusterFutureBackend <- local({
       ...
     )
     core[["futureClasses"]] <- c("ClusterFuture", core[["futureClasses"]])
-    core <- prepend_class(core, "ClusterFutureBackend")
+    class(core) <- structure(c("ClusterFutureBackend", class(core)), package = "future")
     core
   }
 })
