@@ -1122,6 +1122,35 @@ if (requireNamespace("listenv", quietly = TRUE)) {
   message("*** Tricky globals with %<-% to listenv ... DONE")
 
 
+  message("*** listenv as a global variable ...")
+
+  stopifnot(!"package:listenv" %in% search())
+  x <- listenv::listenv(a = 10L, b = 20L)
+  truth <- list(length = 2L, names = c("a", "b"), first = 10L, b = 20L)
+
+  for (strategy in supportedStrategies()) {
+    message(sprintf("- plan('%s') ...", strategy))
+    plan(strategy)
+    for (lazy in c(FALSE, TRUE)) {
+      f <- future({
+        list(length = length(x), names = names(x), first = x[[1]], b = x$b)
+      }, lazy = lazy)
+      ## Only loaded, not attached, so should not be attached on the worker
+      stopifnot(!"listenv" %in% f[["packages"]])
+      v <- value(f)
+      str(v)
+      stopifnot(identical(v, truth))
+
+      f <- future({ x; "package:listenv" %in% search() }, lazy = lazy)
+      stopifnot(!value(f))
+    }
+  }
+  plan(sequential)
+  rm(list = "x")
+
+  message("*** listenv as a global variable ... DONE")
+
+
   message("*** demo(fibonacci) ...")
 
   ## Temporarily protect against non-default R_FUTURE_PLAN

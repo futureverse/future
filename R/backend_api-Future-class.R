@@ -755,6 +755,7 @@ run <- function(future, ...) {
 
 
 # Get the executable closure, a.k.a. "the core", of the future
+#' @importFrom globals packagesOf
 getFutureCore <- function(future, ..., debug = isTRUE(getOption("future.debug"))) {
   stop_if_not(inherits(future, "Future"))
   if (debug) {
@@ -773,12 +774,22 @@ getFutureCore <- function(future, ..., debug = isTRUE(getOption("future.debug"))
     if (debug) mdebug("Packages needed by the future expression (n = 0): <none>")
   }
 
+  ## Packages that the globals need, but that are not attached here, e.g.
+  ## objects with S3 methods in a package that is only loaded. These should
+  ## be loaded, but not attached, where the future is evaluated
+  namespaces <- character(0L)
+  if (inherits(globals, "Globals") && length(globals) > 0L) {
+    namespaces <- setdiff(packagesOf(globals), c("base", pkgs))
+  }
+  if (debug) mdebugf("Packages to be loaded, but not attached (n = %d): %s", length(namespaces), commaq(namespaces))
+
   ## Create a future core
   core <- list(
-    expr     = future[["expr"]],
-    globals  = globals,
-    packages = pkgs,
-    seed     = future[["seed"]]
+    expr       = future[["expr"]],
+    globals    = globals,
+    packages   = pkgs,
+    namespaces = namespaces,
+    seed       = future[["seed"]]
   )
 
   core

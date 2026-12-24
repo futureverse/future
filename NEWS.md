@@ -11,6 +11,14 @@
 
 ## Bug Fixes
 
+ * Globals that need a package that is loaded, but not attached, in the
+   main R session did not cause that package to be loaded on the
+   parallel worker. For example, if `m <- Matrix::Matrix(1:4, nrow = 2)`
+   was created without calling `library(Matrix)`, then `m[1, 1]` in a
+   future gave an error and `dim(m)` incorrectly gave `NULL`. Now such
+   packages are loaded, but not attached, on the worker, if installed
+   there.
+
  * Globals listed in attribute `ignore`, e.g.  `globals =
    structure(TRUE, ignore = "f")`, are no longer searched for.  As a
    consequence, globals used only by an ignored function are no longer

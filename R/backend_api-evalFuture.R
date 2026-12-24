@@ -42,6 +42,23 @@ attachPackages <- function(packages) {
 } ## attachPackages()
 
 
+## Load packages without attaching them. Packages that cannot be loaded are
+## ignored, because the future might not need them, e.g. when the worker runs
+## in another environment where they are not installed.
+loadPackages <- function(packages) {
+  ## Nothing to do?
+  if (length(packages) == 0L) return()
+
+  packages <- setdiff(packages, loadedNamespaces())
+  for (pkg in packages) {
+    ## Suppress warnings, because with options(warn = 2) they become errors,
+    ## which would prevent the package from being loaded
+    suppressWarnings(suppressMessages(requireNamespace(pkg, quietly = TRUE)))
+  }
+  invisible(NULL)
+} ## loadPackages()
+
+
 tmpl_expr_local <- bquote_compile(local({
   .(expr)
 }))
@@ -374,6 +391,7 @@ evalFuture <- function(
         expr = NULL,
         globals = list(),
         packages = character(0L),
+        namespaces = character(0L),
         seed = NULL
       ),
       capture = list(
@@ -568,6 +586,7 @@ evalFutureInternal <- function(data) {
   
   globals <- core[["globals"]]
   packages <- core[["packages"]]
+  namespaces <- core[["namespaces"]]
   seed <- core[["seed"]]
 
   stdout <- capture[["stdout"]]
@@ -712,6 +731,9 @@ evalFutureInternal <- function(data) {
   if (inherits(res, "error")) {
     stop(FutureEvalError(sprintf("Failed to attach one or more packages: %s", conditionMessage(res))))
   }
+
+  ## Load, but do not attach, other packages that the globals need
+  loadPackages(namespaces)
 
   ## Note, we record R options and environment variables _after_
   ## loading and attaching packages, in case they set options/env vars

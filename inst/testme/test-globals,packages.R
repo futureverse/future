@@ -62,3 +62,62 @@ gp <- getGlobalsAndPackages(quote(sum(1L)), globals = g)
 stopifnot("sum" %in% names(gp[["globals"]]))
 
 message("*** getGlobalsAndPackages() does not drop unexported objects matching other attached packages ... done")
+
+
+message("*** Globals from packages that are loaded but not attached ...")
+
+## An object recording that it needs package 'splines', which is not attached
+loadNamespace("splines")
+stopifnot(!"package:splines" %in% search())
+obj <- structure(list(), class = structure("splines_object", package = "splines"))
+
+plan(multisession, workers = 2L)
+f <- future({
+  obj
+  c(
+    loaded   = "splines" %in% loadedNamespaces(),
+    attached = "package:splines" %in% search()
+  )
+})
+stopifnot(!"splines" %in% f[["packages"]])
+v <- value(f)
+print(v)
+stopifnot(identical(v, c(loaded = TRUE, attached = FALSE)))
+plan(sequential)
+
+## An S4 object, whose S4 methods are only found if package 'stats4' is loaded
+fit <- stats4::mle(function(mu = 1) sum((1:4 - mu)^2), method = "BFGS")
+stopifnot(isS4(fit), !"package:stats4" %in% search())
+truth <- utils::capture.output(show(fit))
+
+plan(multisession, workers = 2L)
+f <- future({
+  list(
+    output   = utils::capture.output(show(fit)),
+    attached = "package:stats4" %in% search()
+  )
+})
+stopifnot(!"stats4" %in% f[["packages"]])
+v <- value(f)
+str(v)
+stopifnot(identical(v, list(output = truth, attached = FALSE)))
+plan(sequential)
+
+## Packages to be loaded are ignored if they are not installed on the worker
+f <- future({ obj; 42L }, lazy = TRUE)
+data <- future:::getFutureData(f)
+stopifnot(identical(data[["core"]][["namespaces"]], "splines"))
+data[["core"]][["namespaces"]] <- c("non.existing.package", "splines")
+r <- future:::evalFuture(data)
+stopifnot(
+  inherits(r, "FutureResult"),
+  identical(r[["value"]], 42L),
+  length(r[["conditions"]]) == 0L
+)
+
+## ... and may be missing, e.g. with an older version of 'future' on the parent
+data[["core"]][["namespaces"]] <- NULL
+r <- future:::evalFuture(data)
+stopifnot(inherits(r, "FutureResult"), identical(r[["value"]], 42L))
+
+message("*** Globals from packages that are loaded but not attached ... DONE")
