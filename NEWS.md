@@ -11,11 +11,31 @@
 
 ## Bug Fixes
 
+ * `value()` on an environment with future assignments (`%<-%`) forced
+   the futures one by one. If one of them failed, the other, still
+   running futures were therefore not canceled, as is done for lists.
+   Now `value()` on an environment behaves like `value()` on a list of
+   futures.
+
  * Canceled futures, and futures whose parallel worker had crashed or
    been killed, were silently reset to lazy futures if another future
    needed their worker. If this happend, calling `value()` on such a
    future would result in it being relaunched.
 
+ * `result()` on a canceled cluster future (e.g. `multisession` or
+   `cluster`) whose worker still produced a `FutureResult` (e.g.
+   `cancel(f, interrupt = FALSE)` or after already collecting the
+   result) returned the `FutureResult` instead of signaling a
+   `FutureCanceledError`.
+
+ * `sequential` and `multicore` futures still relayed
+   `immediateCondition`s live even when immediate relaying was disabled
+   via `conditions = structure(..., immediateConditionClasses = character(0L))`.
+
+ * `all.equal()` for `future` strategies used internally by `plan()`
+   could trigger a `node stack overflow` error due to a bug in
+   `base::all.equal.function()` in R (>= 4.1.0 && <= 4.5.3).
+   
  * Globals that need a package that is loaded, but not attached, in the
    main R session did not cause that package to be loaded on the
    parallel worker. For example, if `m <- Matrix::Matrix(1:4, nrow = 2)`
@@ -28,26 +48,6 @@
    structure(TRUE, ignore = "f")`, are no longer searched for.  As a
    consequence, globals used only by an ignored function are no longer
    collected.
-
- * `value()` on an environment with future assignments (`%<-%`) forced
-   the futures one by one. If one of them failed, the other, still
-   running futures were therefore not canceled, as is done for lists.
-   Now `value()` on an environment behaves like `value()` on a list of
-   futures.
-
- * `all.equal()` for `future` strategies used internally by `plan()`
-   could trigger a `node stack overflow` error due to a bug in
-   `base::all.equal.function()` in R (>= 4.1.0 && <= 4.5.3).
-
- * `result()` on a canceled cluster future (e.g. `multisession` or
-   `cluster`) whose worker still produced a `FutureResult` (e.g.
-   `cancel(f, interrupt = FALSE)` or after already collecting the
-   result) returned the `FutureResult` instead of signaling a
-   `FutureCanceledError`.
-
- * `sequential` and `multicore` futures still relayed
-   `immediateCondition`s live even when immediate relaying was disabled
-   via `conditions = structure(..., immediateConditionClasses = character(0L))`.
 
 ## Deprecated and Defunct
 
