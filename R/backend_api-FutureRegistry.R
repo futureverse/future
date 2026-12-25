@@ -85,11 +85,12 @@ FutureRegistry <- local({
           if (debug) mdebugf_pop()
           stop(ex)
         }, FutureInterruptError = function(ex) {
-          ## At a minimum, reset the future
+          ## Don't reset the future here, because then a canceled or an
+          ## interrupted future would become a lazy future that is
+          ## re-evaluated when the user calls value() on it
           if (future[["state"]] %in% c("submitted", "running")) {
             future[["state"]] <- "interrupted"
           }
-          future <- reset(future)
           msg <- sprintf("[FUTURE INTERRUPTED]: Caught %s with error message: %s", class(ex)[1], conditionMessage(ex))
           warning(msg, call. = TRUE, immediate. = TRUE)
         }, FutureError = function(ex) {

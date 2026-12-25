@@ -11,6 +11,11 @@
 
 ## Bug Fixes
 
+ * Canceled futures, and futures whose parallel worker had crashed or
+   been killed, were silently reset to lazy futures if another future
+   needed their worker. If this happend, calling `value()` on such a
+   future would result in it being relaunched.
+
  * Globals that need a package that is loaded, but not attached, in the
    main R session did not cause that package to be loaded on the
    parallel worker. For example, if `m <- Matrix::Matrix(1:4, nrow = 2)`
