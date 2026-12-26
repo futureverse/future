@@ -1,6 +1,6 @@
 ## revdepcheck results
 
-We checked 605 reverse dependencies (578 from CRAN + 27 from Bioconductor), comparing R CMD check results across CRAN and dev versions of this package.
+We checked 612 reverse dependencies (585 from CRAN + 27 from Bioconductor), comparing R CMD check results across CRAN and dev versions of this package.
 
  * We saw 0 new problems
  * We failed to check 0 packages

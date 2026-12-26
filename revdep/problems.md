@@ -11,13 +11,13 @@ Run `revdepcheck::revdep_details(, "altdoc")` for more info
 *   checking for non-standard things in the check directory ... NOTE
      ```
      Found the following files/directories:
-       ‘testpkg15ae471f52efb3’
+       ‘testpkg1e2cd142e7819c’
      ```
 
-# batchtools (0.9.18)
+# batchtools (0.10.0)
 
 * GitHub: <https://github.com/mlr-org/batchtools>
-* Email: <mailto:michellang@gmail.com>
+* Email: <mailto:cran@lukasburk.de>
 * GitHub mirror: <https://github.com/cran/batchtools>
 
 Run `revdepcheck::revdep_details(, "batchtools")` for more info
@@ -27,10 +27,10 @@ Run `revdepcheck::revdep_details(, "batchtools")` for more info
 *   checking dependencies in R code ... NOTE
      ```
      ...
-     dev3.wynton.ucsf.edu:pid1532132.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
-     dev3.wynton.ucsf.edu:pid1532132: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid1532132.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid1532132.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid2080592.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid2080592: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid2080592.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid2080592.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      No OpenFabrics connection schemes reported that they were able to be
      used on a specific port.  As such, the openib BTL (OpenFabrics
@@ -41,9 +41,9 @@ Run `revdepcheck::revdep_details(, "batchtools")` for more info
        Local port:           1
        CPCs attempted:       rdmacm, udcm
      --------------------------------------------------------------------------
-     dev3.wynton.ucsf.edu:pid1532132: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid1532132.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid1532132.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid2080592: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid2080592.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid2080592.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
      unusual; your job may behave unpredictably (and/or abort) after this.
@@ -79,46 +79,6 @@ Run `revdepcheck::revdep_details(, "bayesian")` for more info
        function(object)
      See section ‘Registering S3 methods’ in the ‘Writing R Extensions’
      manual.
-     ```
-
-# bspcov (1.0.3)
-
-* GitHub: <https://github.com/statjs/bspcov>
-* Email: <mailto:kwlee1718@gmail.com>
-* GitHub mirror: <https://github.com/cran/bspcov>
-
-Run `revdepcheck::revdep_details(, "bspcov")` for more info
-
-## In both
-
-*   checking examples ... ERROR
-     ```
-     ...
-     Error:
-     ! `rerun()` was deprecated in purrr 1.0.0 and is now defunct.
-     ℹ Please use `map()` instead.
-       # Previously
-     rerun(100, CholWishart::rInvWishart(1, param_initpost$nu, param_initpost$A)[, ,
-     1] %>% Matrix::Matrix(sparse = T) %>% Matrix::band(k1 = -k, k2 = k) %>%
-     pd_adjustment_Matrix(eps = eps))
-     
-       # Now
-     map(1:100, ~ CholWishart::rInvWishart(1, param_initpost$nu, param_initpost$A)[,
-     ,
-     1] %>% Matrix::Matrix(sparse = T) %>% Matrix::band(k1 = -k, k2 = k) %>%
-     pd_adjustment_Matrix(eps = eps))
-     Backtrace:
-         ▆
-      1. ├─bspcov::bandPPP(X, 2, 0.01, nsample = 100)
-      2. │ ├─... %>% purrr::map(~ matrixcalc::vech(as.matrix(.x))) at bspcov/R/bandPPP.R:79:3
-      3. │ └─purrr::rerun(...)
-      4. │   └─lifecycle::deprecate_stop(...)
-      5. │     └─lifecycle:::deprecate_stop0(msg)
-      6. │       └─rlang::cnd_signal(...)
-      7. └─purrr::map(., ~matrixcalc::vech(as.matrix(.x)))
-      8.   └─purrr:::map_(.type = "list", .x, .f, ..., .progress = .progress)
-      9.     └─purrr:::vctrs_vec_compat(.x, .purrr_user_env)
-     Execution halted
      ```
 
 # ceRNAnetsim (1.26.0)
@@ -264,75 +224,6 @@ Run `revdepcheck::revdep_details(, "CrcBiomeScreen")` for more info
          Documentation and Testing
          Technical and Compliance Updates
          Future Plans
-     ```
-
-# crossmap (0.5.0)
-
-* GitHub: <https://github.com/rossellhayes/crossmap>
-* Email: <mailto:alexander@rossellhayes.com>
-* GitHub mirror: <https://github.com/cran/crossmap>
-
-Run `revdepcheck::revdep_details(, "crossmap")` for more info
-
-## In both
-
-*   checking examples ... ERROR
-     ```
-     Running examples in ‘crossmap-Ex.R’ failed
-     The error most likely occurred in:
-     
-     > ### Name: cross_fit
-     > ### Title: Cross map a model across multiple formulas, subsets, and weights
-     > ### Aliases: cross_fit
-     > 
-     > ### ** Examples
-     > 
-     > cross_fit(mtcars, mpg ~ wt, cyl)
-     Warning: Using `by = character()` to perform a cross join was deprecated in dplyr 1.1.0.
-     ℹ Please use `cross_join()` instead.
-     ℹ The deprecated feature was likely used in the crossmap package.
-       Please report the issue at <https://github.com/rossellhayes/crossmap/issues>.
-     Error:
-     ! `lift()` was deprecated in purrr 1.0.0 and is now defunct.
-     Backtrace:
-         ▆
-      1. └─crossmap::cross_fit(mtcars, mpg ~ wt, cyl)
-      2.   └─crossmap:::cross_fit_internal(...) at crossmap/R/cross_fit.R:72:3
-      3.     └─purrr::lift(tidy) at crossmap/R/cross_fit_internal.R:46:3
-      4.       └─lifecycle::deprecate_stop("1.0.0", "lift()")
-      5.         └─lifecycle:::deprecate_stop0(msg)
-      6.           └─rlang::cnd_signal(...)
-     Execution halted
-     ```
-
-*   checking tests ...
-     ```
-     ...
-         5. │   └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
-         6. └─crossmap::cross_fit(df, x ~ m, n, errors = "warn")
-         7.   └─crossmap:::cross_fit_internal(...) at crossmap/R/cross_fit.R:72:3
-         8.     └─purrr::lift(tidy) at crossmap/R/cross_fit_internal.R:46:3
-         9.       └─lifecycle::deprecate_stop("1.0.0", "lift()")
-        10.         └─lifecycle:::deprecate_stop0(msg)
-        11.           └─rlang::cnd_signal(...)
-       ── Error ('test-cross_fit_glm.R:11:3'): cross_fit_glm ──────────────────────────
-       <lifecycle_error_deprecated/defunctError/rlang_error/error/condition>
-       Error: `lift()` was deprecated in purrr 1.0.0 and is now defunct.
-       Backtrace:
-           ▆
-        1. ├─base::suppressWarnings(...) at test-cross_fit_glm.R:11:3
-        2. │ └─base::withCallingHandlers(...)
-        3. └─crossmap::cross_fit_glm(...)
-        4.   └─crossmap:::cross_fit_internal(...) at crossmap/R/cross_fit_glm.R:29:3
-        5.     └─purrr::lift(tidy) at crossmap/R/cross_fit_internal.R:46:3
-        6.       └─lifecycle::deprecate_stop("1.0.0", "lift()")
-        7.         └─lifecycle:::deprecate_stop0(msg)
-        8.           └─rlang::cnd_signal(...)
-       
-       [ FAIL 14 | WARN 0 | SKIP 2 | PASS 161 ]
-       Error:
-       ! Test failures.
-       Execution halted
      ```
 
 # cSEM (0.7.1)
@@ -492,7 +383,7 @@ Run `revdepcheck::revdep_details(, "googleTagManageR")` for more info
        All declared Imports should be used.
      ```
 
-# GSVA (3.0.9)
+# GSVA (3.0.11)
 
 * GitHub: <https://github.com/rcastelo/GSVA>
 * Email: <mailto:robert.castelo@upf.edu>
@@ -504,13 +395,13 @@ Run `revdepcheck::revdep_details(, "GSVA")` for more info
 *   checking examples ... ERROR
      ```
      ...
-     ℹ Reading the metadata of '/scratch/hb/Rtmp9LaPvT/working_dir/RtmpqchaYH/file1993ff2158b77a.h5'
+     ℹ Reading the metadata of '/scratch/hb/RtmpKnMrju/working_dir/Rtmp2TyHrn/file20748f2d32099.h5'
      ℹ Restored a SummarizedExperiment object with 10 rows and 30 columns
      > 
      > ## check that the loaded ranks provide the
      > ## same scores as the original ranks
      > loaded_es <- gsvaColScores(loaded_gsvacolranks)
-     ℹ GSVA version 3.0.9
+     ℹ GSVA version 3.0.11
      ℹ GSVA dense (classical) algorithm
      ℹ Maximum available memory of the job (90%): 43.200 GiB
      ℹ Calculations with on-disk input data loaded in main memory fit in the maximum available main memory
@@ -616,6 +507,46 @@ Run `revdepcheck::revdep_details(, "ivmte")` for more info
             |                                               ^
      ```
 
+# lavDiag (0.2.0)
+
+* GitHub: <https://github.com/reckak/lavDiag>
+* Email: <mailto:reckak@mail.muni.cz>
+* GitHub mirror: <https://github.com/cran/lavDiag>
+
+Run `revdepcheck::revdep_details(, "lavDiag")` for more info
+
+## In both
+
+*   checking tests ...
+     ```
+     ...
+       [ FAIL 1 | WARN 0 | SKIP 24 | PASS 477 ]
+       
+       ══ Skipped tests (24) ══════════════════════════════════════════════════════════
+       • On CRAN (24): 'test-factor_scores.R:570:3', 'test-factor_scores.R:614:3',
+         'test-item_data.R:2:3', 'test-item_data.R:15:3', 'test-item_data.R:52:3',
+         'test-item_data.R:65:3', 'test-item_data.R:110:3', 'test-item_data.R:125:3',
+         'test-item_data.R:158:3', 'test-item_data.R:188:3', 'test-item_data.R:207:3',
+         'test-item_data.R:265:3', 'test-item_data.R:345:3', 'test-item_data.R:377:3',
+         'test-item_plot.R:10:3', 'test-item_plot.R:37:3', 'test-item_plot.R:58:3',
+         'test-item_plot.R:71:3', 'test-item_plot.R:89:3', 'test-item_plot.R:100:3',
+         'test-item_plot.R:120:3', 'test-ordinal_codes.R:68:3',
+         'test-ordinal_codes.R:174:3', 'test-set_future_plan.R:101:3'
+       
+       ══ Failed tests ════════════════════════════════════════════════════════════════
+       ── Failure ('test-set_future_plan.R:7:3'): default number of workers follows the session limit ──
+       Expected `parallelly::availableCores(which = "all")[["custom"]]` to equal 32L.
+       Differences:
+         `actual`:  5
+       `expected`: 32
+       
+       
+       [ FAIL 1 | WARN 0 | SKIP 24 | PASS 477 ]
+       Error:
+       ! Test failures.
+       Execution halted
+     ```
+
 # MAI (1.20.0)
 
 * GitHub: <https://github.com/KechrisLab/MAI>
@@ -697,10 +628,10 @@ Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
 *   checking dependencies in R code ... NOTE
      ```
      ...
-     dev3.wynton.ucsf.edu:pid3814703.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
-     dev3.wynton.ucsf.edu:pid3814703: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid3814703.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid3814703.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid4089931.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid4089931: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid4089931.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid4089931.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      No OpenFabrics connection schemes reported that they were able to be
      used on a specific port.  As such, the openib BTL (OpenFabrics
@@ -711,9 +642,9 @@ Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
        Local port:           1
        CPCs attempted:       rdmacm, udcm
      --------------------------------------------------------------------------
-     dev3.wynton.ucsf.edu:pid3814703: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid3814703.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid3814703.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid4089931: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid4089931.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid4089931.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
      unusual; your job may behave unpredictably (and/or abort) after this.
@@ -903,76 +834,6 @@ Run `revdepcheck::revdep_details(, "remiod")` for more info
      manual.
      ```
 
-# sapfluxnetr (0.1.5)
-
-* GitHub: <https://github.com/sapfluxnet/sapfluxnetr>
-* Email: <mailto:victorgrandagarcia@gmail.com>
-* GitHub mirror: <https://github.com/cran/sapfluxnetr>
-
-Run `revdepcheck::revdep_details(, "sapfluxnetr")` for more info
-
-## In both
-
-*   checking tests ...
-     ```
-     ...
-       Saving _problems/test-sfn_data_classes-327.R
-       [ FAIL 1 | WARN 0 | SKIP 19 | PASS 324 ]
-       
-       ══ Skipped tests (19) ══════════════════════════════════════════════════════════
-       • On CRAN (19): 'test-metrics.R:345:3', 'test-metrics.R:412:3',
-         'test-metrics.R:459:3', 'test-metrics.R:506:3', 'test-metrics.R:605:3',
-         'test-metrics.R:672:3', 'test-metrics.R:694:3', 'test-metrics.R:716:3',
-         'test-metrics.R:738:3', 'test-metrics.R:760:3', 'test-metrics.R:782:3',
-         'test-metrics.R:804:3', 'test-metrics.R:872:3', 'test-metrics.R:897:3',
-         'test-metrics.R:986:3', 'test-metrics.R:1019:3', 'test-metrics.R:1053:3',
-         'test-metrics.R:1087:3', 'test-sfn_data_classes.R:60:3'
-       
-       ══ Failed tests ════════════════════════════════════════════════════════════════
-       ── Error ('test-sfn_data_classes.R:327:3'): get methods returns the correct object ──
-       <purrr_error_indexed/rlang_error/error/condition>
-       Error in `purrr::map(., dplyr::rename, TIMESTAMP = ".x[[i]]")`: i In index: 1.
-       i With name: ARG_TRE.
-       Caused by error in `.f()`:
-       ! Can't rename columns that don't exist.
-       x Column `.x[[i]]` doesn't exist.
-       
-       [ FAIL 1 | WARN 0 | SKIP 19 | PASS 324 ]
-       Error:
-       ! Test failures.
-       Execution halted
-     ```
-
-*   checking re-building of vignette outputs ... ERROR
-     ```
-     ...
-       4. │   └─... %>% purrr::map(~ tibble::as_tibble(.x)) at sapfluxnetr/R/sfn_data_methods.R:798:5
-       5. ├─purrr::map(., ~tibble::as_tibble(.x))
-       6. │ └─purrr:::map_(.type = "list", .x, .f, ..., .progress = .progress)
-       7. │   └─purrr:::vctrs_vec_compat(.x, .purrr_user_env)
-       8. └─purrr::map(., dplyr::rename, TIMESTAMP = ".x[[i]]")
-       9.   └─purrr:::map_(.type = "list", .x, .f, ..., .progress = .progress)
-      10.     ├─purrr:::with_indexed_errors(...)
-      11.     │ └─base::withCallingHandlers(...)
-      12.     ├─dplyr (local) .f(.x_i, ...)
-      13.     └─dplyr:::rename.data.frame(.x_i, ...)
-     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-     
-     Error: processing vignette 'sfn-data-classes.Rmd' failed with diagnostics:
-     ℹ In index: 1.
-     ℹ With name: ARG_TRE.
-     Caused by error in `.f()`:
-     ! Can't rename columns that don't exist.
-     ✖ Column `.x[[i]]` doesn't exist.
-     --- failed re-building ‘sfn-data-classes.Rmd’
-     
-     SUMMARY: processing the following file failed:
-       ‘sfn-data-classes.Rmd’
-     
-     Error: Vignette re-building failed.
-     Execution halted
-     ```
-
 # SCArray.sat (1.14.0)
 
 * GitHub: <https://github.com/AbbVie-ComputationalGenomics/SCArray>
@@ -1004,9 +865,9 @@ Run `revdepcheck::revdep_details(, "sdmTMB")` for more info
 *   checking tests ...
      ```
      ...
-         'test-waywiser.R:2:3', 'test-waywiser.R:41:3', 'test-waywiser.R:71:3',
-         'test-waywiser.R:95:3', 'test-without-spatial.R:2:3',
-         'test-zero-one-map.R:203:3'
+         'test-truncated-dists.R:2:3', 'test-truncated-dists.R:41:3',
+         'test-truncated-dists.R:80:3', 'test-truncated-dists.R:105:3',
+         'test-truncated-dists.R:130:3', 'test-zero-one-map.R:203:3'
        • {sdmTMBextra} is not installed (1): 'test-rtmb-fields.R:240:3'
        
        ══ Failed tests ════════════════════════════════════════════════════════════════
@@ -1067,7 +928,7 @@ Run `revdepcheck::revdep_details(, "Seqtometry")` for more info
        (/scratch/henrik/revdep/future/checks/Seqtometry/new/Seqtometry.Rcheck/00_pkg_src/Seqtometry/R/score.R:58)
      ```
 
-# shiny (1.16.0)
+# shiny (1.16.1)
 
 * GitHub: <https://github.com/rstudio/shiny>
 * Email: <mailto:carson@posit.co>
@@ -1101,7 +962,7 @@ Run `revdepcheck::revdep_details(, "shiny")` for more info
        `expected`: "observe event <anonymous>"
        
        
-       [ FAIL 2 | WARN 0 | SKIP 44 | PASS 2843 ]
+       [ FAIL 2 | WARN 0 | SKIP 44 | PASS 2871 ]
        Error:
        ! Test failures.
        Execution halted
@@ -1217,22 +1078,6 @@ Run `revdepcheck::revdep_details(, "SmoothPLS")` for more info
        Error:
        ! Test failures.
        Execution halted
-     ```
-
-# SpaDES.core (3.3.0)
-
-* GitHub: <https://github.com/PredictiveEcology/SpaDES.core>
-* Email: <mailto:eliot.mcintire@canada.ca>
-* GitHub mirror: <https://github.com/cran/SpaDES.core>
-
-Run `revdepcheck::revdep_details(, "SpaDES.core")` for more info
-
-## In both
-
-*   checking for non-standard things in the check directory ... NOTE
-     ```
-     Found the following files/directories:
-       ‘pak’
      ```
 
 # sparrpowR (0.2.9)

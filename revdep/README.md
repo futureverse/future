@@ -10,7 +10,7 @@
 |collate  |en_US.UTF-8                                                            |
 |ctype    |en_US.UTF-8                                                            |
 |tz       |America/Los_Angeles                                                    |
-|date     |2026-12-15                                                             |
+|date     |2026-12-25                                                             |
 |pandoc   |3.14 @ /wynton/home/cbi/shared/software/CBI/pandoc-3.14/bin/pandoc     |
 |quarto   |1.11.9 @ /wynton/home/cbi/shared/software/CBI/quarto-1.11.9/bin/quarto |
 
@@ -18,27 +18,28 @@
 
 |package    |old    |new         |Δ  |
 |:----------|:------|:-----------|:--|
-|future     |1.83.0 |1.83.0-9007 |*  |
+|future     |1.83.0 |1.83.0-9022 |*  |
 |codetools  |0.2-20 |0.2-20      |   |
-|globals    |0.20.0 |0.20.0      |   |
-|listenv    |1.1.0  |1.1.0       |   |
+|globals    |0.20.0 |0.21.0      |*  |
+|listenv    |1.1.0  |1.2.0       |*  |
 |parallelly |1.50.0 |1.50.0      |   |
 
 # Revdeps
 
-## All (605)
+## All (612)
 
 |package                      |version      |error |warning |note |
 |:----------------------------|:------------|:-----|:-------|:----|
 |ACEP                         |0.1.2        |      |        |     |
 |ackwards                     |0.3.0        |      |        |     |
 |actuary                      |0.1.2        |      |        |     |
+|adrftools                    |0.2.0        |      |        |     |
 |AgePopDenom                  |1.2.3        |      |        |     |
 |aifeducation                 |1.1.6        |      |        |     |
-|AIscreenR                    |0.5.1        |      |        |     |
+|AIscreenR                    |0.5.2        |      |        |     |
 |alookr                       |0.5.1        |      |        |     |
 |[altdoc](problems.md#altdoc) |0.7.3        |      |        |1    |
-|ameras                       |0.5.2        |      |        |     |
+|ameras                       |1.0.0        |      |        |     |
 |AMR                          |3.1.1        |      |        |     |
 |annoLinker                   |1.2.0        |      |        |     |
 |anovapowersim                |1.2.0        |      |        |     |
@@ -54,7 +55,7 @@
 |bartisan                     |0.1.0        |      |        |     |
 |baseballr                    |2.0.0        |      |        |     |
 |BatchGetSymbols              |2.6.4        |      |        |     |
-|[batchtools](problems.md#batchtools)|0.9.18       |      |        |2    |
+|[batchtools](problems.md#batchtools)|0.10.0       |      |        |2    |
 |BayesFBHborrow               |2.0.22       |      |        |     |
 |BayesForge                   |0.0.2        |      |        |     |
 |[bayesian](problems.md#bayesian)|1.0.1        |      |        |1    |
@@ -76,13 +77,14 @@
 |bivarhr                      |0.1.6        |      |        |     |
 |bkmrhat                      |1.1.7        |      |        |     |
 |blavaan                      |0.6-1        |      |        |     |
+|blvim                        |0.2.0        |      |        |     |
 |bmetapred                    |0.1.0        |      |        |     |
 |brapiR2                      |0.2.2        |      |        |     |
 |brms                         |2.24.1       |      |        |     |
 |BSET                         |1.0.1        |      |        |     |
 |bsitar                       |0.4.0        |      |        |     |
 |bslib                        |0.12.0       |      |        |     |
-|[bspcov](problems.md#bspcov) |1.0.3        |1     |        |     |
+|bspcov                       |1.0.5        |      |        |     |
 |CAESAR.Suite                 |0.3.0        |      |        |     |
 |calmr                        |0.8.1        |      |        |     |
 |cam2model                    |0.3.0        |      |        |     |
@@ -118,10 +120,10 @@
 |[conformalInference.fd](problems.md#conformalinferencefd)|1.1.1        |      |        |1    |
 |conformalInference.multi     |1.1.2        |      |        |     |
 |cosmic                       |0.5          |      |        |     |
-|couplr                       |2.0.0        |      |        |     |
+|couplr                       |2.1.2        |      |        |     |
 |Coxmos                       |1.1.5        |      |        |     |
 |[CrcBiomeScreen](problems.md#crcbiomescreen)|1.2.0        |      |        |1    |
-|[crossmap](problems.md#crossmap)|0.5.0        |2     |        |     |
+|crossmap                     |0.5.1        |      |        |     |
 |crownsegmentr                |1.1.3        |      |        |     |
 |crqa                         |2.1.0        |      |        |     |
 |crystract                    |1.0.2        |      |        |     |
@@ -153,6 +155,7 @@
 |drake                        |7.13.11      |      |        |     |
 |DRPT                         |1.1          |      |        |     |
 |DT                           |0.34.0       |      |        |     |
+|DynForest                    |1.3.0        |      |        |     |
 |easyalluvial                 |0.4.1        |      |        |     |
 |eatRep                       |0.15.3       |      |        |     |
 |ecic                         |0.0.4        |      |        |     |
@@ -174,6 +177,7 @@
 |evalHTE                      |0.3.0        |      |        |     |
 |exnexSurv                    |1.5.0        |      |        |     |
 |ExtremeCI                    |0.2.1        |      |        |     |
+|exuber                       |2.0.0        |      |        |     |
 |eyeprocess                   |0.12.1       |      |        |     |
 |ezcox                        |1.0.4        |      |        |     |
 |fable.prophet                |1.0.0        |      |        |     |
@@ -211,9 +215,9 @@
 |[future.batchtools](problems.md#futurebatchtools)|0.32.0       |      |        |1    |
 |future.callr                 |1.0.2        |      |        |     |
 |future.mirai                 |1.1.0        |      |        |     |
-|future.tests                 |1.0.0        |      |        |     |
+|future.tests                 |1.1.0        |      |        |     |
 |futureverse                  |0.3.0        |      |        |     |
-|futurize                     |1.2.0        |      |        |     |
+|futurize                     |1.3.0        |      |        |     |
 |fwb                          |1.0.0        |      |        |     |
 |fxTWAPLS                     |0.1.3        |      |        |     |
 |gaQSAR                       |1.2.3        |      |        |     |
@@ -225,7 +229,7 @@
 |GeometricMorphometricsMix    |0.6.1.3      |      |        |     |
 |GeoModels                    |2.3.0        |      |        |     |
 |geomorphR                    |0.2.1        |      |        |     |
-|GetBCBData                   |0.9.5        |      |        |     |
+|GetBCBData                   |0.9.6        |      |        |     |
 |ggchangepoint                |0.8.0        |      |        |     |
 |gllvmTMB                     |0.9.1        |      |        |     |
 |gloBFPr                      |2.0.0        |      |        |     |
@@ -244,7 +248,7 @@
 |gsDesignTune                 |0.1.0        |      |        |     |
 |GSEAlens                     |1.0.0        |      |        |     |
 |gstat                        |2.1-7        |      |        |     |
-|[GSVA](problems.md#gsva)     |3.0.9        |2     |        |     |
+|[GSVA](problems.md#gsva)     |3.0.11       |2     |        |     |
 |gtfs2emis                    |0.2.0        |      |        |     |
 |GWPR.light                   |1.0.0        |      |        |     |
 |gWQS                         |3.0.5        |      |        |     |
@@ -299,13 +303,14 @@
 |kernelboot                   |0.1.10       |      |        |     |
 |kgen                         |1.1.1        |      |        |     |
 |kmeRtone                     |1.0          |      |        |     |
-|koma                         |0.4.0        |      |        |     |
+|koma                         |0.4.2        |      |        |     |
 |kultarr                      |2.0.0        |      |        |     |
 |LandComp                     |0.0.6        |      |        |     |
 |LatencyA                     |1.0.2        |      |        |     |
 |latentcor                    |2.0.2        |      |        |     |
-|lava                         |1.11         |      |        |     |
+|lava                         |1.12         |      |        |     |
 |lavaangui                    |0.4.0        |      |        |     |
+|[lavDiag](problems.md#lavdiag)|0.2.0        |1     |        |     |
 |ldmppr                       |1.1.3        |      |        |     |
 |lemna                        |1.0.2        |      |        |     |
 |lgr                          |0.5.2        |      |        |     |
@@ -341,7 +346,7 @@
 |missSBM                      |1.2.1        |      |        |     |
 |[mistyR](problems.md#mistyr) |1.22.0       |      |        |3    |
 |mlr3                         |1.8.0        |      |        |     |
-|mlr3cluster                  |0.7.0        |      |        |     |
+|mlr3cluster                  |0.8.0        |      |        |     |
 |mlr3db                       |0.7.3        |      |        |     |
 |mlr3fairness                 |0.4.0        |      |        |     |
 |mlr3inferr                   |0.2.2        |      |        |     |
@@ -398,6 +403,7 @@
 |[OutSeekR](problems.md#outseekr)|1.1.0        |      |        |1    |
 |PacketLLM                    |0.1.3        |      |        |     |
 |pairwiseLLM                  |1.3.1        |      |        |     |
+|ParallelDSM                  |0.5.1        |      |        |     |
 |paramsim                     |0.1.0        |      |        |     |
 |parseRPDR                    |1.1.2        |      |        |     |
 |PathwayVote                  |0.1.3        |      |        |     |
@@ -416,14 +422,14 @@
 |plumber                      |1.3.3        |      |        |     |
 |polarisR                     |0.1.4        |      |        |     |
 |polle                        |1.6.7        |      |        |     |
-|polykde                      |1.3.0        |-1    |        |     |
+|polykde                      |1.3.0        |      |        |     |
 |POMADE                       |0.2.1        |      |        |     |
 |portvine                     |1.0.3        |      |        |     |
 |powergrid                    |0.6.2        |      |        |     |
 |[powRICLPM](problems.md#powriclpm)|0.2.1        |      |        |1    |
-|PowRPriori                   |0.2.1        |      |        |     |
+|PowRPriori                   |0.2.2        |      |        |     |
 |ProFAST                      |1.9          |      |        |     |
-|progressr                    |1.1.0        |      |        |     |
+|progressr                    |1.2.0        |      |        |     |
 |projpred                     |3.1.0        |      |        |     |
 |promises                     |1.5.0        |      |        |     |
 |[Prostar](problems.md#prostar)|1.46.0       |      |        |3    |
@@ -443,9 +449,10 @@
 |RAINBOWR                     |0.1.38       |      |        |     |
 |rangeMapper                  |2.0.3        |      |        |     |
 |rapidcodeR                   |0.1.1        |      |        |     |
+|rarefun                      |0.2.0        |      |        |     |
 |ravepipeline                 |0.2.0        |      |        |     |
 |rBiasCorrection              |0.3.6        |      |        |     |
-|RBPEqBind                    |1.0.0        |      |        |     |
+|RBPEqBind                    |1.0.1        |      |        |     |
 |Rcurvep                      |1.3.2        |      |        |     |
 |readsdr                      |0.3.0        |      |        |     |
 |readyomics                   |0.2.1        |      |        |     |
@@ -453,12 +460,12 @@
 |recforest                    |1.0.2        |      |        |     |
 |rechaRge                     |1.0.0        |      |        |     |
 |reems                        |0.1.1        |      |        |     |
-|refineR                      |2.0.0        |      |        |     |
+|refineR                      |2.0.1        |      |        |     |
 |regmedint                    |1.0.2        |      |        |     |
 |regMR                        |1.0.0        |      |        |     |
 |[remiod](problems.md#remiod) |1.0.2        |      |        |1    |
 |reproducible                 |3.3.0        |      |        |     |
-|restriktor                   |0.6-50       |      |        |     |
+|restriktor                   |0.7          |      |        |     |
 |retraction                   |0.1.0        |      |        |     |
 |rgee                         |1.1.8        |      |        |     |
 |rgeomorphon                  |0.3.0        |      |        |     |
@@ -478,7 +485,7 @@
 |S3VS                         |1.1          |      |        |     |
 |saeczi                       |0.2.0        |      |        |     |
 |sampcompR                    |0.3.3        |      |        |     |
-|[sapfluxnetr](problems.md#sapfluxnetr)|0.1.5        |2     |        |     |
+|sapfluxnetr                  |0.1.6        |      |        |     |
 |sasctl                       |0.9.0        |      |        |     |
 |[SCArray.sat](problems.md#scarraysat)|1.14.0       |      |        |1    |
 |scDiffCom                    |1.2.0        |      |        |     |
@@ -508,15 +515,15 @@
 |SerolyzeR                    |1.5.0        |      |        |     |
 |Seurat                       |6.0.1        |      |        |     |
 |SeuratObject                 |5.4.0        |      |        |     |
-|shapr                        |1.1.0        |      |        |     |
+|shapr                        |1.1.1        |      |        |     |
 |sharp                        |1.4.8        |      |        |     |
-|[shiny](problems.md#shiny)   |1.16.0       |1     |        |     |
+|[shiny](problems.md#shiny)   |1.16.1       |1     |        |     |
 |shinyCLT                     |0.9.4        |      |        |     |
 |shinyOAuth                   |0.9.1        |      |        |     |
 |shinyrecap                   |0.2.0        |      |        |     |
 |shinyTree                    |1.0.0        |      |        |     |
 |SigBridgeRUtils              |0.2.7        |      |        |     |
-|sigminer                     |2.4.0        |      |        |     |
+|sigminer                     |2.4.1        |      |        |     |
 |Signac                       |1.17.1       |      |        |     |
 |[signeR](problems.md#signer) |2.16.0       |      |        |5    |
 |SimDesign                    |2.29         |      |        |     |
@@ -534,7 +541,7 @@
 |smoots                       |1.1.5        |      |        |     |
 |sNPLS                        |1.0.41       |      |        |     |
 |socialSim                    |0.1.9        |      |        |     |
-|[SpaDES.core](problems.md#spadescore)|3.3.0        |      |        |1    |
+|SpaDES.core                  |3.3.0        |      |        |     |
 |spaMM                        |4.7.17       |      |        |     |
 |spanishoddata                |0.2.6        |      |        |     |
 |[sparrpowR](problems.md#sparrpowr)|0.2.9        |      |1       |     |
@@ -563,7 +570,7 @@
 |SurveySolutionsAPIv2         |0.1.2        |      |        |     |
 |[survstan](problems.md#survstan)|0.0.7.1      |      |        |1    |
 |svycoxme                     |1.0.0        |      |        |     |
-|SWORD                        |0.1.0        |      |        |     |
+|SWORD                        |0.1.1        |      |        |     |
 |TAD                          |1.0.1        |      |        |     |
 |tall                         |1.1.0        |      |        |     |
 |targets                      |1.12.1       |      |        |     |
@@ -573,7 +580,7 @@
 |telegramR                    |0.0.2        |      |        |     |
 |templr                       |0.2-4        |      |        |     |
 |tenm                         |0.5.1        |      |        |     |
-|terra                        |1.9-62       |      |        |     |
+|terra                        |1.9-67       |      |        |     |
 |TesiproV                     |1.0.1        |      |        |     |
 |text                         |1.9          |      |        |     |
 |tglkmeans                    |0.6.1        |      |        |     |
@@ -585,7 +592,7 @@
 |tidySEM                      |0.3.0        |      |        |     |
 |tipmap                       |1.0.1        |      |        |     |
 |Tivy                         |0.1.1        |      |        |     |
-|TKCat                        |1.3.0        |      |        |     |
+|TKCat                        |1.5.3        |      |        |     |
 |toolero                      |0.4.0        |      |        |     |
 |topolow                      |2.1.0        |      |        |     |
 |tramvs                       |0.0-10       |      |        |     |
@@ -599,7 +606,7 @@
 |tuber                        |3.1.0        |      |        |     |
 |tune                         |2.1.0        |      |        |     |
 |txshift                      |0.4.0        |      |        |     |
-|UCSCXenaShiny                |2.2.1        |      |        |     |
+|UCSCXenaShiny                |2.3.0        |      |        |     |
 |uncertR                      |0.1.4        |      |        |     |
 |[UniCensorEM](problems.md#unicensorem)|0.1.0        |      |        |1    |
 |UniLindleyApprox             |0.1.0        |      |        |     |
@@ -608,7 +615,7 @@
 |vecmatch                     |1.4.1        |      |        |     |
 |vennabers                    |1.0.0        |      |        |     |
 |VIM                          |7.5.1        |      |        |     |
-|vital                        |2.1.1        |      |        |     |
+|vital                        |3.0.0        |      |        |     |
 |[vmeasur](problems.md#vmeasur)|0.1.4        |      |1       |     |
 |WARDEN                       |2.0.6        |      |        |     |
 |wcswatin                     |0.2.0        |      |        |     |
@@ -626,8 +633,8 @@
 |WpProj                       |0.3.1        |      |        |     |
 |wqspt                        |1.0.2        |      |        |     |
 |wru                          |3.1.0        |      |        |     |
-|xegaPopulation               |1.0.0.16     |      |        |     |
-|xiacf                        |0.6.5        |      |        |     |
+|xegaPopulation               |1.0.0.18     |      |        |     |
+|xiacf                        |0.6.6        |      |        |     |
 |xmlrectr                     |0.1.0        |      |        |     |
 |xpect                        |1.2          |      |        |     |
 |xplainfi                     |1.2.0        |      |        |     |
