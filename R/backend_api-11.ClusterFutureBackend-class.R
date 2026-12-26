@@ -958,9 +958,16 @@ receiveMessageFromWorker <- local({
       FutureRegistry(reg, action = "remove", future = future, earlySignal = FALSE, debug = debug)
       if (debug) mdebug("Erased future from future backend")
   
-      ## Always signal immediateCondition:s and as soon as possible.
-      ## They will always be signaled if they exist.
-      signalImmediateConditions(future)
+      if ("cancel" %in% future[["actions"]]) {
+        ## The future was canceled, but not interrupted. Discard the result,
+        ## including its conditions, and keep the future as canceled. The
+        ## error is signaled when the user asks for the value or the result.
+        result <- canceledFutureError(future)
+      } else {
+        ## Always signal immediateCondition:s and as soon as possible.
+        ## They will always be signaled if they exist.
+        signalImmediateConditions(future)
+      }
 
       ## Garbage collect cluster worker?
       if (future[["gc"]]) {
