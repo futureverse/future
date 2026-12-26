@@ -118,6 +118,8 @@ for (strategy in strategies) {
     f <- future({ Sys.sleep(0.5); 1L })
     node <- get_node(f)
     close(node[["con"]])
+    ## In R (< 4.0.0), such workers do not terminate by themselves
+    if (getRversion() < "4.0.0") parallelly::killNode(node)
     wait_until_terminated(node)
     with_files(function() {
       stopifnot(resolved(f))
