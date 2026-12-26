@@ -13,6 +13,48 @@
 
 ### Bug Fixes
 
+- Calling
+  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
+  or [`value()`](https://future.futureverse.org/reference/value.md) on a
+  `cluster` or a `multisession` future whose backend had since been shut
+  down, e.g. by a new
+  [`plan()`](https://future.futureverse.org/reference/plan.md), could
+  close a connection that belonged to someone else.
+
+- [`value()`](https://future.futureverse.org/reference/value.md) on an
+  environment with future assignments (`%<-%`) forced the futures one by
+  one. If one of them failed, the other, still running futures were
+  therefore not canceled, as is done for lists. Now
+  [`value()`](https://future.futureverse.org/reference/value.md) on an
+  environment behaves like
+  [`value()`](https://future.futureverse.org/reference/value.md) on a
+  list of futures.
+
+- Canceled futures, and futures whose parallel worker had crashed or
+  been killed, were silently reset to lazy futures if another future
+  needed their worker. If this happend, calling
+  [`value()`](https://future.futureverse.org/reference/value.md) on such
+  a future would result in it being relaunched.
+
+- [`result()`](https://future.futureverse.org/reference/result.md) on a
+  canceled cluster future (e.g. `multisession` or `cluster`) whose
+  worker still produced a `FutureResult` (e.g.
+  `cancel(f, interrupt = FALSE)` or after already collecting the result)
+  returned the `FutureResult` instead of signaling a
+  `FutureCanceledError`.
+
+- `sequential` and `multicore` futures still relayed
+  `immediateCondition`s live even when immediate relaying was disabled
+  via
+  `conditions = structure(..., immediateConditionClasses = character(0L))`.
+
+- [`all.equal()`](https://rspatial.github.io/terra/reference/all.equal.html)
+  for `future` strategies used internally by
+  [`plan()`](https://future.futureverse.org/reference/plan.md) could
+  trigger a `node stack overflow` error due to a bug in
+  [`base::all.equal.function()`](https://rdrr.io/r/base/all.equal.html)
+  in R (\>= 4.1.0 && \<= 4.5.3).
+
 - Globals that need a package that is loaded, but not attached, in the
   main R session did not cause that package to be loaded on the parallel
   worker. For example, if `m <- Matrix::Matrix(1:4, nrow = 2)` was
@@ -26,34 +68,6 @@
   e.g. `globals = structure(TRUE, ignore = "f")`, are no longer searched
   for. As a consequence, globals used only by an ignored function are no
   longer collected.
-
-- [`value()`](https://future.futureverse.org/reference/value.md) on an
-  environment with future assignments (`%<-%`) forced the futures one by
-  one. If one of them failed, the other, still running futures were
-  therefore not canceled, as is done for lists. Now
-  [`value()`](https://future.futureverse.org/reference/value.md) on an
-  environment behaves like
-  [`value()`](https://future.futureverse.org/reference/value.md) on a
-  list of futures.
-
-- [`all.equal()`](https://rspatial.github.io/terra/reference/all.equal.html)
-  for `future` strategies used internally by
-  [`plan()`](https://future.futureverse.org/reference/plan.md) could
-  trigger a `node stack overflow` error due to a bug in
-  [`base::all.equal.function()`](https://rdrr.io/r/base/all.equal.html)
-  in R (\>= 4.1.0 && \<= 4.5.3).
-
-- [`result()`](https://future.futureverse.org/reference/result.md) on a
-  canceled cluster future (e.g. `multisession` or `cluster`) whose
-  worker still produced a `FutureResult` (e.g.
-  `cancel(f, interrupt = FALSE)` or after already collecting the result)
-  returned the `FutureResult` instead of signaling a
-  `FutureCanceledError`.
-
-- `sequential` and `multicore` futures still relayed
-  `immediateCondition`s live even when immediate relaying was disabled
-  via
-  `conditions = structure(..., immediateConditionClasses = character(0L))`.
 
 ### Deprecated and Defunct
 
