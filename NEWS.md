@@ -11,6 +11,10 @@
 
 ## Bug Fixes
 
+ * Calling `resolved()` or `value()` on a `cluster` or a `multisession`
+   future whose backend had since been shut down, e.g. by a new
+   `plan()`, could close a connection that belonged to someone else.
+
  * `value()` on an environment with future assignments (`%<-%`) forced
    the futures one by one. If one of them failed, the other, still
    running futures were therefore not canceled, as is done for lists.

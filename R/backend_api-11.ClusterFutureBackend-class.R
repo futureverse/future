@@ -370,6 +370,10 @@ stopWorkers.ClusterFutureBackend <- function(backend, interrupt = TRUE, ...) {
     on.exit(mdebugf_pop())
   }  
   
+  ## Futures may outlive their backend. Make sure that they do not relaunch
+  ## workers for it, cf. handleInterruptedFuture()
+  backend[["stopped"]] <- TRUE
+
   ## Interrupt all futures
   if (interrupt) {
     mdebugf_push("Interrupt active futures ...")
@@ -1530,7 +1534,7 @@ getFutureBackendConfigs.ClusterFuture <- function(future, ..., debug = isTRUE(ge
 
 
 
-#' @importFrom parallelly cloneNode isNodeAlive
+#' @importFrom parallelly cloneNode isConnectionValid isNodeAlive
 handleInterruptedFuture <- local({
   closeNode <- import_parallel("closeNode", default = function(node) {
     con <- node[["con"]]
@@ -1581,15 +1585,21 @@ handleInterruptedFuture <- local({
       mprint(summary(workers))
     }
 
-    ## Try to relaunch worker, if it is no longer running?
-    if (relaunchWorker) {
+    ## Try to relaunch worker, if it is no longer running? Never do this if
+    ## the backend has been shut down, because then another backend might
+    ## be in use, whose workers must not be affected.
+    if (relaunchWorker && !isTRUE(backend[["stopped"]])) {
       alive <- isNodeAlive(node)
       if (debug) mdebugf("cluster node is alive: %s", alive)
       ## It is not possible to check if a node is alive on all types of clusters.
       ## If that is the case, the best we can do is to assume it is alive
       if (!is.na(alive) && !alive) {
-        ## Make sure to close the old cluster node (including any connection)
-        tryCatch(closeNode(node), error = identity)
+        ## Make sure to close the old cluster node (including any connection),
+        ## unless its connection is already closed.
+        con <- node[["con"]]
+        if (!inherits(con, "connection") || isConnectionValid(con)) {
+          tryCatch(closeNode(node), error = identity)
+        }
 
         if (debug) {
           mdebug("Dropping old node:")
