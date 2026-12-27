@@ -11,6 +11,10 @@
 
 ## Bug Fixes
 
+ * `reset()` on a future that had been dropped using `value(..., drop
+   = TRUE)` did not produce a `FutureDroppedError`. Instead, it
+   returned a future with a `NULL` value.
+
  * `value()` on a `multicore` future whose parallel worker had just
    terminated abruptly would sometimes signal a plain `FutureError`
    instead of a `FutureInterruptError`. It would also not release the

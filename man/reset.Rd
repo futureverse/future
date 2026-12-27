@@ -14,6 +14,8 @@ reset(x, ...)
 \value{
 \code{reset()} returns a lazy, vanilla \link{Future} that can be relaunched.
 Resetting a running future results in a \link{FutureError}.
+Resetting a future that was dropped using \code{value(..., drop = TRUE)}
+results in a \link{FutureDroppedError}, because it can no longer be relaunched.
 }
 \description{
 A future that has successfully completed, was \link[=cancel]{canceled} or interrupted,

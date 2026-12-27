@@ -55,6 +55,9 @@ value <- function(...) UseMethod("value")
 
 
 drop_future <- function(future) {
+  ## Already dropped?
+  if (inherits(future, "DroppedFuture")) return(future)
+
   class <- class(future)[1]
   label <- sQuoteLabel(future)
   msg <- sprintf("Future (%s) of class %s is no longer valid, because its content has been minimized using value(..., drop = TRUE)", label, class)

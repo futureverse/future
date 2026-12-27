@@ -10,6 +10,8 @@
 #' @return
 #' `reset()` returns a lazy, vanilla [Future] that can be relaunched.
 #' Resetting a running future results in a [FutureError].
+#' Resetting a future that was dropped using `value(..., drop = TRUE)`
+#' results in a [FutureDroppedError], because it can no longer be relaunched.
 #'
 #' @details
 #' A lazy, vanilla [Future] can be reused in another R session. For
@@ -64,6 +66,12 @@ reset.environment <- function(x, ...) {
 #' @export
 reset.Future <- function(x, ...) {
   future <- x
+
+  ## A dropped future has no expression, so it cannot be relaunched
+  if (inherits(future, "DroppedFuture")) {
+    msg <- sprintf("Cannot reset future (%s), because its content has been minimized using value(..., drop = TRUE)", sQuoteLabel(future))
+    stop(FutureDroppedError(msg, future = future))
+  }
 
   if (future[["state"]] %in% c("submitted", "running")) {
     msg <- sprintf("Cannot reset a %s future", future[["state"]])
