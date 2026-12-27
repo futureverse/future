@@ -42,9 +42,9 @@ res <- tryCatch({
 #> [[1]]
 #> base::tryCatch(base::withCallingHandlers({
 #>     NULL
-#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/Rtmp8QMuPW/callr-fun-a27254acf72bc"), 
+#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpRAaP4F/callr-fun-18380a54fc1f4"), 
 #>         base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
-#>         quote = TRUE), file = "/tmp/hb/Rtmp8QMuPW/callr-res-a272575bf032d", 
+#>         quote = TRUE), file = "/tmp/hb/RtmpRAaP4F/callr-res-18380a5b720a9a", 
 #>         compress = FALSE)
 #>     base::flush(base::stdout())
 #>     base::flush(base::stderr())
@@ -73,7 +73,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/Rtmp8QMuPW/callr-res-a272575bf032d", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpRAaP4F/callr-res-18380a5b720a9a", 
 #>             ".error"))
 #>     }
 #> }, interrupt = function(e) {
@@ -99,7 +99,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/Rtmp8QMuPW/callr-res-a272575bf032d", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpRAaP4F/callr-res-18380a5b720a9a", 
 #>             ".error"))
 #>     }
 #> }, callr_message = function(e) {
@@ -143,9 +143,9 @@ res <- tryCatch({
 #> [[8]]
 #> base::withCallingHandlers({
 #>     NULL
-#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/Rtmp8QMuPW/callr-fun-a27254acf72bc"), 
+#>     base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpRAaP4F/callr-fun-18380a54fc1f4"), 
 #>         base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
-#>         quote = TRUE), file = "/tmp/hb/Rtmp8QMuPW/callr-res-a272575bf032d", 
+#>         quote = TRUE), file = "/tmp/hb/RtmpRAaP4F/callr-res-18380a5b720a9a", 
 #>         compress = FALSE)
 #>     base::flush(base::stdout())
 #>     base::flush(base::stderr())
@@ -174,7 +174,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/Rtmp8QMuPW/callr-res-a272575bf032d", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpRAaP4F/callr-res-18380a5b720a9a", 
 #>             ".error"))
 #>     }
 #> }, interrupt = function(e) {
@@ -200,7 +200,7 @@ res <- tryCatch({
 #>         if (callr_data$has_otel) {
 #>             callr_data$otel_span$record_exception(e2)
 #>         }
-#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/Rtmp8QMuPW/callr-res-a272575bf032d", 
+#>         base::saveRDS(base::list("error", e2, e), file = base::paste0("/tmp/hb/RtmpRAaP4F/callr-res-18380a5b720a9a", 
 #>             ".error"))
 #>     }
 #> }, callr_message = function(e) {
@@ -208,13 +208,13 @@ res <- tryCatch({
 #> })
 #> 
 #> [[9]]
-#> base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/Rtmp8QMuPW/callr-fun-a27254acf72bc"), 
+#> base::saveRDS(base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpRAaP4F/callr-fun-18380a54fc1f4"), 
 #>     base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
-#>     quote = TRUE), file = "/tmp/hb/Rtmp8QMuPW/callr-res-a272575bf032d", 
+#>     quote = TRUE), file = "/tmp/hb/RtmpRAaP4F/callr-res-18380a5b720a9a", 
 #>     compress = FALSE)
 #> 
 #> [[10]]
-#> base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/Rtmp8QMuPW/callr-fun-a27254acf72bc"), 
+#> base::do.call(base::do.call, base::c(base::readRDS("/tmp/hb/RtmpRAaP4F/callr-fun-18380a54fc1f4"), 
 #>     base::list(envir = .GlobalEnv, quote = TRUE)), envir = .GlobalEnv, 
 #>     quote = TRUE)
 #> 
@@ -231,8 +231,8 @@ res <- tryCatch({
 #>     options(cli.num_colors = cli_colors, cli.hyperlink = hyperlinks, 
 #>         cli.hyperlink_run = hyperlinks)
 #>     pkgdown::build_site(...)
-#> }), base::quote(list(pkg = list(package = "future", version = "1.83.0-9024", 
-#>     src_path = "/tmp/hb/Rtmp8QMuPW/future", meta = list(url = "https://future.futureverse.org", 
+#> }), base::quote(list(pkg = list(package = "future", version = "1.83.0-9030", 
+#>     src_path = "/tmp/hb/RtmpRAaP4F/future", meta = list(url = "https://future.futureverse.org", 
 #>         home = list(links = list(list(text = "Roadmap/Milestones", 
 #>             href = "https://github.com/futureverse/future/milestones"), 
 #>             list(text = "The Futureverse Project", href = "https://www.futureverse.org/"), 
@@ -274,7 +274,7 @@ res <- tryCatch({
 #>             bootstrap = 5L, `light-switch` = TRUE)), desc = <environment>, 
 #>     bs_version = 5L, development = list(destination = "dev", 
 #>         mode = "default", version_label = "muted", in_dev = FALSE, 
-#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/Rtmp8QMuPW/future/docs", 
+#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/RtmpRAaP4F/future/docs", 
 #>     lang = "en-US", install_metadata = FALSE, figures = list(
 #>         dev = "ragg::agg_png", dpi = 96L, dev.args = list(), 
 #>         fig.ext = "png", fig.width = 7.29166666666667, fig.height = NULL, 
@@ -2327,11 +2327,15 @@ res <- tryCatch({
 #>                   "\n"), "\n", list("\n", list("reset()"), " returns a lazy, vanilla ", 
 #>                   list("Future"), " that can be relaunched.\n", 
 #>                   "Resetting a running future results in a ", 
-#>                   list("FutureError"), ".\n"), "\n", list("\n", 
-#>                   "A future that has successfully completed, was ", 
+#>                   list("FutureError"), ".\n", "Resetting a future that was dropped using ", 
+#>                   list("value(..., drop = TRUE)"), "\n", "results in a ", 
+#>                   list("FutureDroppedError"), ", because it can no longer be relaunched.\n"), 
+#>                 "\n", list("\n", "A future that has successfully completed, was ", 
 #>                   list("canceled"), " or interrupted,\n", "or has failed due to an error, can be relaunched after resetting it.\n"), 
-#>                 "\n", list("\n", "A lazy, vanilla ", list("Future"), 
-#>                   " can be reused in another R session. For\n", 
+#>                 "\n", list("\n", "If a ", list("canceled"), " future is still being processed by its parallel\n", 
+#>                   "worker, then ", list("reset()"), " waits until the worker is done, discards the\n", 
+#>                   "result, and releases the worker.\n", "\n", 
+#>                   "A lazy, vanilla ", list("Future"), " can be reused in another R session. For\n", 
 #>                   "instance, if we do:\n", "\n", list(list("html"), 
 #>                     list(list("<div class=\"sourceCode\">"))), 
 #>                   list("library(future)\n", "a <- 2\n", "f <- future(42 * a, lazy = TRUE)\n", 
@@ -2643,9 +2647,12 @@ res <- tryCatch({
 #>                     "futures are relayed, otherwise not.")), 
 #>                   "\n", "\n", list(list("drop"), list("If TRUE, resolved futures are minimized in size and invalidated\n", 
 #>                     "as soon as their values have been collected and any output and\n", 
-#>                     "conditions have been relayed.\n", "Combining ", 
-#>                     list("drop = TRUE"), " with ", list("inorder = FALSE"), 
-#>                     " reduces the memory use\n", "sooner, especially avoiding the risk of holding on to future values until\n", 
+#>                     "conditions have been relayed.\n", "If a future fails and ", 
+#>                     list("signal = TRUE"), ", then it is not dropped, which means\n", 
+#>                     "it can be ", list(list("reset()")), " and relaunched.\n", 
+#>                     "Combining ", list("drop = TRUE"), " with ", 
+#>                     list("inorder = FALSE"), " reduces the memory use\n", 
+#>                     "sooner, especially avoiding the risk of holding on to future values until\n", 
 #>                     "the very end.")), "\n", "\n", list(list(
 #>                     "idxs"), list("(optional) integer or logical index specifying the subset of\n", 
 #>                     "elements to check.")), "\n", "\n", list(
@@ -3145,8 +3152,8 @@ res <- tryCatch({
 #>     options(cli.num_colors = cli_colors, cli.hyperlink = hyperlinks, 
 #>         cli.hyperlink_run = hyperlinks)
 #>     pkgdown::build_site(...)
-#> })(pkg = base::quote(list(package = "future", version = "1.83.0-9024", 
-#>     src_path = "/tmp/hb/Rtmp8QMuPW/future", meta = list(url = "https://future.futureverse.org", 
+#> })(pkg = base::quote(list(package = "future", version = "1.83.0-9030", 
+#>     src_path = "/tmp/hb/RtmpRAaP4F/future", meta = list(url = "https://future.futureverse.org", 
 #>         home = list(links = list(list(text = "Roadmap/Milestones", 
 #>             href = "https://github.com/futureverse/future/milestones"), 
 #>             list(text = "The Futureverse Project", href = "https://www.futureverse.org/"), 
@@ -3188,7 +3195,7 @@ res <- tryCatch({
 #>             bootstrap = 5L, `light-switch` = TRUE)), desc = <environment>, 
 #>     bs_version = 5L, development = list(destination = "dev", 
 #>         mode = "default", version_label = "muted", in_dev = FALSE, 
-#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/Rtmp8QMuPW/future/docs", 
+#>         prefix = ""), prefix = "", dst_path = "/tmp/hb/RtmpRAaP4F/future/docs", 
 #>     lang = "en-US", install_metadata = FALSE, figures = list(
 #>         dev = "ragg::agg_png", dpi = 96L, dev.args = list(), 
 #>         fig.ext = "png", fig.width = 7.29166666666667, fig.height = NULL, 
@@ -5241,11 +5248,15 @@ res <- tryCatch({
 #>                   "\n"), "\n", list("\n", list("reset()"), " returns a lazy, vanilla ", 
 #>                   list("Future"), " that can be relaunched.\n", 
 #>                   "Resetting a running future results in a ", 
-#>                   list("FutureError"), ".\n"), "\n", list("\n", 
-#>                   "A future that has successfully completed, was ", 
+#>                   list("FutureError"), ".\n", "Resetting a future that was dropped using ", 
+#>                   list("value(..., drop = TRUE)"), "\n", "results in a ", 
+#>                   list("FutureDroppedError"), ", because it can no longer be relaunched.\n"), 
+#>                 "\n", list("\n", "A future that has successfully completed, was ", 
 #>                   list("canceled"), " or interrupted,\n", "or has failed due to an error, can be relaunched after resetting it.\n"), 
-#>                 "\n", list("\n", "A lazy, vanilla ", list("Future"), 
-#>                   " can be reused in another R session. For\n", 
+#>                 "\n", list("\n", "If a ", list("canceled"), " future is still being processed by its parallel\n", 
+#>                   "worker, then ", list("reset()"), " waits until the worker is done, discards the\n", 
+#>                   "result, and releases the worker.\n", "\n", 
+#>                   "A lazy, vanilla ", list("Future"), " can be reused in another R session. For\n", 
 #>                   "instance, if we do:\n", "\n", list(list("html"), 
 #>                     list(list("<div class=\"sourceCode\">"))), 
 #>                   list("library(future)\n", "a <- 2\n", "f <- future(42 * a, lazy = TRUE)\n", 
@@ -5557,9 +5568,12 @@ res <- tryCatch({
 #>                     "futures are relayed, otherwise not.")), 
 #>                   "\n", "\n", list(list("drop"), list("If TRUE, resolved futures are minimized in size and invalidated\n", 
 #>                     "as soon as their values have been collected and any output and\n", 
-#>                     "conditions have been relayed.\n", "Combining ", 
-#>                     list("drop = TRUE"), " with ", list("inorder = FALSE"), 
-#>                     " reduces the memory use\n", "sooner, especially avoiding the risk of holding on to future values until\n", 
+#>                     "conditions have been relayed.\n", "If a future fails and ", 
+#>                     list("signal = TRUE"), ", then it is not dropped, which means\n", 
+#>                     "it can be ", list(list("reset()")), " and relaunched.\n", 
+#>                     "Combining ", list("drop = TRUE"), " with ", 
+#>                     list("inorder = FALSE"), " reduces the memory use\n", 
+#>                     "sooner, especially avoiding the risk of holding on to future values until\n", 
 #>                     "the very end.")), "\n", "\n", list(list(
 #>                     "idxs"), list("(optional) integer or logical index specifying the subset of\n", 
 #>                     "elements to check.")), "\n", "\n", list(

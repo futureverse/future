@@ -342,8 +342,8 @@ with(plan(multisession, workers = 2), {
   w_pid <- value(f)
 })
 print(c(main = Sys.getpid(), worker = w_pid))
-#>   main worker 
-#> 665549 668593 
+#>    main  worker 
+#> 1587402 1590518 
 
 
 
@@ -355,7 +355,7 @@ local({
   w_pid <- value(f)
   print(c(main = Sys.getpid(), worker = w_pid))
 })
-#>   main worker 
-#> 665549 668697 
+#>    main  worker 
+#> 1587402 1590625 
 
 ```

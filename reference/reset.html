@@ -15,7 +15,7 @@ or has failed due to an error, can be relaunched after resetting it."><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">future</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.83.0-9024</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.83.0-9030</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,11 +108,16 @@ or has failed due to an error, can be relaunched after resetting it.</p>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>reset()</code> returns a lazy, vanilla <a href="Future-class.html">Future</a> that can be relaunched.
-Resetting a running future results in a <a href="FutureCondition.html">FutureError</a>.</p>
+Resetting a running future results in a <a href="FutureCondition.html">FutureError</a>.
+Resetting a future that was dropped using <code>value(..., drop = TRUE)</code>
+results in a <a href="FutureCondition.html">FutureDroppedError</a>, because it can no longer be relaunched.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>A lazy, vanilla <a href="Future-class.html">Future</a> can be reused in another R session. For
+    <p>If a <a href="cancel.html">canceled</a> future is still being processed by its parallel
+worker, then <code>reset()</code> waits until the worker is done, discards the
+result, and releases the worker.</p>
+<p>A lazy, vanilla <a href="Future-class.html">Future</a> can be reused in another R session. For
 instance, if we do:</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(future)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="dv">2</span></span>
@@ -147,6 +152,11 @@ instance, if we do:</p>
 <span class="r-in"><span>  <span class="va">f</span> <span class="op">&lt;-</span> <span class="fu">reset</span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/Sys.sleep.html" class="external-link">Sys.sleep</a></span><span class="op">(</span><span class="fl">0.1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Resetting failed future, and retry in 0.1 seconds</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Resetting failed future, and retry in 0.1 seconds</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Resetting failed future, and retry in 0.1 seconds</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Resetting failed future, and retry in 0.1 seconds</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Resetting failed future, and retry in 0.1 seconds</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Resetting failed future, and retry in 0.1 seconds</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"mean:"</span>, <span class="va">v</span>, <span class="st">"\n"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mean: -0.0300474 </span>

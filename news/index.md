@@ -2,24 +2,24 @@
 
 ## Version (development version)
 
-### New Features
-
-- `Future`, `FutureBackend`, `FutureCluster`, `FutureNode`,
-  `FutureGlobals`, `FutureResult`, `FutureCondition` (and subclasses),
-  `FutureJournal`, `FutureJournalList`, `FutureJournalSummary`,
-  `sessionDetails`, and `Mandelbrot` objects now have attribute
-  `package = "future"` set on their `class` attribute, following the
-  same convention as S4 classes (`methods::packageSlot(class(x))`).
-
 ### Bug Fixes
 
-- Calling
-  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
-  or [`value()`](https://future.futureverse.org/reference/value.md) on a
-  `cluster` or a `multisession` future whose backend had since been shut
-  down, e.g. by a new
-  [`plan()`](https://future.futureverse.org/reference/plan.md), could
-  close a connection that belonged to someone else.
+- `value(..., drop = TRUE)` on a list of futures dropped also futures
+  that failed, which meant they could not be reset and relaunched. Now
+  they are kept, as when calling
+  [`value()`](https://future.futureverse.org/reference/value.md) on a
+  single future.
+
+- [`value()`](https://future.futureverse.org/reference/value.md) on a
+  list of futures could relay standard output and conditions in the
+  wrong order when one of the futures failed and an earlier one was
+  still running. It could also lose the output of futures that had
+  completed, if a parallel worker crashed.
+
+- [`value()`](https://future.futureverse.org/reference/value.md) on a
+  `multicore` future whose parallel worker had just terminated abruptly
+  would sometimes signal a plain `FutureError` instead of a
+  `FutureInterruptError`. It would also not release the worker.
 
 - [`value()`](https://future.futureverse.org/reference/value.md) on an
   environment with future assignments (`%<-%`) forced the futures one by
@@ -29,6 +29,14 @@
   environment behaves like
   [`value()`](https://future.futureverse.org/reference/value.md) on a
   list of futures.
+
+- Calling
+  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
+  or [`value()`](https://future.futureverse.org/reference/value.md) on a
+  `cluster` or a `multisession` future whose backend had since been shut
+  down, e.g. by a new
+  [`plan()`](https://future.futureverse.org/reference/plan.md), could
+  close a connection that belonged to someone else.
 
 - Canceled futures, and futures whose parallel worker had crashed or
   been killed, were silently reset to lazy futures if another future
@@ -42,6 +50,19 @@
   `cancel(f, interrupt = FALSE)` or after already collecting the result)
   returned the `FutureResult` instead of signaling a
   `FutureCanceledError`.
+
+- [`reset()`](https://future.futureverse.org/reference/reset.md) on a
+  canceled future did not release its parallel worker, which caused
+  later futures to fail to launch, or to block, and
+  [`plan()`](https://future.futureverse.org/reference/plan.md) to fail.
+  Now [`reset()`](https://future.futureverse.org/reference/reset.md)
+  waits until the worker is done with the canceled future, before
+  resetting it.
+
+- [`reset()`](https://future.futureverse.org/reference/reset.md) on a
+  future that had been dropped using `value(..., drop = TRUE)` did not
+  produce a `FutureDroppedError`. Instead, it returned a future with a
+  `NULL` value.
 
 - `sequential` and `multicore` futures still relayed
   `immediateCondition`s live even when immediate relaying was disabled

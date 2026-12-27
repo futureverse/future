@@ -19,7 +19,7 @@ queried futures are resolved."><meta property="og:image" content="https://future
 
     <a class="navbar-brand me-2" href="../index.html">future</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.83.0-9024</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.83.0-9030</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -161,6 +161,8 @@ futures are relayed, otherwise not.</p></dd>
 <dd><p>If TRUE, resolved futures are minimized in size and invalidated
 as soon as their values have been collected and any output and
 conditions have been relayed.
+If a future fails and <code>signal = TRUE</code>, then it is not dropped, which means
+it can be <code><a href="reset.html">reset()</a></code> and relaunched.
 Combining <code>drop = TRUE</code> with <code>inorder = FALSE</code> reduces the memory use
 sooner, especially avoiding the risk of holding on to future values until
 the very end.</p></dd>

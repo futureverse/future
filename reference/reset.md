@@ -27,8 +27,17 @@ reset(x, ...)
 [Future](https://future.futureverse.org/reference/Future-class.md) that
 can be relaunched. Resetting a running future results in a
 [FutureError](https://future.futureverse.org/reference/FutureCondition.md).
+Resetting a future that was dropped using `value(..., drop = TRUE)`
+results in a
+[FutureDroppedError](https://future.futureverse.org/reference/FutureCondition.md),
+because it can no longer be relaunched.
 
 ## Details
+
+If a [canceled](https://future.futureverse.org/reference/cancel.md)
+future is still being processed by its parallel worker, then `reset()`
+waits until the worker is done, discards the result, and releases the
+worker.
 
 A lazy, vanilla
 [Future](https://future.futureverse.org/reference/Future-class.md) can
@@ -69,6 +78,11 @@ repeat({
   f <- reset(f)
   Sys.sleep(0.1)
 })
+#> Resetting failed future, and retry in 0.1 seconds
+#> Resetting failed future, and retry in 0.1 seconds
+#> Resetting failed future, and retry in 0.1 seconds
+#> Resetting failed future, and retry in 0.1 seconds
+#> Resetting failed future, and retry in 0.1 seconds
 #> Resetting failed future, and retry in 0.1 seconds
 cat("mean:", v, "\n")
 #> mean: -0.0300474 
