@@ -46,6 +46,9 @@
    = TRUE)` did not produce a `FutureDroppedError`. Instead, it
    returned a future with a `NULL` value.
 
+ * `futureOf(var, mustExist = FALSE, default = ...)` ignored argument
+   `default` and always returned `NA` when there was no such future.
+   
  * `sequential` and `multicore` futures still relayed
    `immediateCondition`s live even when immediate relaying was disabled
    via `conditions = structure(..., immediateConditionClasses = character(0L))`.

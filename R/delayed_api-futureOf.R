@@ -30,7 +30,7 @@ futureOf <- function(var = NULL, envir = parent.frame(), mustExist = TRUE, defau
   ## Inspect by expression?
   if (!is.null(expr)) {
     target <- parse_env_subset(expr, envir = envir, substitute = FALSE)
-    future <- get_future(target, mustExist = mustExist)
+    future <- get_future(target, mustExist = mustExist, default = default)
     return(future)
   }
 
@@ -84,7 +84,7 @@ get_future <- function(target, mustExist = TRUE, default = NA) {
       mdebug("ERROR: ", msg)
       stop(msg, call. = FALSE)
     }
-    attr(res, "reason") <- msg
+    if (!is.null(res)) attr(res, "reason") <- msg
     return(res)
   }
 
@@ -117,6 +117,6 @@ get_future <- function(target, mustExist = TRUE, default = NA) {
     stop(msg, call. = FALSE)
   }
 
-  attr(res, "reason") <- msg
+  if (!is.null(res)) attr(res, "reason") <- msg
   res
 } # get_future()
