@@ -785,23 +785,33 @@ value.list <- function(x, idxs = NULL, recursive = 0, reduce = NULL, stdout = TR
               }
 
               if (debug) mdebug_push("resolve(y, ...) ...")
+              ## Relays queued stdout/conditions of all elements up to and
+              ## including 'last', but without signaling any errors
+              flush_queue <- function(last) {
+                if (!inorder || !(relay || (force && !drop))) return()
+                signalConditionsASAP(resignal = FALSE, exclude = "error", pos = 0L, last = last, ignore_errors = TRUE)
+              }
+
               ## Resolve remaining futures, while relaying output and
               ## conditions, but without signaling any errors
               for (kk in seq_along(y)) {
                 f <- y[[kk]]
                 ## Don't launch lazy futures on errors
                 if (inherits(f, "Future") && f[["state"]] == "created") next
+                ## Already collected, or the failing future?
+                if (is.null(f)) next
+                ## Relay in order: elements before this one might be queued,
+                ## because an even earlier one was still running
+                tryCatch(flush_queue(kk - 1L), error = identity)
                 tryCatch(resolve(f, result = TRUE, stdout = stdout, signal = signal, force = !drop), error = identity)
               }
               if (debug) mdebug_pop()
 
               ## Flush any queued stdout/conditions (e.g. from the failing future
               ## if an earlier future was still running when it failed)
-              if (inorder && (relay || (force && !drop))) {
-                if (debug) mdebugf_push("Relaying remaining futures ...")
-                tryCatch(signalConditionsASAP(resignal = FALSE, exclude = "error", pos = 0L), error = identity)
-                if (debug) mdebug_pop()
-              }
+              if (debug) mdebugf_push("Relaying remaining futures ...")
+              tryCatch(flush_queue(nx), error = identity)
+              if (debug) mdebug_pop()
 
               if (debug) {
                 mdebugf("stop(value) in 3, 2, 1 ...")

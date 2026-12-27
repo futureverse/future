@@ -159,8 +159,34 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
 
   relayed <- rep(FALSE, times = nx)
   queue <- vector("list", length = nx)
-    
-  function(obj = NULL, ..., exclude = NULL, resignal = FALSE, pos) {
+
+  relay_future <- function(obj, ..., exclude, resignal) {
+    if (stdout) value(obj, stdout = TRUE, signal = FALSE)
+    if (signal) {
+      conditionClasses <- obj[["conditions"]]
+      if (is.null(conditionClasses)) {
+         immediateConditionClasses <- NULL
+      } else {
+        immediateConditionClasses <- attr(conditionClasses, "immediateConditionClasses", exact = TRUE)
+        if (is.null(immediateConditionClasses)) {
+          immediateConditionClasses <- "immediateCondition"
+        }
+      }
+
+      ## Always signal immediateCondition:s and as soon as possible.
+      ## They will always be signaled if they exist.
+      signalImmediateConditions(obj, include = immediateConditionClasses)
+
+      ## Signal all other types of condition
+      signalConditions(obj, exclude = c(exclude, immediateConditionClasses), resignal = resignal, ...)
+    }
+  }
+
+  ## If 'pos' is zero, then all queued elements up to and including 'last' are
+  ## relayed. If 'ignore_errors' is TRUE, then an element that cannot be
+  ## relayed, e.g. because its worker crashed, does not prevent the elements
+  ## after it from being relayed.
+  function(obj = NULL, ..., exclude = NULL, resignal = FALSE, pos, last = nx, ignore_errors = FALSE) {
     if (inherits(obj, "DroppedFuture")) return(TRUE)
     
     if (debug) {
@@ -186,7 +212,7 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
     if (pos == 0L) {
       if (debug) message(" - flush all")
       for (ii in which(!relayed)) {
-        if (relayed[ii]) next
+        if (ii > last) break
         if (debug) mdebugf("relaying element #%d", ii)
         obj <- queue[[ii]]
         if (is.null(obj) || is.atomic(obj) || inherits(obj, "DroppedFuture")) {
@@ -195,33 +221,23 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
         }
 
         stop_if_not(inherits(obj, "Future"))
-        if (stdout) value(obj, stdout = TRUE, signal = FALSE)
-        if (signal) {
-          conditionClasses <- obj[["conditions"]]
-          if (is.null(conditionClasses)) {
-             immediateConditionClasses <- NULL
-          } else {
-            immediateConditionClasses <- attr(conditionClasses, "immediateConditionClasses", exact = TRUE)
-            if (is.null(immediateConditionClasses)) {
-              immediateConditionClasses <- "immediateCondition"
-            }
-          }
-
-          ## Always signal immediateCondition:s and as soon as possible.
-          ## They will always be signaled if they exist.
-          signalImmediateConditions(obj, include = immediateConditionClasses)
-    
-          ## Signal all other types of condition
-          signalConditions(obj, exclude = c(exclude, immediateConditionClasses), resignal = resignal, ...)
+        ok <- TRUE
+        if (ignore_errors) {
+          ok <- tryCatch({
+            relay_future(obj, exclude = exclude, resignal = resignal, ...)
+            TRUE
+          }, error = function(ex) FALSE)
+        } else {
+          relay_future(obj, exclude = exclude, resignal = resignal, ...)
         }
         relayed[ii] <<- TRUE
-        if (drop) {
+        if (drop && ok) {
           drop_future(obj)
           queue[ii] <<- list(NULL)
         }
       }
       ## Assert that everything has been relayed
-      stop_if_not(all(relayed))
+      stop_if_not(all(relayed[seq_len(last)]))
       return(TRUE)
     }
       
@@ -261,25 +277,7 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
 
       if (debug) mdebugf("relaying element #%d", ii)
       if (inherits(obj, "Future") && !inherits(obj, "DroppedFuture")) {
-        if (stdout) value(obj, stdout = TRUE, signal = FALSE)
-        if (signal) {
-          conditionClasses <- obj[["conditions"]]
-          if (is.null(conditionClasses)) {
-             immediateConditionClasses <- NULL
-          } else {
-            immediateConditionClasses <- attr(conditionClasses, "immediateConditionClasses", exact = TRUE)
-            if (is.null(immediateConditionClasses)) {
-              immediateConditionClasses <- "immediateCondition"
-            }
-          }
-
-          ## Always signal immediateCondition:s and as soon as possible.
-          ## They will always be signaled if they exist.
-          signalImmediateConditions(obj, include = immediateConditionClasses)
-    
-          ## Signal all other types of condition
-          signalConditions(obj, exclude = c(exclude, immediateConditionClasses), resignal = resignal, ...)
-        }
+        relay_future(obj, exclude = exclude, resignal = resignal, ...)
         relayed[ii] <<- TRUE
         ## Drop only after relaying, so that nothing captured is lost
         if (drop) {

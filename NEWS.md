@@ -11,6 +11,11 @@
 
 ## Bug Fixes
 
+ * `value()` on a list of futures could relay standard output and
+   conditions in the wrong order when one of the futures failed and an
+   earlier one was still running. It could also lose the output of
+   futures that had completed, if a parallel worker crashed.
+
  * `reset()` on a canceled future did not release its parallel worker,
    which caused later futures to fail to launch, or to block, and
    `plan()` to fail. Now `reset()` waits until the worker is done with
