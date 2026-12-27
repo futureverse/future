@@ -116,8 +116,9 @@ if [[ ${#pkgs_threads[@]} -gt 0 ]]; then
     revdep/run.R --rm "${pkgs_threads[@]}"
 fi    
 
-## Requires sequential processing due to clashes, e.g. port and cache 
-pkgs_seq=(couplr datacaged dipsaus doppelgangR fiery ggchangepoint GSVA polykde robust2sls SimDesign spanishoddata)
+## Requires sequential processing due to clashes,
+## e.g. port, file locks, cache, ...
+pkgs_seq=(couplr datacaged dipsaus doppelgangR fiery ggchangepoint GSVA mice polykde ravepipeline robust2sls scRNAseqApp SimDesign spanishoddata strainspy)
 if [[ ${#pkgs_seq[@]} -gt 0 ]]; then
     revdep/run.R --rm "${pkgs_seq[@]}"
 fi

@@ -11,7 +11,7 @@ Run `revdepcheck::revdep_details(, "altdoc")` for more info
 *   checking for non-standard things in the check directory ... NOTE
      ```
      Found the following files/directories:
-       ‘testpkg29ba97398bfc11’
+       ‘testpkg176fbb3c51fca2’
      ```
 
 # batchtools (0.10.0)
@@ -27,10 +27,10 @@ Run `revdepcheck::revdep_details(, "batchtools")` for more info
 *   checking dependencies in R code ... NOTE
      ```
      ...
-     dev3.wynton.ucsf.edu:pid2784608.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
-     dev3.wynton.ucsf.edu:pid2784608: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid2784608.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid2784608.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1647679.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1647679: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid1647679.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid1647679.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      No OpenFabrics connection schemes reported that they were able to be
      used on a specific port.  As such, the openib BTL (OpenFabrics
@@ -41,9 +41,9 @@ Run `revdepcheck::revdep_details(, "batchtools")` for more info
        Local port:           1
        CPCs attempted:       rdmacm, udcm
      --------------------------------------------------------------------------
-     dev3.wynton.ucsf.edu:pid2784608: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid2784608.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid2784608.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1647679: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid1647679.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid1647679.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
      unusual; your job may behave unpredictably (and/or abort) after this.
@@ -119,7 +119,7 @@ Run `revdepcheck::revdep_details(, "ceRNAnetsim")` for more info
        perturbed_count
      ```
 
-# chevreulShiny (1.6.0)
+# chevreulShiny (1.6.1)
 
 * GitHub: <https://github.com/cobriniklab/chevreulShiny>
 * Email: <mailto:kevin.stachelek@gmail.com>
@@ -383,75 +383,6 @@ Run `revdepcheck::revdep_details(, "googleTagManageR")` for more info
        All declared Imports should be used.
      ```
 
-# GSVA (3.0.11)
-
-* GitHub: <https://github.com/rcastelo/GSVA>
-* Email: <mailto:robert.castelo@upf.edu>
-
-Run `revdepcheck::revdep_details(, "GSVA")` for more info
-
-## In both
-
-*   checking examples ... ERROR
-     ```
-     ...
-     ℹ Reading the metadata of '/scratch/hb/RtmpCKmGdt/working_dir/Rtmp6kPFlg/file3214be50ac5199.h5'
-     ℹ Restored a SummarizedExperiment object with 10 rows and 30 columns
-     > 
-     > ## check that the loaded ranks provide the
-     > ## same scores as the original ranks
-     > loaded_es <- gsvaColScores(loaded_gsvacolranks)
-     ℹ GSVA version 3.0.11
-     ℹ GSVA dense (classical) algorithm
-     ℹ Maximum available memory of the job (90%): 43.200 GiB
-     ℹ Calculations with on-disk input data loaded in main memory fit in the maximum available main memory
-     ℹ Loading input expression data into main memory
-     ✔ Calculations finished
-     > identical(es, loaded_es)
-     [1] TRUE
-     > 
-     > ## the same using Apache Parquet files
-     > if (requireNamespace("arrow", quietly=TRUE)) {
-     +     ranksfile <- tempfile(fileext=".parquet")
-     +     saveParquetGSVA(gsvacolranks, ranksfile)
-     +     loaded_gsvacolranks <- loadParquetGSVA(ranksfile)
-     +     loaded_es <- gsvaColScores(loaded_gsvacolranks)
-     +     all.equal(es, loaded_es, check.attributes=FALSE)
-     + }
-     Error: NotImplemented: Support for codec 'zstd' not built
-     Execution halted
-     ```
-
-*   checking tests ...
-     ```
-     ...
-       
-       ERROR in test_parquetduckdbbackend: Error : NotImplemented: Support for codec 'zstd' not built
-       ERROR in test_parquetreplacefile: Error : NotImplemented: Support for codec 'zstd' not built
-       ERROR in test_parquetserialization: Error : NotImplemented: Support for codec 'zstd' not built
-       ERROR in test_serializationpaths: Error : NotImplemented: Support for codec 'zstd' not built
-       ERROR in test_serializationscoresandeset: Error : NotImplemented: Support for codec 'zstd' not built
-       
-       Test files with failing tests
-       
-          test_mapReduce.R 
-            test_mapReduceParquet 
-            test_mapReduceRedo 
-            test_mapReduceScoresOutput 
-       
-          test_serialization.R 
-            test_parquetduckdbbackend 
-            test_parquetreplacefile 
-            test_parquetserialization 
-            test_serializationpaths 
-            test_serializationscoresandeset 
-       
-       
-       Error in BiocGenerics:::testPackage("GSVA") : 
-         unit tests failed for package GSVA
-       Execution halted
-     ```
-
 # infercnv (1.30.0)
 
 * GitHub: <https://github.com/broadinstitute/inferCNV>
@@ -628,10 +559,10 @@ Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
 *   checking dependencies in R code ... NOTE
      ```
      ...
-     dev3.wynton.ucsf.edu:pid926047.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
-     dev3.wynton.ucsf.edu:pid926047: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid926047.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid926047.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid3798682.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid3798682: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid3798682.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid3798682.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      No OpenFabrics connection schemes reported that they were able to be
      used on a specific port.  As such, the openib BTL (OpenFabrics
@@ -642,9 +573,9 @@ Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
        Local port:           1
        CPCs attempted:       rdmacm, udcm
      --------------------------------------------------------------------------
-     dev3.wynton.ucsf.edu:pid926047: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid926047.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid926047.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid3798682: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid3798682.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid3798682.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
      unusual; your job may behave unpredictably (and/or abort) after this.
@@ -865,9 +796,9 @@ Run `revdepcheck::revdep_details(, "sdmTMB")` for more info
 *   checking tests ...
      ```
      ...
-         'test-truncated-dists.R:130:3', 'test-utm-conversions.R:2:3',
-         'test-without-spatial.R:2:3', 'test-waywiser.R:2:3', 'test-waywiser.R:41:3',
-         'test-waywiser.R:71:3', 'test-waywiser.R:95:3', 'test-zero-one-map.R:203:3'
+         'test-truncated-dists.R:2:3', 'test-truncated-dists.R:41:3',
+         'test-truncated-dists.R:80:3', 'test-truncated-dists.R:105:3',
+         'test-truncated-dists.R:130:3', 'test-zero-one-map.R:203:3'
        • {sdmTMBextra} is not installed (1): 'test-rtmb-fields.R:240:3'
        
        ══ Failed tests ════════════════════════════════════════════════════════════════
