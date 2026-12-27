@@ -25,6 +25,7 @@ jobs:
           - { plan: 'future.batchtools::batchtools_bash'  }
           - { plan: 'future.callr::callr'                 }
           - { plan: 'future.mirai::mirai_multisession'    }
+          - { plan: 'future.mizu::mizu_multisession'      }
 #          - { plan: 'future.mirai::mirai_cluster'         }
 
     env:
@@ -71,6 +72,8 @@ jobs:
         run: |
           remotes::install_cran("future.tests")
           remotes::install_github("futureverse/future.tests", ref="develop")
+          ## Some backends, e.g. 'future.mizu', are not on CRAN
+          options(repos = c(getOption("repos"), futureverse = "https://futureverse.r-universe.dev"))
           if (grepl("::", plan <- "${{ matrix.future.plan }}") && nzchar(pkg <- sub("::.*", "", plan))) install.packages(pkg)
         shell: Rscript {0}
 
