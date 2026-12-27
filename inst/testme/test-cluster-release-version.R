@@ -32,7 +32,10 @@ install_future_release <- function(lib) {
 
 lib <- file.path(tempdir(), "future-release")
 
-if (!install_future_release(lib)) {
+if (covr_testing) {
+  ## When covr is used, workers always use the version of 'future' being tested
+  message("SKIP: Not supported when running covr")
+} else if (!install_future_release(lib)) {
   message("SKIP: Failed to install the CRAN release of 'future'")
 } else {
   release <- as.character(utils::packageVersion("future", lib.loc = lib))
