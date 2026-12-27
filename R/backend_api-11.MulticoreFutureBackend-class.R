@@ -418,6 +418,17 @@ result.MulticoreFuture <- local({
       pid <- job[["pid"]]
       if (is.numeric(pid)) {
         alive <- pid_exists(pid)
+
+        ## If there is no result, then the worker has closed its connection
+        ## to us, which happens when it terminates. However, it might take
+        ## a moment before the process is gone, so give it some time.
+        if (is.null(result) && future[["state"]] == "running") {
+          t_max <- proc.time()[["elapsed"]] + 5.0
+          while (isTRUE(alive) && proc.time()[["elapsed"]] < t_max) {
+            Sys.sleep(0.01)
+            alive <- pid_exists(pid)
+          }
+        }
       }
       
       ## AD HOC: Record whether the forked process is alive or not

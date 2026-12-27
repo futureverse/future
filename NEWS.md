@@ -11,6 +11,11 @@
 
 ## Bug Fixes
 
+ * `value()` on a `multicore` future whose parallel worker had just
+   terminated abruptly would sometimes signal a plain `FutureError`
+   instead of a `FutureInterruptError`. It would also not release the
+   worker.
+
  * Calling `resolved()` or `value()` on a `cluster` or a `multisession`
    future whose backend had since been shut down, e.g. by a new
    `plan()`, could close a connection that belonged to someone else.
