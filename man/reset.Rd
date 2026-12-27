@@ -22,6 +22,10 @@ A future that has successfully completed, was \link[=cancel]{canceled} or interr
 or has failed due to an error, can be relaunched after resetting it.
 }
 \details{
+If a \link[=cancel]{canceled} future is still being processed by its parallel
+worker, then \code{reset()} waits until the worker is done, discards the
+result, and releases the worker.
+
 A lazy, vanilla \link{Future} can be reused in another R session. For
 instance, if we do:
 

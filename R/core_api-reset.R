@@ -14,6 +14,10 @@
 #' results in a [FutureDroppedError], because it can no longer be relaunched.
 #'
 #' @details
+#' If a [canceled][cancel] future is still being processed by its parallel
+#' worker, then `reset()` waits until the worker is done, discards the
+#' result, and releases the worker.
+#'
 #' A lazy, vanilla [Future] can be reused in another R session. For
 #' instance, if we do:
 #'
@@ -82,7 +86,10 @@ reset.Future <- function(x, ...) {
     }
     stop(FutureError(msg, future = future))
   }
-  
+
+  ## A canceled future might still occupy its worker
+  waitForWorkerOfFuture(future)
+
   core_fields <- c(
     "version",
     "expr",
@@ -119,3 +126,37 @@ reset.Future <- function(x, ...) {
   
   future
 } ## reset() for Future
+
+
+## Waits for the parallel worker to be done with a future that is no longer of
+## interest, e.g. because it was canceled, discards the result, and releases
+## the worker. It returns immediately if the future does not occupy a worker.
+waitForWorkerOfFuture <- function(future) {
+  if (future[["state"]] == "created") return(invisible(future))
+
+  backend <- future[["backend"]]
+  if (!inherits(backend, "FutureBackend")) return(invisible(future))
+
+  ## Not all backends have a registry, e.g. sequential
+  reg <- backend[["reg"]]
+  if (is.null(reg)) return(invisible(future))
+
+  if (!FutureRegistry(reg, action = "contains", future = future, earlySignal = FALSE)) {
+    return(invisible(future))
+  }
+
+  debug <- isTRUE(getOption("future.debug"))
+  if (debug) {
+    mdebugf_push("Waiting for the worker of %s %s (%s) ...", future[["state"]], class(future)[1], sQuoteLabel(future))
+    on.exit(mdebugf_pop())
+  }
+
+  ## This blocks until the worker is done, or found to be terminated. The
+  ## error is expected, e.g. FutureCanceledError.
+  tryCatch(result(future), FutureError = identity)
+
+  ## Make sure future is removed from the registry, unless already done above
+  FutureRegistry(reg, action = "remove", future = future, mustWork = FALSE, earlySignal = FALSE)
+
+  invisible(future)
+}

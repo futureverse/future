@@ -11,6 +11,11 @@
 
 ## Bug Fixes
 
+ * `reset()` on a canceled future did not release its parallel worker,
+   which caused later futures to fail to launch, or to block, and
+   `plan()` to fail. Now `reset()` waits until the worker is done with
+   the canceled future, before resetting it.
+
  * `reset()` on a future that had been dropped using `value(..., drop
    = TRUE)` did not produce a `FutureDroppedError`. Instead, it
    returned a future with a `NULL` value.
