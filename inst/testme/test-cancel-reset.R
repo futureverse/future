@@ -1,4 +1,5 @@
 #' @tags cancel reset
+#' @tags detritus-files
 #' @tags multisession multicore cluster
 
 ## reset() on a canceled future must wait for its parallel worker to be done,
