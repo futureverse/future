@@ -2,6 +2,11 @@
 
 ## Bug Fixes
 
+ * `%plan%` did not find a strategy, or arguments to `tweak()`,
+   specified via variables in the calling function or `local()`, e.g.
+   `x %<-% 42 %plan% my_plan`, unless they were also available in the
+   global environment.
+
  * `value(..., drop = TRUE)` on a list of futures dropped also futures
    that failed, which meant they could not be reset and relaunched.
    Now they are kept, as when calling `value()` on a single future.

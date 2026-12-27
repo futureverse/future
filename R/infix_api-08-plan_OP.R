@@ -24,7 +24,10 @@
     ## the delayed future assignment is resolved. /HB 2025-03-11
     plan(oplan, substitute = FALSE, .call = NULL, .cleanup = FALSE, .init = FALSE)
   })
-  plan(strategy, substitute = FALSE, .call = NULL, .cleanup = FALSE, .init = FALSE)
+  ## Note, plan() evaluates 'strategy' in the frame it is called from. Call
+  ## it from the frame of the caller, so that variables there are found, and
+  ## not masked by local variables of this function, e.g. 'oplan'.
+  do.call(plan, args = list(strategy, substitute = FALSE, .call = NULL, .cleanup = FALSE, .init = FALSE), quote = TRUE, envir = envir)
 
   eval(fassignment, envir = envir, enclos = baseenv())
 }

@@ -273,6 +273,34 @@ stopifnot(
 )
 
 
+message("*** %plan% with strategy specified via local variables")
+plan(sequential)
+cl_pid <- parallel::clusterCall(cl, fun = Sys.getpid)[[1]]
+
+local({
+  my_plan <- tweak(cluster, workers = cl)
+  x %<-% { Sys.getpid() } %plan% my_plan
+  stopifnot(x == cl_pid)
+
+  my_workers <- cl
+  x %<-% { Sys.getpid() } %plan% tweak(cluster, workers = my_workers)
+  stopifnot(x == cl_pid)
+
+  my_plans <- list(tweak(cluster, workers = cl), sequential)
+  x %<-% { Sys.getpid() } %plan% my_plans
+  stopifnot(x == cl_pid)
+
+  ## Same names as local variables and arguments of %plan%
+  for (name in c("oplan", "envir", "strategy", "fassignment")) {
+    assign(name, my_plan)
+    expr <- bquote(x %<-% { Sys.getpid() } %plan% .(as.name(name)))
+    eval(expr)
+    stopifnot(x == cl_pid)
+  }
+})
+stopifnot(inherits(plan("next"), "sequential"))
+
+
 message("*** Nested futures with different plans")
 
 c %<-% {
