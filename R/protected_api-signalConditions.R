@@ -182,6 +182,15 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
     }
   }
 
+  ## When errors are signaled, keep failed futures, so that they can be reset
+  ## and relaunched
+  keep_future <- function(future) {
+    if (!signal) return(FALSE)
+    conditions <- future[["result"]][["conditions"]]
+    n <- length(conditions)
+    (n > 0L && inherits(conditions[[n]][["condition"]], c("error", "interrupt")))
+  }
+
   ## If 'pos' is zero, then all queued elements up to and including 'last' are
   ## relayed. If 'ignore_errors' is TRUE, then an element that cannot be
   ## relayed, e.g. because its worker crashed, does not prevent the elements
@@ -231,7 +240,7 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
           relay_future(obj, exclude = exclude, resignal = resignal, ...)
         }
         relayed[ii] <<- TRUE
-        if (drop && ok) {
+        if (drop && ok && !keep_future(obj)) {
           drop_future(obj)
           queue[ii] <<- list(NULL)
         }
@@ -280,7 +289,7 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
         relay_future(obj, exclude = exclude, resignal = resignal, ...)
         relayed[ii] <<- TRUE
         ## Drop only after relaying, so that nothing captured is lost
-        if (drop) {
+        if (drop && !keep_future(obj)) {
           drop_future(obj)
           queue[ii] <<- list(NULL)
         }

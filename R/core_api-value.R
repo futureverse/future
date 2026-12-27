@@ -25,6 +25,8 @@
 #' @param drop If TRUE, resolved futures are minimized in size and invalidated
 #' as soon as their values have been collected and any output and
 #' conditions have been relayed.
+#' If a future fails and `signal = TRUE`, then it is not dropped, which means
+#' it can be [reset()] and relaunched.
 #' Combining `drop = TRUE` with `inorder = FALSE` reduces the memory use
 #' sooner, especially avoiding the risk of holding on to future values until
 #' the very end.

@@ -11,6 +11,10 @@
 
 ## Bug Fixes
 
+ * `value(..., drop = TRUE)` on a list of futures dropped also futures
+   that failed, which meant they could not be reset and relaunched.
+   Now they are kept, as when calling `value()` on a single future.
+
  * `value()` on a list of futures could relay standard output and
    conditions in the wrong order when one of the futures failed and an
    earlier one was still running. It could also lose the output of
