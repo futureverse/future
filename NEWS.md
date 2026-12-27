@@ -2,6 +2,9 @@
 
 ## Bug Fixes
 
+ * `futureSessionInfo()` gave an error when R option `future.plan` was
+   set to a future function, e.g. `options(future.plan = sequential)`.
+
  * `%plan%` did not find a strategy, or arguments to `tweak()`,
    specified via variables in the calling function or `local()`, e.g.
    `x %<-% 42 %plan% my_plan`, unless they were also available in the

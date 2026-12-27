@@ -15,6 +15,22 @@ futureSessionInfo <- function(test = TRUE, anonymize = TRUE) {
   mprintf0 <- function(...) mdebugf(..., prefix = NULL, debug = TRUE)   
   mstr0 <- function(...) mstr(..., prefix = NULL, debug = TRUE)
   
+  ## Format the value of an R option as a single string.  Note that
+  ## 'future.plan' may be a string, a future function, or a list of those
+  format_option <- function(value) {
+    if (is.null(value)) return("<not set>")
+    if (is.function(value)) {
+      class <- setdiff(class(value), c("FutureStrategy", "tweaked"))[1]
+      return(sprintf("<%s>", class))
+    }
+    if (is.list(value)) {
+      value <- vapply(value, FUN = format_option, FUN.VALUE = NA_character_)
+    } else if (is.character(value)) {
+      value <- sQuote(value)
+    }
+    paste(value, collapse = ", ")
+  }
+
   message("*** Package versions")
   p <- c("future", "parallelly", "parallel", "globals", "listenv")
   v <- vapply(p, FUN = function(pkg) {
@@ -51,10 +67,7 @@ futureSessionInfo <- function(test = TRUE, anonymize = TRUE) {
     "future.startup.script"
   )    
   for (name in names) {
-    value <- getOption(name)
-    if (is.character(value)) value <- sQuote(value)
-    if (is.null(value)) value <- "<not set>"
-    mprintf0("- %s=%s", name, value)
+    mprintf0("- %s=%s", name, format_option(getOption(name)))
   }
   message()
   
