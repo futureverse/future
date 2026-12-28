@@ -66,6 +66,13 @@
  * `futureSessionInfo()` gave an error when R option `future.plan` was
    set to a future function, e.g. `options(future.plan = sequential)`.
 
+ * `summary()` on a future journal gave an error if one of the futures
+   was not evaluated, e.g. canceled. It could also report incorrect
+   walltimes if the events were not ordered by future.
+
+ * `journal()` on a list of futures ignored argument `baseline`, and
+   gave an error for an empty list.
+
  * `all.equal()` for `future` strategies used internally by `plan()`
    could trigger a `node stack overflow` error due to a bug in
    `base::all.equal.function()` in R (>= 4.1.0 && <= 4.5.3).

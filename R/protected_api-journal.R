@@ -142,9 +142,15 @@ journal.FutureJournal <- function(x, baseline = NULL, ...) {
 
 #' @export
 journal.list <- function(x, baseline = TRUE, ...) {
+  ## Nothing to do?
+  if (length(x) == 0L) return(emptyFutureJournal())
+
+  ## Get the journals first, because journal() for Future objects does
+  ## not support argument 'baseline'
+  x <- lapply(x, FUN = journal, ...)
+
   ## Reset relative time zero to the first observed timestamp?
   if (isTRUE(baseline)) {
-    x <- lapply(x, FUN = journal, ...)
     start <- lapply(x, FUN = function(x) min(x[["start"]], na.rm = TRUE))
     start <- do.call(c, start)
     baseline <- min(start, na.rm = TRUE)
@@ -157,6 +163,25 @@ journal.list <- function(x, baseline = TRUE, ...) {
   class(js) <- class
   
   js
+}
+
+
+## A journal without events, with the same columns as journal() returns
+emptyFutureJournal <- function() {
+  no_time <- as.difftime(numeric(0L), units = "secs")
+  data <- data.frame(
+           event = factor(levels = c("lifespan", "create", "launch", "resolved", "gather", "evaluate")),
+        category = factor(levels = c("evaluation", "overhead", "waiting")),
+          parent = character(0L),
+           start = as.POSIXct(numeric(0L), origin = "1970-01-01"),
+              at = no_time,
+        duration = no_time,
+    future_label = character(0L),
+     future_uuid = factor(),
+    session_uuid = factor(),
+    stringsAsFactors = FALSE
+  )
+  prepend_class(data, "FutureJournal")
 }
 
 
@@ -186,6 +211,16 @@ summary.FutureJournal <- function(object, workers = NULL, ...) {
 
   uuids <- unique(dt_top[["future_uuid"]])
   nbr_of_futures <- length(uuids)
+  if (nbr_of_futures == 0L) stop("Cannot summarize an empty future journal")
+
+  ## Summarize over futures, while ignoring those with missing values, e.g.
+  ## futures that were canceled, or not yet collected
+  aggregate_times <- function(t, fcn_name) {
+    t <- t[!is.na(t)]
+    if (length(t) == 0L) return(as.difftime(NA_real_, units = "secs"))
+    fcn <- get(fcn_name, mode = "function")
+    fcn(t)
+  }
 
   ## Normalize 'duration' to seconds
   if (inherits(dt_top[["duration"]], "difftime")) {
@@ -198,27 +233,29 @@ summary.FutureJournal <- function(object, workers = NULL, ...) {
   ## -------------------------------------------------------
   ## 1. Calculate the total walltime
   ## -------------------------------------------------------
-  ## (a) timestamp when the first event starts
-  t_begin <- subset(dt_top, event == "create")[["start"]]
-  ## (b) timestamp when 'gather' finishes
-  t_end <- subset(dt_top, event == "gather")[["stop"]]
-  ## (c) durations (per future, in seconds)
-  t_delta <- difftime(t_end, t_begin, units = "secs")
-  ## (d) total duration
-  t_total <- sum(t_delta, na.rm = TRUE)
+  ## Durations from when 'create' starts until 'gather' finishes (per
+  ## future, in seconds). It is NA for futures that lack any of the two
+  t_delta <- vapply(uuids, FUN = function(uuid) {
+    dt_uuid <- subset(dt_top, future_uuid == uuid)
+    t_begin <- subset(dt_uuid, event == "create")[["start"]]
+    t_end <- subset(dt_uuid, event == "gather")[["stop"]]
+    if (length(t_begin) == 0L || length(t_end) == 0L) return(NA_real_)
+    as.numeric(difftime(t_end[length(t_end)], t_begin[1], units = "secs"))
+  }, FUN.VALUE = NA_real_)
+  t_delta <- as.difftime(t_delta, units = "secs")
 
-  ## (e) build table
+  ## Build table
   if (length(uuids) > 1L) {
     t <- c(
-         min = as.numeric(   min(t_delta, na.rm = TRUE), units = "secs"),
-        mean = as.numeric(  mean(t_delta, na.rm = TRUE), units = "secs"),
-      median = as.numeric(median(t_delta, na.rm = TRUE), units = "secs"),
-         max = as.numeric(   max(t_delta, na.rm = TRUE), units = "secs"),
-       total = as.numeric(t_total, units = "secs")
+         min = as.numeric(aggregate_times(t_delta, "min"), units = "secs"),
+        mean = as.numeric(aggregate_times(t_delta, "mean"), units = "secs"),
+      median = as.numeric(aggregate_times(t_delta, "median"), units = "secs"),
+         max = as.numeric(aggregate_times(t_delta, "max"), units = "secs"),
+       total = as.numeric(aggregate_times(t_delta, "sum"), units = "secs")
     )
     row_names <- c("min", "mean", "median", "max", "total")
   } else {
-    t <- c(total = as.numeric(t_total, units = "secs"))
+    t <- c(total = as.numeric(aggregate_times(t_delta, "sum"), units = "secs"))
     row_names <- "total"
   }
   t <- as.difftime(t, units = "secs")
@@ -234,8 +271,8 @@ summary.FutureJournal <- function(object, workers = NULL, ...) {
     uuid <- uuids[[kk]]
     dt_uuid <- subset(dt_top, future_uuid == uuid)
     res <- data.frame(
-      evaluate = subset(dt_uuid, category == "evaluation")[["duration"]],
-      overhead = sum(subset(dt_uuid, category == "overhead")[["duration"]])
+      evaluate = aggregate_times(subset(dt_uuid, category == "evaluation")[["duration"]], "sum"),
+      overhead = aggregate_times(subset(dt_uuid, category == "overhead")[["duration"]], "sum")
     )
     res[["duration"]] <- t_delta[kk]
     eff[[uuid]] <- res
@@ -246,8 +283,7 @@ summary.FutureJournal <- function(object, workers = NULL, ...) {
   res <- NULL
   if (length(uuids) > 1L) {
     t <- lapply(c("min", "mean", "median", "max"), FUN = function(fcn_name) {
-      fcn <- get(fcn_name, mode = "function")
-      t <- as.data.frame(lapply(eff, FUN = fcn))
+      t <- as.data.frame(lapply(eff, FUN = aggregate_times, fcn_name))
       rownames(t) <- fcn_name
       t
     })
@@ -256,7 +292,7 @@ summary.FutureJournal <- function(object, workers = NULL, ...) {
   }
 
   ## (c) Total
-  t <- as.data.frame(lapply(eff, FUN = sum))
+  t <- as.data.frame(lapply(eff, FUN = aggregate_times, "sum"))
   rownames(t) <- "total"
   res <- rbind(res, t)
 
@@ -283,12 +319,12 @@ summary.FutureJournal <- function(object, workers = NULL, ...) {
   )
   wallclock <- as.difftime(wall_secs, units = "secs")
 
-  cumulative_evaluate <- sum(eff[["evaluate"]])
-  cumulative_overhead <- sum(eff[["overhead"]])
+  cumulative_evaluate <- sum(eff[["evaluate"]], na.rm = TRUE)
+  cumulative_overhead <- sum(eff[["overhead"]], na.rm = TRUE)
   cumulative_evaluate_secs <- as.numeric(cumulative_evaluate, units = "secs")
 
   speedup <- if (wall_secs > 0) cumulative_evaluate_secs / wall_secs else NA_real_
-  critical_path <- max(t_delta, na.rm = TRUE)
+  critical_path <- aggregate_times(t_delta, "max")
 
   ## Auto-detect peak parallelism: the maximum number of 'evaluate'
   ## events that overlap in wall-clock time. This is backend-agnostic

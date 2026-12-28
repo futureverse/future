@@ -60,6 +60,26 @@ stopifnot(min(jl[["at"]], na.rm = TRUE) == 0)
 jl2 <- journal(list(f1, f2), baseline = 0)
 stopifnot(inherits(jl2, "FutureJournal"), nrow(jl2) == nrow(jl))
 
+baseline <- Sys.time() - 3600
+for (x in list(list(f1, f2), list(journal(f1), journal(f2)))) {
+  jl3 <- journal(x, baseline = baseline)
+  stopifnot(all.equal(
+    as.numeric(jl3[["at"]], units = "secs"),
+    as.numeric(difftime(jl3[["start"]], baseline, units = "secs"))
+  ))
+}
+
+## An empty list gives an empty journal
+jl0 <- journal(list())
+print(jl0)
+stopifnot(
+  identical(class(jl0), class(jl)),
+  nrow(jl0) == 0L,
+  identical(names(jl0), names(jl))
+)
+res <- tryCatch(summary(jl0), error = identity)
+stopifnot(inherits(res, "error"), grepl("empty", conditionMessage(res)))
+
 message("*** journal() - list ... DONE")
 
 
@@ -132,6 +152,52 @@ stopifnot(
   all(abs(as.numeric(s_long2[["walltime"]], units = "secs") - c(120, 120, 120, 120, 240)) < 1e-6),
   all(abs(s_long2[["evaluate_ratio"]] - 119.5 / 120) < 1e-6),
   all(abs(s_long2[["overhead_ratio"]] - 0.5 / 120) < 1e-6)
+)
+
+## Events are matched by future, regardless of the order of the rows
+j_short <- mk_long_journal("f-2", offset = 200)
+j_short[["start"]][3] <- j_short[["start"]][1] + 9.75
+j_short[["duration"]][2] <- 9.5
+j_two <- rbind(j_long1, j_short)
+class(j_two) <- class(j_long1)
+s_two <- summary(j_two)
+stopifnot(
+  all(abs(as.numeric(s_two[["walltime"]], units = "secs") - c(10, 65, 65, 120, 130)) < 1e-6)
+)
+is_gather <- (j_two[["event"]] == "gather")
+s_two2 <- summary(j_two[c(which(!is_gather), rev(which(is_gather))), ])
+stopifnot(all.equal(s_two2, s_two))
+
+## Futures that were never evaluated, e.g. canceled ones
+## (a) 'j_can' has a 'gather' event, because value() was called
+s_can <- summary(j_can)
+print(s_can)
+stopifnot(
+  inherits(s_can, "FutureJournalSummary"),
+  is.na(s_can[["evaluate"]]),
+  !is.na(s_can[["walltime"]])
+)
+
+## (b) Never collected
+j_can <- journal(cancel(future(42L, lazy = TRUE)))
+stopifnot(!is.element("gather", j_can[["event"]]))
+s_can <- summary(j_can)
+print(s_can)
+stopifnot(
+  inherits(s_can, "FutureJournalSummary"),
+  attr(s_can, "nbr_of_futures") == 1L,
+  is.na(s_can[["evaluate"]]),
+  is.na(s_can[["walltime"]])
+)
+
+j_mix <- rbind(j_long1, j_short, j_can)
+class(j_mix) <- class(j_long1)
+s_mix <- summary(j_mix)
+print(s_mix)
+stopifnot(
+  attr(s_mix, "nbr_of_futures") == 3L,
+  all.equal(s_mix[["evaluate"]], s_two[["evaluate"]]),
+  all.equal(s_mix[["walltime"]], s_two[["walltime"]])
 )
 
 message("*** summary() - FutureJournal ... DONE")
