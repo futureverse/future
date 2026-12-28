@@ -64,10 +64,44 @@
   produce a `FutureDroppedError`. Instead, it returned a future with a
   `NULL` value.
 
+- `futureOf(var, mustExist = FALSE, default = ...)` ignored argument
+  `default` and always returned `NA` when there was no such future.
+
 - `sequential` and `multicore` futures still relayed
   `immediateCondition`s live even when immediate relaying was disabled
   via
   `conditions = structure(..., immediateConditionClasses = character(0L))`.
+
+- `%plan%` did not find a strategy, or arguments to
+  [`tweak()`](https://future.futureverse.org/reference/plan.md),
+  specified via variables in the calling function or
+  [`local()`](https://rdrr.io/r/base/eval.html), e.g.
+  `x %<-% 42 %plan% my_plan`, unless they were also available in the
+  global environment.
+
+- Tweaking an already tweaked future strategy, e.g.
+  `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
+  `tweaked` twice, which prevented
+  [`plan()`](https://future.futureverse.org/reference/plan.md) from
+  recognizing the strategy when checking if `multicore` is supported.
+
+- [`futureSessionInfo()`](https://future.futureverse.org/reference/futureSessionInfo.md)
+  gave an error when R option `future.plan` was set to a future
+  function, e.g. `options(future.plan = sequential)`.
+
+- [`summary()`](https://rspatial.github.io/terra/reference/summary.html)
+  on a future journal gave an error if one of the futures was not
+  evaluated, e.g. canceled. It could also report incorrect walltimes if
+  the events were not ordered by future.
+
+- `journal()` on a list of futures ignored argument `baseline`, and gave
+  an error for an empty list.
+
+- [`makeClusterFuture()`](https://future.futureverse.org/reference/makeClusterFuture.md)
+  resulted in
+  `formal argument "seed" matched by multiple actual arguments` errors,
+  if the same option was specified both as an argument and via, for
+  instance, `%seed%`.
 
 - [`all.equal()`](https://rspatial.github.io/terra/reference/all.equal.html)
   for `future` strategies used internally by
