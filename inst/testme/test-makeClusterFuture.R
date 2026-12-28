@@ -64,4 +64,31 @@ if (getRversion() >= "4.4.0") {
     identical(future:::called_via_clusterEvalQ(top_calls), FALSE),
     identical(future:::called_via_clusterSetRNGStream(top_calls[-1]), FALSE)
   )
+
+  ## Regression test: Options specified both as arguments and via R option
+  ## 'future.disposable' must not clash; the latter takes precedence
+  plan(sequential)
+  options(future.disposable = list(seed = TRUE, label = "disposable"))
+  cl <- makeClusterFuture(seed = FALSE, label = "argument", stdout = NA)
+  ## Disposable options are consumed
+  stopifnot(is.null(getOption("future.disposable")))
+  node_options <- cl[[1]][["options"]]
+  str(node_options)
+  stopifnot(
+    !anyDuplicated(names(node_options)),
+    isTRUE(node_options[["seed"]]),
+    identical(node_options[["label"]], "disposable"),
+    identical(node_options[["stdout"]], NA)
+  )
+  y <- parLapply(cl, 1:2, identity)
+  stopifnot(identical(y, list(1L, 2L)))
+
+  ## Persistent options are not consumed
+  opts <- structure(list(seed = TRUE), dispose = FALSE)
+  options(future.disposable = opts)
+  cl <- makeClusterFuture(seed = FALSE)
+  stopifnot(identical(getOption("future.disposable"), opts))
+  options(future.disposable = NULL)
+  y <- parLapply(cl, 1:2, identity)
+  stopifnot(identical(y, list(1L, 2L)))
 }

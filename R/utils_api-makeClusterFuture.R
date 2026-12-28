@@ -162,7 +162,8 @@ makeClusterFuture <- function(specs = nbrOfWorkers(), ...) {
   options <- list(...)
   opts <- getOption("future.disposable", NULL)
   if (length(opts) > 0) {
-    options <- c(options, opts)
+    ## Use `[<-` so that NULL values are kept
+    for (name in names(opts)) options[name] <- list(opts[[name]])
     if (!identical(attr(opts, "dispose"), FALSE)) {
       options(future.disposable = NULL)
     }

@@ -73,6 +73,10 @@
  * `journal()` on a list of futures ignored argument `baseline`, and
    gave an error for an empty list.
 
+ * `makeClusterFuture()` resulted in `formal argument "seed" matched by
+   multiple actual arguments` errors, if the same option was specified
+   both as an argument and via, for instance, `%seed%`.
+
  * `all.equal()` for `future` strategies used internally by `plan()`
    could trigger a `node stack overflow` error due to a bug in
    `base::all.equal.function()` in R (>= 4.1.0 && <= 4.5.3).
