@@ -177,6 +177,21 @@ stopifnot(
 message("*** tweak() - odds and ends ... DONE")
 
 
+message("*** tweak() - already tweaked strategy ...")
+
+once <- tweak(multisession, workers = 2L)
+twice <- tweak(once, workers = 3L, gc = TRUE)
+print(class(twice))
+stopifnot(
+  identical(class(twice), class(once)),
+  sum(class(twice) == "tweaked") == 1L,
+  identical(formals(twice)$workers, 3L),
+  identical(formals(twice)$gc, TRUE)
+)
+
+message("*** tweak() - already tweaked strategy ... DONE")
+
+
 message("*** tweak() - exceptions ...")
 
 res <- try(tweak("<unknown-future-strategy>"), silent = TRUE)
@@ -187,6 +202,19 @@ stopifnot(inherits(res, "try-error"))
 
 res <- try(tweak(sequential, "unnamed-argument"), silent = TRUE)
 stopifnot(inherits(res, "try-error"))
+
+## A mix of named and unnamed arguments
+res <- try(tweak(multisession, workers = 2L, "unnamed-argument"), silent = TRUE)
+stopifnot(inherits(res, "try-error"))
+
+## Primitive functions do not have an environment
+res <- tryCatch(tweak(sum, a = 1), error = identity)
+print(res)
+stopifnot(
+  inherits(res, "error"),
+  grepl("non-future function", conditionMessage(res), fixed = TRUE),
+  grepl("base::sum", conditionMessage(res), fixed = TRUE)
+)
 
 ## Arguments that must not be tweaked
 res <- try(tweak(sequential, lazy = TRUE), silent = TRUE)

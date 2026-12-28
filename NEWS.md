@@ -2,14 +2,6 @@
 
 ## Bug Fixes
 
- * `futureSessionInfo()` gave an error when R option `future.plan` was
-   set to a future function, e.g. `options(future.plan = sequential)`.
-
- * `%plan%` did not find a strategy, or arguments to `tweak()`,
-   specified via variables in the calling function or `local()`, e.g.
-   `x %<-% 42 %plan% my_plan`, unless they were also available in the
-   global environment.
-
  * `value(..., drop = TRUE)` on a list of futures dropped also futures
    that failed, which meant they could not be reset and relaunched.
    Now they are kept, as when calling `value()` on a single future.
@@ -60,6 +52,19 @@
  * `sequential` and `multicore` futures still relayed
    `immediateCondition`s live even when immediate relaying was disabled
    via `conditions = structure(..., immediateConditionClasses = character(0L))`.
+
+ * `%plan%` did not find a strategy, or arguments to `tweak()`,
+   specified via variables in the calling function or `local()`, e.g.
+   `x %<-% 42 %plan% my_plan`, unless they were also available in the
+   global environment.
+
+ * Tweaking an already tweaked future strategy, e.g.
+   `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
+   `tweaked` twice, which prevented `plan()` from recognizing the
+   strategy when checking if `multicore` is supported.
+
+ * `futureSessionInfo()` gave an error when R option `future.plan` was
+   set to a future function, e.g. `options(future.plan = sequential)`.
 
  * `all.equal()` for `future` strategies used internally by `plan()`
    could trigger a `node stack overflow` error due to a bug in

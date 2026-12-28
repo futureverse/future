@@ -186,7 +186,7 @@ tweak.future <- function(strategy, ..., penvir = parent.frame()) {
   attr(strategy2, "tweaks") <- args
 
   ## Flag that it is tweaked
-  class(strategy2) <- c("tweaked", class)
+  class(strategy2) <- c("tweaked", setdiff(class, "tweaked"))
 
   strategy2
 } ## tweak()
@@ -198,6 +198,7 @@ tweak.function <- function(strategy, ...) {
 
   ## Try to find the name of the function
   env <- environment(strategy)
+  if (is.null(env)) env <- baseenv()  ## primitive functions
   env_name <- environmentName(env)
   if (nchar(env_name) == 0) env_name <- "<unknown>"
 
