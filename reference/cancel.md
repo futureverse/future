@@ -108,7 +108,7 @@ message("Result: ", v)
 
 ## The value of the canceled future is an error
 try(v <- value(fs[!r]))
-#> Error : Future (<unnamed-3>) of class MultisessionFuture was canceled (pid 2348256) [future <unnamed-3> (0c6c597e21716290501674f860fcdc7e-3); on 0c6c597e21716290501674f860fcdc7e@hb-x1-2023<2347925> at 2026-12-28 08:30:04.170254]
+#> Error : Future (<unnamed-3>) of class MultisessionFuture was canceled (pid 3516769) [future <unnamed-3> (d45940a49485f3a7abe81acdb0ef1507-3); on d45940a49485f3a7abe81acdb0ef1507@hb-x1-2023<3516419> at 2026-12-28 20:38:41.63624]
 
 ## Shut down parallel workers
 plan(sequential)

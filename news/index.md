@@ -16,6 +16,15 @@
   still running. It could also lose the output of futures that had
   completed, if a parallel worker crashed.
 
+- [`value()`](https://future.futureverse.org/reference/value.md) and
+  [`resolve()`](https://future.futureverse.org/reference/resolve.md) on
+  a list of futures could relay standard output and conditions later
+  than necessary. This happened when several resolved futures were
+  waiting for an earlier one to be resolved, and, for
+  [`resolve()`](https://future.futureverse.org/reference/resolve.md),
+  when an earlier future had been dropped using
+  `value(..., drop = TRUE)`.
+
 - [`value()`](https://future.futureverse.org/reference/value.md) on a
   `multicore` future whose parallel worker had just terminated abruptly
   would sometimes signal a plain `FutureError` instead of a
@@ -37,6 +46,35 @@
   down, e.g. by a new
   [`plan()`](https://future.futureverse.org/reference/plan.md), could
   close a connection that belonged to someone else.
+
+- Creating a future when all parallel workers were busy could give a
+  `TIMEOUT: All ... are still occupied` error, although a worker was
+  freed at the very last moment before the timeout, as given by R option
+  `future.wait.timeout`.
+
+- [`plan()`](https://future.futureverse.org/reference/plan.md) would
+  fail to switch to another future backend, and leave the parallel
+  workers running, if polling one of the active futures gave an error,
+  e.g. if a warning was relayed immediately from a parallel worker while
+  R option `warn` was 2.
+
+- Calling [`value()`](https://future.futureverse.org/reference/value.md)
+  more than once on a future that misused the global environment,
+  connections, or graphics devices, or that returned a non-exportable
+  object, gave one more warning each time. Calling
+  [`value()`](https://future.futureverse.org/reference/value.md) once on
+  a list of futures gave the same warning twice.
+
+- If a future failed,
+  [`value()`](https://future.futureverse.org/reference/value.md) gave a
+  misuse error instead of the error that made the future fail, if there
+  was also a misuse and, for instance, R option
+  `future.connections.onMisuse` was `"error"`.
+
+- Subsetting a `FutureGlobals` object with known total size kept the
+  size of the full set. This could result in an error on too large
+  globals, when limited by R option `future.globals.maxSize`, although
+  the subset was small enough.
 
 - Canceled futures, and futures whose parallel worker had crashed or
   been killed, were silently reset to lazy futures if another future
