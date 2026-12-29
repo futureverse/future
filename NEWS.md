@@ -88,6 +88,10 @@
    `x %<-% 42 %plan% my_plan`, unless they were also available in the
    global environment.
 
+ * `plan(multicore, workers = 1, ...)` ignored argument
+   `maxSizeOfObjects` and `plan(multisession, workers = 1, ...)`
+   ignored arguments `interrupts`.
+
  * Tweaking an already tweaked future strategy, e.g.
    `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
    `tweaked` twice, which prevented `plan()` from recognizing the

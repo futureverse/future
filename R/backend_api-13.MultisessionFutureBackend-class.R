@@ -31,7 +31,7 @@ MultisessionFutureBackend <- function(workers = availableCores(constraints = "co
   ## can be spawned off, i.e. then use the current main R process.
   if (workers == 1L && !inherits(workers, "AsIs")) {
     ## covr: skip=1
-    return(SequentialFutureBackend(...))
+    return(SequentialFutureBackend(..., interrupts = interrupts, gc = gc))
   }
 
   core <- ClusterFutureBackend(

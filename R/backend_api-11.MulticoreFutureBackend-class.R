@@ -157,7 +157,7 @@ MulticoreFutureBackend <- function(workers = availableCores(constraints = "multi
     ## AD HOC: Make sure plan(multicore) also produces a warning, if needed
     if (default_workers) supportsMulticore(warn = TRUE)
     ## covr: skip=1
-    return(SequentialFutureBackend(...))
+    return(SequentialFutureBackend(..., maxSizeOfObjects = maxSizeOfObjects))
   }
 
   reg <- sprintf("multicore-%s", session_uuid())
