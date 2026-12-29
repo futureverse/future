@@ -99,6 +99,7 @@ c.FutureGlobals <- function(x, ...) {
 
   ## Total size?
   size <- attr(x, "total_size", exact = TRUE)
+  if (is.null(size)) size <- NA_real_
   if (!is.na(size)) {
     size_args <- lapply(args, FUN = function(z) {
       size <- attr(z, "total_size", exact = TRUE)

@@ -42,7 +42,7 @@ objectSize <- function(x, depth = 3L, enclosure = FALSE) {
 
     if (inherits(x, "FutureGlobals")) {
       size <- attr(x, "total_size", exact = TRUE)
-      if (!is.na(size)) return(size)
+      if (!is.null(size) && !is.na(size)) return(size)
     }
 
     depth <- depth - 1L
