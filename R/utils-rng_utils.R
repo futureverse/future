@@ -102,14 +102,16 @@ is_valid_random_seed <- function(seed) {
 
 ## For RNGkind("L'Ecuyer-CMRG") we should have (see help('RNGkind')):
 ##   .Random.seed <- c(rng.kind, n) where length(n) == 6L.
-## From R source code: check for rng.kind %% 10000L == 407L
+## where rng.kind = kind + 100 * normal.kind + 10000 * sample.kind.
+## Here kind = 7 is L'Ecuyer-CMRG, whereas any 'normal.kind' and
+## 'sample.kind' are valid, cf. parallel::nextRNGStream()
 #' @rdname random_seed_utils
 #' @noRd
 is_lecyer_cmrg_seed <- function(seed) {
   is.numeric(seed) &&
     length(seed) == 7L &&
     all(is.finite(seed)) &&
-    (seed[1] %% 10000L == 407L)
+    (seed[1] %% 100L == 7L)
 }
 
 

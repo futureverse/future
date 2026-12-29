@@ -1,5 +1,18 @@
 # Version (development version)
 
+## Significant Changes
+
+ * Parallel random number generation may produce different random
+   numbers than with previous versions of **future** for the same
+   `set.seed()`, but only if the main R session uses
+   `RNGkind("L'Ecuyer-CMRG")` together with a non-default
+   `normal.kind`, e.g. `RNGkind("L'Ecuyer-CMRG", normal.kind =
+   "Box-Muller")`. This affects, for instance, `lapply(...) |>
+   futurize(rng = TRUE)`. It is a side effect of fixing `future(...,
+   seed = TRUE)`, which gave an error for non-default `normal.kind`
+   settings. Results are the same as before with the default
+   `normal.kind`.
+
 ## Bug Fixes
 
  * `value(..., drop = TRUE)` on a list of futures dropped also futures
@@ -113,6 +126,12 @@
    not always reset afterward. This could affect the random numbers
    produced by later futures on the same parallel worker, and, with
    `sequential`, in the main R session.
+
+ * `future(..., seed = TRUE)` and `future(..., seed = <integer>)` gave
+   a `FutureLaunchError`, if the method for generating normal random
+   numbers had been changed in the main R session, e.g.
+   `RNGkind(normal.kind = "Box-Muller")`. Now the future uses the same
+   method as the main R session.
 
  * Tweaking an already tweaked future strategy, e.g.
    `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
