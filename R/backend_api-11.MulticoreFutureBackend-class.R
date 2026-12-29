@@ -279,6 +279,9 @@ nbrOfFreeWorkers.MulticoreFutureBackend <- function(evaluator, background = FALS
   backend <- evaluator
   workers <- backend[["workers"]]
   workers <- workers - usedCores()
+  ## There might be more forked processes than workers, because usedCores()
+  ## counts also those that are not futures, e.g. parallel::mcparallel()
+  if (workers < 0L) workers <- 0L
   stop_if_not(length(workers) == 1L, !is.na(workers), workers >= 0L, is.finite(workers))
   workers
 }

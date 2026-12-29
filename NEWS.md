@@ -99,6 +99,11 @@
  * The total runtime of futures reported when printing a future backend
    was lost, if one of the futures had a missing start or finish time.
 
+ * `nbrOfFreeWorkers()` for `multicore` gave an error, instead of
+   returning zero, if there were more forked processes running than
+   workers, e.g. when using `parallel::mcparallel()` while there were
+   active `multicore` futures.
+
  * Tweaking an already tweaked future strategy, e.g.
    `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
    `tweaked` twice, which prevented `plan()` from recognizing the
