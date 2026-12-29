@@ -1083,11 +1083,12 @@ getExpression.Future <- local({
 #' @export
 `$<-.Future` <- function(x, name, value) {
   if (name == "state") {
-    if (!is.element(value, c("created", "submitted", "running", "finished", "failed", "canceled", "interrupted"))) {
+    if (length(value) != 1L || !is.element(value, c("created", "submitted", "running", "finished", "failed", "canceled", "interrupted"))) {
       action <- getOption("future.state.onInvalid", "warning")
       
       if (action != "ignore") {
-        msg <- sprintf("Trying to assign an invalid value to the internal '%s' field of a %s object: %s", name, class(x)[1], value)
+        value_str <- if (length(value) == 1L) value else paste(deparse(value), collapse = " ")
+        msg <- sprintf("Trying to assign an invalid value to the internal '%s' field of a %s object: %s", name, class(x)[1], value_str)
         if (action == "error") {
           stop(FutureError(msg, call = sys.call(), future = x))
         } else {
