@@ -196,8 +196,6 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
   ## relayed, e.g. because its worker crashed, does not prevent the elements
   ## after it from being relayed.
   function(obj = NULL, ..., exclude = NULL, resignal = FALSE, pos, last = nx, ignore_errors = FALSE) {
-    if (inherits(obj, "DroppedFuture")) return(TRUE)
-    
     if (debug) {
       mdebugf_push("signalConditionsASAP(%s, pos=%d) ...", class(obj)[1], pos)
       mdebugf("nx: %d", nx)
@@ -263,12 +261,8 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
       relayed[pos] <<- TRUE
     }
     
-    ## How far may we flush the queue?
-    until <- which(relayed)
-    n <- length(until)
-    until <- if (n == 0L) 1L else min(until[n] + 1L, length(queue))
-    if (debug) mdebugf("until=%d", until)
-    for (ii in seq_len(until)) {
+    ## Flush the queue up to the first element that is not ready
+    for (ii in seq_len(nx)) {
       if (relayed[ii]) next
       obj <- queue[[ii]]
 

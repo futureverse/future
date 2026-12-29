@@ -11,6 +11,12 @@
    earlier one was still running. It could also lose the output of
    futures that had completed, if a parallel worker crashed.
 
+ * `value()` and `resolve()` on a list of futures could relay standard
+   output and conditions later than necessary. This happened when
+   several resolved futures were waiting for an earlier one to be
+   resolved, and, for `resolve()`, when an earlier future had been
+   dropped using `value(..., drop = TRUE)`.
+
  * `value()` on a `multicore` future whose parallel worker had just
    terminated abruptly would sometimes signal a plain `FutureError`
    instead of a `FutureInterruptError`. It would also not release the

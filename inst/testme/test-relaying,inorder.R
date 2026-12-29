@@ -45,6 +45,41 @@ print(out)
 stopifnot(identical(out, character(0L)))
 
 
+message("- signalConditionsASAP() relays all queued futures as soon as possible")
+f1 <- future({ cat("A\n"); 1 })
+f2 <- future({ cat("B\n"); 2 })
+f3 <- future({ cat("C\n"); 3 })
+signalConditionsASAP <- make_signalConditionsASAP(4L, stdout = TRUE, signal = TRUE)
+out <- utils::capture.output({
+  relayed3 <- signalConditionsASAP(f3, pos = 3L)
+  relayed2 <- signalConditionsASAP(f2, pos = 2L)
+})
+print(out)
+stopifnot(identical(out, character(0L)), !relayed2, !relayed3)
+
+## Future #1 is ready, which should relay futures #1, #2, and #3, although
+## future #4 is not ready
+out <- utils::capture.output({
+  relayed1 <- signalConditionsASAP(f1, pos = 1L)
+})
+print(out)
+stopifnot(identical(out, c("A", "B", "C")), relayed1)
+
+
+message("- signalConditionsASAP() is not blocked by a dropped future")
+f1 <- future({ cat("A\n"); 1 })
+f2 <- future({ cat("B\n"); 2 })
+v <- value(f1, drop = TRUE, stdout = FALSE)
+stopifnot(inherits(f1, "DroppedFuture"))
+signalConditionsASAP <- make_signalConditionsASAP(3L, stdout = TRUE, signal = TRUE)
+out <- utils::capture.output({
+  relayed1 <- signalConditionsASAP(f1, pos = 1L)
+  relayed2 <- signalConditionsASAP(f2, pos = 2L)
+})
+print(out)
+stopifnot(identical(out, "B"), relayed1, relayed2)
+
+
 if (parallelly::availableCores() >= 2L) {
   plan(multisession, workers = 2L)
 
