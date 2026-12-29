@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">future</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.83.0-9042</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.83.0-9048</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,6 +102,11 @@
 <li><p><code>futureOf(var, mustExist = FALSE, default = ...)</code> ignored argument <code>default</code> and always returned <code>NA</code> when there was no such future.</p></li>
 <li><p><code>sequential</code> and <code>multicore</code> futures still relayed <code>immediateCondition</code>s live even when immediate relaying was disabled via <code>conditions = structure(..., immediateConditionClasses = character(0L))</code>.</p></li>
 <li><p><code>%plan%</code> did not find a strategy, or arguments to <code><a href="../reference/plan.html">tweak()</a></code>, specified via variables in the calling function or <code><a href="https://rdrr.io/r/base/eval.html" class="external-link">local()</a></code>, e.g. <code>x %&lt;-% 42 %plan% my_plan</code>, unless they were also available in the global environment.</p></li>
+<li><p>If a future failed to launch (e.g. because all workers were busy until the timeout was reached), then the first call to <code><a href="../reference/value.html">value()</a></code> gave an informative error, whereas following ones did not.</p></li>
+<li><p><code>plan(multicore, workers = 1, ...)</code> ignored argument <code>maxSizeOfObjects</code> and <code>plan(multisession, workers = 1, ...)</code> ignored argument <code>interrupts</code>.</p></li>
+<li><p>The total runtime of futures reported when printing a future backend was lost, if one of the futures had a missing start or finish time.</p></li>
+<li><p><code><a href="../reference/nbrOfWorkers.html">nbrOfFreeWorkers()</a></code> for <code>multicore</code> gave an error, instead of returning zero, if there were more forked processes running than workers, e.g. when using <code><a href="https://rdrr.io/r/parallel/mcparallel.html" class="external-link">parallel::mcparallel()</a></code> while there were active <code>multicore</code> futures.</p></li>
+<li><p><code><a href="../reference/resolved.html">resolved()</a></code> on a lazy <code>sequential</code> future gave an error, instead of returning <code>TRUE</code>, if the future had been canceled after it was resolved, or if it had failed to launch.</p></li>
 <li><p>Tweaking an already tweaked future strategy, e.g. <code>tweak(tweak(multicore, workers = 2), gc = TRUE)</code>, added class <code>tweaked</code> twice, which prevented <code><a href="../reference/plan.html">plan()</a></code> from recognizing the strategy when checking if <code>multicore</code> is supported.</p></li>
 <li><p><code><a href="../reference/futureSessionInfo.html">futureSessionInfo()</a></code> gave an error when R option <code>future.plan</code> was set to a future function, e.g. <code>options(future.plan = sequential)</code>.</p></li>
 <li><p><code><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary()</a></code> on a future journal gave an error if one of the futures was not evaluated, e.g. canceled. It could also report incorrect walltimes if the events were not ordered by future.</p></li>

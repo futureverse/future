@@ -117,6 +117,29 @@
   `x %<-% 42 %plan% my_plan`, unless they were also available in the
   global environment.
 
+- If a future failed to launch (e.g. because all workers were busy until
+  the timeout was reached), then the first call to
+  [`value()`](https://future.futureverse.org/reference/value.md) gave an
+  informative error, whereas following ones did not.
+
+- `plan(multicore, workers = 1, ...)` ignored argument
+  `maxSizeOfObjects` and `plan(multisession, workers = 1, ...)` ignored
+  argument `interrupts`.
+
+- The total runtime of futures reported when printing a future backend
+  was lost, if one of the futures had a missing start or finish time.
+
+- [`nbrOfFreeWorkers()`](https://future.futureverse.org/reference/nbrOfWorkers.md)
+  for `multicore` gave an error, instead of returning zero, if there
+  were more forked processes running than workers, e.g. when using
+  [`parallel::mcparallel()`](https://rdrr.io/r/parallel/mcparallel.html)
+  while there were active `multicore` futures.
+
+- [`resolved()`](https://future.futureverse.org/reference/resolved.md)
+  on a lazy `sequential` future gave an error, instead of returning
+  `TRUE`, if the future had been canceled after it was resolved, or if
+  it had failed to launch.
+
 - Tweaking an already tweaked future strategy, e.g.
   `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
   `tweaked` twice, which prevented
