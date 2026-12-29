@@ -242,7 +242,11 @@ UnexpectedFutureResultError <- function(future, hint = NULL) {
   label <- sQuoteLabel(future)
   expr <- hexpr(future[["expr"]])
   result <- future[["result"]]
-  result_string <- hpaste(as.character(result))
+  ## Not all types of objects can be coerced, e.g. environments
+  result_string <- tryCatch(as.character(result), error = function(ex) {
+    sprintf("<%s>", class(result)[1])
+  })
+  result_string <- hpaste(result_string)
   if (length(result_string) == 0L)
     result_string <- ""
   else if (nchar(result_string) > 512L)

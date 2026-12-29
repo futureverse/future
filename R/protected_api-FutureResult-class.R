@@ -96,7 +96,10 @@ as.character.FutureResult <- function(x, ...) {
   info <- x[c("value", "stdout", "conditions", "version")]
   info <- sapply(info, FUN = function(value) {
     if (is.null(value)) return("NULL")
-    value <- as.character(value)
+    ## Not all types of objects can be coerced, e.g. environments
+    value <- tryCatch(as.character(value), error = function(ex) {
+      sprintf("<%s>", class(value)[1])
+    })
     if (length(value) == 0L) return("")
     value <- hpaste(value)
     if (nchar(value) > 20L)
