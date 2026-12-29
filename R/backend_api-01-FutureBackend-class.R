@@ -135,11 +135,15 @@ print.FutureBackend <- function(x, ...) {
     if (!all(resolved)) {
       ## Current processing times for the non-resolved futures
       duration <- proc.time()[[3]] - data[!resolved, "start"]
-      stats <- summary(duration)
-      names(stats) <- c("min", "25%", "50%", "mean", "75%", "max")
-      stats <- sprintf("%s: %.1gs", names(stats), stats)
-      stats <- paste(stats, collapse = ", ")
-      s <- c(s, sprintf("Non-resolved future running times: %s", stats))
+      ## Ignore futures without a start time
+      duration <- duration[!is.na(duration)]
+      if (length(duration) > 0L) {
+        stats <- summary(duration)
+        names(stats) <- c("min", "25%", "50%", "mean", "75%", "max")
+        stats <- sprintf("%s: %.1fs", names(stats), stats)
+        stats <- paste(stats, collapse = ", ")
+        s <- c(s, sprintf("Non-resolved future running times: %s", stats))
+      }
     }
   }
 
