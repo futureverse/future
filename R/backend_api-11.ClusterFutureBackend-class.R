@@ -1096,11 +1096,15 @@ requestNode <- local({
     iter <- 1L
     interval <- delta
     finished <- FALSE
-    while (dt <= timeout) {
+    repeat {
       ## Check for available nodes
       used <- usedNodes()
       finished <- (used < total)
       if (finished) break
+
+      ## Give up only after having checked, because the last poll
+      ## might have freed a worker
+      if (dt > timeout) break
   
       if (debug) mdebugf("Poll #%d (%s): usedNodes() = %d, workers = %d", iter, format(round(dt, digits = 2L)), used, total)
   

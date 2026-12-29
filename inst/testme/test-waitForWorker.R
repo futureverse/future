@@ -42,6 +42,12 @@ FutureRegistry(reg, action = "add", future = f, earlySignal = FALSE)
 waitForWorker(backend, workers = 1L, debug = TRUE)
 stopifnot(length(FutureRegistry(reg, action = "list", earlySignal = FALSE)) == 0L)
 
+message("- does not time out when the last poll frees a worker")
+f <- future(2)
+FutureRegistry(reg, action = "add", future = f, earlySignal = FALSE)
+waitForWorker(backend, workers = 1L, timeout = 0)
+stopifnot(length(FutureRegistry(reg, action = "list", earlySignal = FALSE)) == 0L)
+
 message("- polls the registry given by argument 'registry'")
 ## A fake registry, which reports one occupied worker until a future
 ## has been collected

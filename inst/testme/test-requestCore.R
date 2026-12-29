@@ -32,6 +32,18 @@ if (parallelly::supportsMulticore()) {
   stopifnot(a == 1)
   
   message("*** requestCore() - timeout ... DONE")
+
+  message("*** requestCore() - no timeout when last poll frees a core ...")
+
+  f <- future(42)
+
+  ## Collecting the future frees the core, but not until after the timeout
+  res <- future:::requestCore(function() value(f), workers = 1L, timeout = 0, delta = 0.1, alpha = 1.0)
+  stopifnot(isTRUE(res))
+
+  plan(sequential)
+
+  message("*** requestCore() - no timeout when last poll frees a core ... DONE")
 }
 
 message("*** requestCore() ... DONE")

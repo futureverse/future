@@ -59,4 +59,18 @@ options(ovalue)
 
 message("*** requestNode() - timeout when workers occupied ... DONE")
 
+message("*** requestNode() - no timeout when last poll frees a worker ...")
+
+plan(cluster, workers = 1L)
+f <- future(42)
+
+## Collecting the future frees the only worker, but not until after the timeout
+idx <- future:::requestNode(function() value(f), backend = plan("backend"), timeout = 0, delta = 0.1, alpha = 1.0)
+print(idx)
+stopifnot(idx == 1L)
+
+plan(sequential)
+
+message("*** requestNode() - no timeout when last poll frees a worker ... DONE")
+
 message("*** requestNode() ... DONE")

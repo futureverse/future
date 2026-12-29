@@ -97,11 +97,15 @@ requestCore <- function(await, workers = availableCores(constraints = "multicore
   iter <- 1L
   interval <- delta
   finished <- FALSE
-  while (dt <= timeout) {
+  repeat {
     ## Check for available cores
     used <- usedCores()
     finished <- (used < workers)
     if (finished) break
+
+    ## Give up only after having checked, because the last poll
+    ## might have freed a worker
+    if (dt > timeout) break
 
     if (debug) mdebugf("Poll #%d (%s): usedCores() = %d, workers = %d", iter, format(round(dt, digits = 2L)), used, workers)
 

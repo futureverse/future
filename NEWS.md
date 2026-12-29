@@ -26,6 +26,11 @@
    future whose backend had since been shut down, e.g. by a new
    `plan()`, could close a connection that belonged to someone else.
 
+ * Creating a future when all parallel workers were busy could give a
+   `TIMEOUT: All ... are still occupied` error, although a worker was
+   freed at the very last moment before the timeout, as given by R
+   option `future.wait.timeout`.
+
  * Canceled futures, and futures whose parallel worker had crashed or
    been killed, were silently reset to lazy futures if another future
    needed their worker. If this happend, calling `value()` on such a
