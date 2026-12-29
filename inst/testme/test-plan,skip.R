@@ -49,6 +49,22 @@ for (name in names(strategies)) {
   stopifnot(!same_backend(backend1))
 }
 
+message("- plan(<saved plan>, .skip = ...)")
+get_pid <- function() value(future(Sys.getpid()))
+plan(cluster, workers = 1L)
+oplan <- plan("list")
+pid <- get_pid()
+
+plan(oplan)
+stopifnot(get_pid() == pid)
+
+plan(oplan, .skip = TRUE)
+stopifnot(get_pid() == pid)
+
+## The worker is restarted
+plan(oplan, .skip = FALSE)
+stopifnot(get_pid() != pid)
+
 plan(sequential)
 
 message("*** all.equal() for future strategies - no namespace recursion ...")

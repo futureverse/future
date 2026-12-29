@@ -696,6 +696,7 @@ plan <- local({
         if (is.list(first)) {
           strategies <- first
           res <- plan(strategies, substitute = FALSE,
+                      .skip = .skip, .call = .call,
                       .cleanup = .cleanup, .init = .init)
           return(invisible(res))
         }
