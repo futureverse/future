@@ -42,6 +42,11 @@
    gave an error, e.g. if a warning was relayed immediately from a
    parallel worker while R option `warn` was 2.
 
+ * Calling `value()` more than once on a future that misused the global
+   environment, connections, or graphics devices, or that returned a
+   non-exportable object, gave one more warning each time. Calling
+   `value()` once on a list of futures gave the same warning twice.
+
  * Canceled futures, and futures whose parallel worker had crashed or
    been killed, were silently reset to lazy futures if another future
    needed their worker. If this happend, calling `value()` on such a

@@ -139,11 +139,14 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
 
   if (debug) mdebugf_push("check for misuse ...")
 
+  ## Check only once, because any misuse conditions are recorded in the result
+  check_misuse <- !isTRUE(future[[".misuse_checked"]])
+
   ## ------------------------------------------------------------------
   ## Report on misuse of the global environment
   ## ------------------------------------------------------------------
   ## Were there any variables added to the global enviroment?
-  if (length(result[["misuseGlobalEnv"]][["added"]]) > 0L) {
+  if (check_misuse && length(result[["misuseGlobalEnv"]][["added"]]) > 0L) {
     onMisuse <- getOption("future.globalenv.onMisuse")
     if (is.null(onMisuse)) onMisuse <- "ignore"
     if (onMisuse != "ignore") {
@@ -182,7 +185,7 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
   ## Report on misuse of the connections
   ## ------------------------------------------------------------------
   ## Were there any connections added, removed, or changed?
-  if (any(lengths(result[["misuseConnections"]]) > 0L)) {
+  if (check_misuse && any(lengths(result[["misuseConnections"]]) > 0L)) {
     onMisuse <- getOption("future.connections.onMisuse")
     if (is.null(onMisuse)) onMisuse <- "warning"
     if (onMisuse != "ignore") {
@@ -221,7 +224,7 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
   ## Report on misuse of the devices
   ## ------------------------------------------------------------------
   ## Were there any devices added, removed, or changed?
-  if (!is.null(result[["misuseDevices"]])) {
+  if (check_misuse && !is.null(result[["misuseDevices"]])) {
     onMisuse <- getOption("future.devices.onMisuse")
     if (is.null(onMisuse)) onMisuse <- "warning"
     if (onMisuse != "ignore") {
@@ -258,7 +261,7 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
   ## ------------------------------------------------------------------
   ## Report on misuse of the default devices
   ## ------------------------------------------------------------------
-  if (length(result[["misuseDefaultDevice"]]) > 0L) {
+  if (check_misuse && length(result[["misuseDefaultDevice"]]) > 0L) {
     onMisuse <- getOption("future.defaultDevice.onMisuse")
     if (is.null(onMisuse)) onMisuse <- "warning"
     if (onMisuse != "ignore") {
@@ -297,7 +300,7 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
   ## Report on misuse of the RNG
   ## ------------------------------------------------------------------
   ## Was RNG used without requesting RNG seeds?
-  if (!isTRUE(future[[".rng_checked"]]) && isFALSE(future[["seed"]]) && isTRUE(result[["rng"]])) {
+  if (check_misuse && isFALSE(future[["seed"]]) && isTRUE(result[["rng"]])) {
     ## BACKWARD COMPATIBILITY: Until higher-level APIs set future()
     ## argument 'seed' to indicate that RNGs are used. /HB 2019-12-24
     rng_config <- parallel_rng_kind()
@@ -340,12 +343,9 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
     }
   }
   
-  future[[".rng_checked"]] <- TRUE
-
-
   ## Check for non-exportable objects in the value?
   onReference <- future[["onReference"]]
-  if (onReference %in% c("error", "warning")) {
+  if (check_misuse && onReference %in% c("error", "warning")) {
     new <- tryCatch({
       assert_no_references(value, action = onReference, source = "value")
       NULL
@@ -370,6 +370,8 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
       future[["result"]] <- result
     }
   }
+
+  future[[".misuse_checked"]] <- TRUE
 
   if (debug) mdebugf_pop()
 
