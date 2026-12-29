@@ -83,8 +83,11 @@ signalConditions <- function(future, include = "condition", exclude = NULL, resi
 
     if (debug) mdebugf("Condition #%d: %s", kk, paste(sQuote(class(condition)), collapse = ", "))
 
-    ## Flag condition as signaled
-    cond[["signaled"]] <- cond[["signaled"]] + 1L
+    ## Flag condition as signaled. If a backend did not set 'signaled', then
+    ## assume the condition has not been signaled
+    signaled_count <- cond[["signaled"]]
+    if (is.null(signaled_count)) signaled_count <- 0L
+    cond[["signaled"]] <- signaled_count + 1L
     conditions[[kk]] <- cond
 
     if (inherits(condition, "error")) {
