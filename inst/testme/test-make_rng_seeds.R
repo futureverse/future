@@ -47,6 +47,9 @@ message("*** make_rng_seeds() - pre-generated seeds ...")
 valid <- make_rng_seeds(2L, seed = TRUE)
 stopifnot(identical(make_rng_seeds(2L, seed = valid), valid))
 
+## An empty list is valid when there is nothing to iterate over
+stopifnot(identical(make_rng_seeds(0L, seed = list()), list()))
+
 ## ... but the length must match 'count'
 res <- tryCatch(make_rng_seeds(3L, seed = valid), error = identity)
 print(res)

@@ -271,6 +271,9 @@ make_rng_seeds <- function(count, seed = FALSE, rng_config = parallel_rng_kind()
       stopf("Argument 'seed' is a list, which specifies the sequence of seeds to be used for each element iterated over, but length(seed) != number of elements: %.0f != %.0f", nseeds, count)
     }
 
+    ## Nothing to validate?
+    if (nseeds == 0L) return(seeds)
+
     ## Assert same type of RNG seeds?
     ns <- unique(unlist(lapply(seeds, FUN = length), use.names = FALSE))
     if (length(ns) != 1L) {
