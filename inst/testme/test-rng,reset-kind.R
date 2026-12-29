@@ -11,6 +11,8 @@ oseed <- globalenv()[[".Random.seed"]]
 ## Argument 'sample.kind' was introduced in R 3.6.0
 kinds <- list(kind = "Wichmann-Hill", normal.kind = "Box-Muller")
 if (getRversion() >= "3.6.0") kinds[["sample.kind"]] <- "Rounding"
+## Argument 'binom.kind' was introduced in R-devel (to become R 4.7.0)
+if ("binom.kind" %in% names(formals(RNGkind))) kinds[["binom.kind"]] <- "Buggy BTPE"
 
 for (strategy in c("sequential", "cluster")) {
   message(sprintf("- plan('%s') ...", strategy))
