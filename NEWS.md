@@ -96,6 +96,9 @@
    `maxSizeOfObjects` and `plan(multisession, workers = 1, ...)`
    ignored argument `interrupts`.
 
+ * The total runtime of futures reported when printing a future backend
+   was lost, if one of the futures had a missing start or finish time.
+
  * Tweaking an already tweaked future strategy, e.g.
    `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
    `tweaked` twice, which prevented `plan()` from recognizing the

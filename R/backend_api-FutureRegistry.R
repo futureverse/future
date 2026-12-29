@@ -196,8 +196,10 @@ FutureRegistry <- local({
         ## Update total runtime 
         result <- future[["result"]]
         if (inherits(result, "FutureResult")) {
+          ## Skip if a time stamp is missing, because otherwise the total
+          ## runtime would be lost for good
           times <- result[c("finished", "started")]
-          if (length(times) == 2L) {
+          if (all(lengths(times) == 1L) && !anyNA(times, recursive = TRUE)) {
             dt <- times[["finished"]] - times[["started"]]
             runtime <- backend[["runtime"]]
             runtime <- runtime + dt
