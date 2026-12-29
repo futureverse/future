@@ -108,6 +108,12 @@
    returning `TRUE`, if the future had been canceled after it was
    resolved, or if it had failed to launch.
 
+ * If a future changed the methods for generating normal random numbers
+   or for sampling, e.g. `RNGkind(sample.kind = "Rounding")`, they were
+   not always reset afterward. This could affect the random numbers
+   produced by later futures on the same parallel worker, and, with
+   `sequential`, in the main R session.
+
  * Tweaking an already tweaked future strategy, e.g.
    `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
    `tweaked` twice, which prevented `plan()` from recognizing the

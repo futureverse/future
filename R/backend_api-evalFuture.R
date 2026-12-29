@@ -894,12 +894,14 @@ evalFutureInternal <- function(data) {
   
   
     if ("rng" %in% reset) {
-      ## Record RNG kind too
-      ...future.rngkind <- RNGkind()[1]
+      ## Record RNG kinds too, i.e. 'kind', 'normal.kind', and, in
+      ## R (>= 3.6.0), 'sample.kind'
+      ...future.rngkind <- RNGkind()
     
       on.exit({
         ## Undo RNG state
-        RNGkind(...future.rngkind)
+        ## Note, sample.kind = "Rounding" produces a warning
+        suppressWarnings(do.call(RNGkind, args = as.list(...future.rngkind)))
         if (is.null(...future.rng)) {
           if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
             rm(list = ".Random.seed", envir = globalenv(), inherits = FALSE)
