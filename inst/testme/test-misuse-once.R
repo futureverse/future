@@ -14,7 +14,7 @@ oopts <- options(
   future.devices.onMisuse = "warning",
   future.defaultDevice.onMisuse = "warning",
   future.rng.onMisuse = "warning",
-  future.globals.onReference = "warning"
+  future.globals.onReference = "ignore"
 )
 
 count_warnings <- function(expr) {
@@ -31,7 +31,9 @@ make_future <- list(
     future({ assign(".future_test_misuse", 42, envir = globalenv()); 1 })
   },
   connections = function() {
-    future({ con <- textConnection("abc"); 1 })
+    ## Return connection, to avoid it being garbage collected, and thereby
+    ## closed, before the check for misuse
+    future({ con <- textConnection("abc"); structure(1, con = con) })
   },
   devices = function() {
     future({ grDevices::pdf(NULL); 1 })
@@ -58,10 +60,13 @@ cleanup <- local({
 for (name in names(make_future)) {
   message(sprintf("- %s ...", name))
 
-  ## The 'reference' future returns a connection, which is also a misuse of
-  ## connections
-  onMisuse <- if (name == "reference") "ignore" else "warning"
-  options(future.connections.onMisuse = onMisuse)
+  ## Both the 'connections' and the 'reference' futures return a connection.
+  ## Report on it either as a misuse or as a non-exportable object
+  is_ref <- (name == "reference")
+  options(
+    future.connections.onMisuse = if (is_ref) "ignore" else "warning",
+    future.globals.onReference = if (is_ref) "warning" else "ignore"
+  )
 
   f <- make_future[[name]]()
   counts <- vapply(1:3, FUN = function(ii) count_warnings(value(f)), FUN.VALUE = NA_integer_)

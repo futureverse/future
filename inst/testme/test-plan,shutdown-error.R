@@ -1,4 +1,5 @@
 #' @tags plan
+#' @tags detritus-files
 #' @tags immediateCondition
 #' @tags multisession multicore
 

@@ -21,7 +21,9 @@ make_future <- list(
     future({ assign(".future_test_misuse", 42, envir = globalenv()); if (fail) stop("boom"); 1 })
   },
   connections = function(fail) {
-    future({ con <- textConnection("abc"); if (fail) stop("boom"); 1 })
+    ## Return connection, to avoid it being garbage collected, and thereby
+    ## closed, before the check for misuse
+    future({ con <- textConnection("abc"); if (fail) stop("boom"); structure(1, con = con) })
   },
   devices = function(fail) {
     future({ grDevices::pdf(NULL); if (fail) stop("boom"); 1 })
@@ -68,8 +70,8 @@ for (name in names(make_future)) {
 }
 
 message("- run-time error and misuse warning")
-options(future.connections.onMisuse = "warning")
-f <- make_future[["connections"]](fail = TRUE)
+options(future.devices.onMisuse = "warning")
+f <- make_future[["devices"]](fail = TRUE)
 warnings <- list()
 res <- withCallingHandlers({
   tryCatch(value(f), error = identity)
