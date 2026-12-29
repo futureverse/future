@@ -47,6 +47,10 @@
    non-exportable object, gave one more warning each time. Calling
    `value()` once on a list of futures gave the same warning twice.
 
+ * If a future failed, `value()` gave a misuse error instead of the
+   error that made the future fail, if there was also a misuse and,
+   for instance, R option `future.connections.onMisuse` was `"error"`.
+
  * Canceled futures, and futures whose parallel worker had crashed or
    been killed, were silently reset to lazy futures if another future
    needed their worker. If this happend, calling `value()` on such a

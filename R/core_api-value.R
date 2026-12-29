@@ -161,20 +161,7 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
       }
 
       if (!is.null(cond)) {
-        ## FutureCondition to stack of captured conditions
-        new <- list(condition = cond, signaled = FALSE)
-        conditions <- result[["conditions"]]
-        n <- length(conditions)
-      
-        ## An existing run-time error takes precedence
-        if (n > 0L && inherits(conditions[[n]][["condition"]], "error")) {
-          conditions[[n + 1L]] <- conditions[[n]]
-          conditions[[n]] <- new
-        } else {
-          conditions[[n + 1L]] <- new
-        }
-        
-        result[["conditions"]] <- conditions
+        result <- add_misuse_condition(result, cond)
         future[["result"]] <- result
       }
     }
@@ -200,20 +187,7 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
       }
 
       if (!is.null(cond)) {
-        ## FutureCondition to stack of captured conditions
-        new <- list(condition = cond, signaled = FALSE)
-        conditions <- result[["conditions"]]
-        n <- length(conditions)
-      
-        ## An existing run-time error takes precedence
-        if (n > 0L && inherits(conditions[[n]][["condition"]], "error")) {
-          conditions[[n + 1L]] <- conditions[[n]]
-          conditions[[n]] <- new
-        } else {
-          conditions[[n + 1L]] <- new
-        }
-        
-        result[["conditions"]] <- conditions
+        result <- add_misuse_condition(result, cond)
         future[["result"]] <- result
       }
     }
@@ -239,20 +213,7 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
       }
 
       if (!is.null(cond)) {
-        ## FutureCondition to stack of captured conditions
-        new <- list(condition = cond, signaled = FALSE)
-        conditions <- result[["conditions"]]
-        n <- length(conditions)
-      
-        ## An existing run-time error takes precedence
-        if (n > 0L && inherits(conditions[[n]][["condition"]], "error")) {
-          conditions[[n + 1L]] <- conditions[[n]]
-          conditions[[n]] <- new
-        } else {
-          conditions[[n + 1L]] <- new
-        }
-        
-        result[["conditions"]] <- conditions
+        result <- add_misuse_condition(result, cond)
         future[["result"]] <- result
       }
     }
@@ -276,20 +237,7 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
       }
 
       if (!is.null(cond)) {
-        ## FutureCondition to stack of captured conditions
-        new <- list(condition = cond, signaled = FALSE)
-        conditions <- result[["conditions"]]
-        n <- length(conditions)
-      
-        ## An existing run-time error takes precedence
-        if (n > 0L && inherits(conditions[[n]][["condition"]], "error")) {
-          conditions[[n + 1L]] <- conditions[[n]]
-          conditions[[n]] <- new
-        } else {
-          conditions[[n + 1L]] <- new
-        }
-        
-        result[["conditions"]] <- conditions
+        result <- add_misuse_condition(result, cond)
         future[["result"]] <- result
       }
     }
@@ -323,20 +271,7 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
         }
 
         if (!is.null(cond)) {
-          ## RngFutureCondition to stack of captured conditions
-          new <- list(condition = cond, signaled = FALSE)
-          conditions <- result[["conditions"]]
-          n <- length(conditions)
-          
-          ## An existing run-time error takes precedence
-          if (n > 0L && inherits(conditions[[n]][["condition"]], "error")) {
-            conditions[[n + 1L]] <- conditions[[n]]
-            conditions[[n]] <- new
-          } else {
-            conditions[[n + 1L]] <- new
-          }
-          
-          result[["conditions"]] <- conditions
+          result <- add_misuse_condition(result, cond)
           future[["result"]] <- result
         }
       }
@@ -346,27 +281,13 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
   ## Check for non-exportable objects in the value?
   onReference <- future[["onReference"]]
   if (check_misuse && onReference %in% c("error", "warning")) {
-    new <- tryCatch({
+    cond <- tryCatch({
       assert_no_references(value, action = onReference, source = "value")
       NULL
-    }, FutureCondition = function(cond) {
-      list(condition = cond, signaled  = FALSE)
-    })
+    }, FutureCondition = identity)
 
-    if (!is.null(new)) {
-      ## Append FutureCondition to the regular condition stack
-      conditions <- result[["conditions"]]
-      n <- length(conditions)
-
-      ## An existing run-time error takes precedence
-      if (n > 0L && inherits(conditions[[n]][["condition"]], "error")) {
-        conditions[[n + 1L]] <- conditions[[n]]
-        conditions[[n]] <- new
-      } else {
-        conditions[[n + 1L]] <- new
-      }
-      
-      result[["conditions"]] <- conditions
+    if (!is.null(cond)) {
+      result <- add_misuse_condition(result, cond)
       future[["result"]] <- result
     }
   }
@@ -413,6 +334,26 @@ value.Future <- function(future, stdout = TRUE, signal = TRUE, drop = FALSE, ...
   }
   
   if (isTRUE(visible)) value else invisible(value)
+}
+
+
+## Adds a misuse condition to the conditions captured by a future. If there is
+## an error, e.g. a run-time error, it is the last condition and it takes
+## precedence. A misuse error is then ignored, because it would otherwise be
+## signaled instead of the existing error.
+add_misuse_condition <- function(result, cond) {
+  new <- list(condition = cond, signaled = FALSE)
+  conditions <- result[["conditions"]]
+  n <- length(conditions)
+  if (n > 0L && inherits(conditions[[n]][["condition"]], "error")) {
+    if (inherits(cond, "error")) return(result)
+    conditions[[n + 1L]] <- conditions[[n]]
+    conditions[[n]] <- new
+  } else {
+    conditions[[n + 1L]] <- new
+  }
+  result[["conditions"]] <- conditions
+  result
 }
 
 
