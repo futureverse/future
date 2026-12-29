@@ -2,7 +2,36 @@
 
 ## Version (development version)
 
+### Significant Changes
+
+- Parallel random number generation may produce different random numbers
+  than with previous versions of **future** for the same
+  [`set.seed()`](https://rdrr.io/r/base/Random.html), but only if the
+  main R session uses `RNGkind("L'Ecuyer-CMRG")` together with a
+  non-default `normal.kind`,
+  e.g. `RNGkind("L'Ecuyer-CMRG", normal.kind = "Box-Muller")`. This
+  affects, for instance, `lapply(...) |> futurize(rng = TRUE)`. It is a
+  side effect of fixing `future(..., seed = TRUE)`, which gave an error
+  for non-default `normal.kind` settings. Results are the same as before
+  with the default `normal.kind`.
+
 ### Bug Fixes
+
+#### Random Number Generation
+
+- If a future changed the methods for generating normal random numbers
+  or for sampling, e.g. `RNGkind(sample.kind = "Rounding")`, they were
+  not always reset afterward. This could affect the random numbers
+  produced by later futures on the same parallel worker, and, with
+  `sequential`, in the main R session.
+
+- `future(..., seed = TRUE)` and `future(..., seed = <integer>)` gave a
+  `FutureLaunchError`, if the method for generating normal random
+  numbers had been changed in the main R session, e.g.
+  `RNGkind(normal.kind = "Box-Muller")`. Now the future uses the same
+  method as the main R session.
+
+#### Values, Output, and Conditions
 
 - `value(..., drop = TRUE)` on a list of futures dropped also futures
   that failed, which meant they could not be reset and relaunched. Now
@@ -25,11 +54,6 @@
   when an earlier future had been dropped using
   `value(..., drop = TRUE)`.
 
-- [`value()`](https://future.futureverse.org/reference/value.md) on a
-  `multicore` future whose parallel worker had just terminated abruptly
-  would sometimes signal a plain `FutureError` instead of a
-  `FutureInterruptError`. It would also not release the worker.
-
 - [`value()`](https://future.futureverse.org/reference/value.md) on an
   environment with future assignments (`%<-%`) forced the futures one by
   one. If one of them failed, the other, still running futures were
@@ -39,24 +63,11 @@
   [`value()`](https://future.futureverse.org/reference/value.md) on a
   list of futures.
 
-- Calling
-  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
-  or [`value()`](https://future.futureverse.org/reference/value.md) on a
-  `cluster` or a `multisession` future whose backend had since been shut
-  down, e.g. by a new
-  [`plan()`](https://future.futureverse.org/reference/plan.md), could
-  close a connection that belonged to someone else.
-
-- Creating a future when all parallel workers were busy could give a
-  `TIMEOUT: All ... are still occupied` error, although a worker was
-  freed at the very last moment before the timeout, as given by R option
-  `future.wait.timeout`.
-
-- [`plan()`](https://future.futureverse.org/reference/plan.md) would
-  fail to switch to another future backend, and leave the parallel
-  workers running, if polling one of the active futures gave an error,
-  e.g. if a warning was relayed immediately from a parallel worker while
-  R option `warn` was 2.
+- If a future failed,
+  [`value()`](https://future.futureverse.org/reference/value.md) gave a
+  misuse error instead of the error that made the future fail, if there
+  was also a misuse and, for instance, R option
+  `future.connections.onMisuse` was `"error"`.
 
 - Calling [`value()`](https://future.futureverse.org/reference/value.md)
   more than once on a future that misused the global environment,
@@ -65,20 +76,26 @@
   [`value()`](https://future.futureverse.org/reference/value.md) once on
   a list of futures gave the same warning twice.
 
-- If a future failed,
-  [`value()`](https://future.futureverse.org/reference/value.md) gave a
-  misuse error instead of the error that made the future fail, if there
-  was also a misuse and, for instance, R option
-  `future.connections.onMisuse` was `"error"`.
+- If a future failed to launch (e.g. because all workers were busy until
+  the timeout was reached), then the first call to
+  [`value()`](https://future.futureverse.org/reference/value.md) gave an
+  informative error, whereas following ones did not.
 
-- Subsetting a `FutureGlobals` object with known total size kept the
-  size of the full set. This could result in an error on too large
-  globals, when limited by R option `future.globals.maxSize`, although
-  the subset was small enough.
+- [`resolved()`](https://future.futureverse.org/reference/resolved.md)
+  on a lazy `sequential` future gave an error, instead of returning
+  `TRUE`, if the future had been canceled after it was resolved, or if
+  it had failed to launch.
+
+- `sequential` and `multicore` futures still relayed
+  `immediateCondition`s live even when immediate relaying was disabled
+  via
+  `conditions = structure(..., immediateConditionClasses = character(0L))`.
+
+#### Canceling and Resetting Futures
 
 - Canceled futures, and futures whose parallel worker had crashed or
   been killed, were silently reset to lazy futures if another future
-  needed their worker. If this happend, calling
+  needed their worker. If this happened, calling
   [`value()`](https://future.futureverse.org/reference/value.md) on such
   a future would result in it being relaunched.
 
@@ -102,74 +119,12 @@
   produce a `FutureDroppedError`. Instead, it returned a future with a
   `NULL` value.
 
-- `futureOf(var, mustExist = FALSE, default = ...)` ignored argument
-  `default` and always returned `NA` when there was no such future.
+#### Globals and Packages
 
-- `sequential` and `multicore` futures still relayed
-  `immediateCondition`s live even when immediate relaying was disabled
-  via
-  `conditions = structure(..., immediateConditionClasses = character(0L))`.
-
-- `%plan%` did not find a strategy, or arguments to
-  [`tweak()`](https://future.futureverse.org/reference/plan.md),
-  specified via variables in the calling function or
-  [`local()`](https://rdrr.io/r/base/eval.html), e.g.
-  `x %<-% 42 %plan% my_plan`, unless they were also available in the
-  global environment.
-
-- If a future failed to launch (e.g. because all workers were busy until
-  the timeout was reached), then the first call to
-  [`value()`](https://future.futureverse.org/reference/value.md) gave an
-  informative error, whereas following ones did not.
-
-- `plan(multicore, workers = 1, ...)` ignored argument
-  `maxSizeOfObjects` and `plan(multisession, workers = 1, ...)` ignored
-  argument `interrupts`.
-
-- The total runtime of futures reported when printing a future backend
-  was lost, if one of the futures had a missing start or finish time.
-
-- [`nbrOfFreeWorkers()`](https://future.futureverse.org/reference/nbrOfWorkers.md)
-  for `multicore` gave an error, instead of returning zero, if there
-  were more forked processes running than workers, e.g. when using
-  [`parallel::mcparallel()`](https://rdrr.io/r/parallel/mcparallel.html)
-  while there were active `multicore` futures.
-
-- [`resolved()`](https://future.futureverse.org/reference/resolved.md)
-  on a lazy `sequential` future gave an error, instead of returning
-  `TRUE`, if the future had been canceled after it was resolved, or if
-  it had failed to launch.
-
-- Tweaking an already tweaked future strategy, e.g.
-  `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
-  `tweaked` twice, which prevented
-  [`plan()`](https://future.futureverse.org/reference/plan.md) from
-  recognizing the strategy when checking if `multicore` is supported.
-
-- [`futureSessionInfo()`](https://future.futureverse.org/reference/futureSessionInfo.md)
-  gave an error when R option `future.plan` was set to a future
-  function, e.g. `options(future.plan = sequential)`.
-
-- [`summary()`](https://rspatial.github.io/terra/reference/summary.html)
-  on a future journal gave an error if one of the futures was not
-  evaluated, e.g. canceled. It could also report incorrect walltimes if
-  the events were not ordered by future.
-
-- `journal()` on a list of futures ignored argument `baseline`, and gave
-  an error for an empty list.
-
-- [`makeClusterFuture()`](https://future.futureverse.org/reference/makeClusterFuture.md)
-  resulted in
-  `formal argument "seed" matched by multiple actual arguments` errors,
-  if the same option was specified both as an argument and via, for
-  instance, `%seed%`.
-
-- [`all.equal()`](https://rspatial.github.io/terra/reference/all.equal.html)
-  for `future` strategies used internally by
-  [`plan()`](https://future.futureverse.org/reference/plan.md) could
-  trigger a `node stack overflow` error due to a bug in
-  [`base::all.equal.function()`](https://rdrr.io/r/base/all.equal.html)
-  in R (\>= 4.1.0 && \<= 4.5.3).
+- Subsetting a `FutureGlobals` object with known total size kept the
+  size of the full set. This could result in an error on too large
+  globals, when limited by R option `future.globals.maxSize`, although
+  the subset was small enough.
 
 - Globals that need a package that is loaded, but not attached, in the
   main R session did not cause that package to be loaded on the parallel
@@ -184,6 +139,95 @@
   e.g. `globals = structure(TRUE, ignore = "f")`, are no longer searched
   for. As a consequence, globals used only by an ignored function are no
   longer collected.
+
+#### Future Plans
+
+- Restoring a previously used `cluster` or `multisession` plan, e.g.
+  `oplan <- plan(sequential); plan(oplan)`, would leave its parallel
+  workers running, and their connections open, when later changing to
+  another plan.
+
+- [`plan()`](https://future.futureverse.org/reference/plan.md) would
+  fail to switch to another future backend, and leave the parallel
+  workers running, if polling one of the active futures gave an error,
+  e.g. if a warning was relayed immediately from a parallel worker while
+  R option `warn` was 2.
+
+- `plan(multicore, workers = 1, ...)` ignored argument
+  `maxSizeOfObjects` and `plan(multisession, workers = 1, ...)` ignored
+  argument `interrupts`.
+
+- `%plan%` did not find a strategy, or arguments to
+  [`tweak()`](https://future.futureverse.org/reference/plan.md),
+  specified via variables in the calling function or
+  [`local()`](https://rdrr.io/r/base/eval.html), e.g.
+  `x %<-% 42 %plan% my_plan`, unless they were also available in the
+  global environment.
+
+- Tweaking an already tweaked future strategy, e.g.
+  `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
+  `tweaked` twice, which prevented
+  [`plan()`](https://future.futureverse.org/reference/plan.md) from
+  recognizing the strategy when checking if `multicore` is supported.
+
+- [`all.equal()`](https://rspatial.github.io/terra/reference/all.equal.html)
+  for `future` strategies used internally by
+  [`plan()`](https://future.futureverse.org/reference/plan.md) could
+  trigger a `node stack overflow` error due to a bug in
+  [`base::all.equal.function()`](https://rdrr.io/r/base/all.equal.html)
+  in R (\>= 4.1.0 && \<= 4.5.3).
+
+#### Backends and Parallel Workers
+
+- Calling
+  [`resolved()`](https://future.futureverse.org/reference/resolved.md)
+  or [`value()`](https://future.futureverse.org/reference/value.md) on a
+  `cluster` or a `multisession` future whose backend had since been shut
+  down, e.g. by a new
+  [`plan()`](https://future.futureverse.org/reference/plan.md), could
+  close a connection that belonged to someone else.
+
+- Creating a future when all parallel workers were busy could give a
+  `TIMEOUT: All ... are still occupied` error, although a worker was
+  freed at the very last moment before the timeout, as given by R option
+  `future.wait.timeout`.
+
+- [`value()`](https://future.futureverse.org/reference/value.md) on a
+  `multicore` future whose parallel worker had just terminated abruptly
+  would sometimes signal a plain `FutureError` instead of a
+  `FutureInterruptError`. It would also not release the worker.
+
+- [`nbrOfFreeWorkers()`](https://future.futureverse.org/reference/nbrOfWorkers.md)
+  for `multicore` gave an error, instead of returning zero, if there
+  were more forked processes running than workers, e.g. when using
+  [`parallel::mcparallel()`](https://rdrr.io/r/parallel/mcparallel.html)
+  while there were active `multicore` futures.
+
+- The total runtime of futures reported when printing a future backend
+  was lost, if one of the futures had a missing start or finish time.
+
+- [`makeClusterFuture()`](https://future.futureverse.org/reference/makeClusterFuture.md)
+  resulted in
+  `formal argument "seed" matched by multiple actual arguments` errors,
+  if the same option was specified both as an argument and via, for
+  instance, `%seed%`.
+
+#### Miscellaneous
+
+- `futureOf(var, mustExist = FALSE, default = ...)` ignored argument
+  `default` and always returned `NA` when there was no such future.
+
+- [`futureSessionInfo()`](https://future.futureverse.org/reference/futureSessionInfo.md)
+  gave an error when R option `future.plan` was set to a future
+  function, e.g. `options(future.plan = sequential)`.
+
+- [`summary()`](https://rspatial.github.io/terra/reference/summary.html)
+  on a future journal gave an error if one of the futures was not
+  evaluated, e.g. canceled. It could also report incorrect walltimes if
+  the events were not ordered by future.
+
+- `journal()` on a list of futures ignored argument `baseline`, and gave
+  an error for an empty list.
 
 ### Deprecated and Defunct
 
