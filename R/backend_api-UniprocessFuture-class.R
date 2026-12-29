@@ -87,11 +87,13 @@ result.UniprocessFuture <- function(future, ...) {
 
 #' @export
 resolved.UniprocessFuture <- function(x, ...) {
-  if (x[["lazy"]]) {
+  if (x[["lazy"]] && is.null(x[["result"]])) {
     ## resolved() for lazy uniprocess futures must force result()
     ## such that the future gets resolved.  The reason for this
     ## is so that polling is always possible, e.g.
     ## while(!resolved(f)) Sys.sleep(5);
+    ## If there is already a result, don't call result(), because that
+    ## signals an error if the future was canceled or failed to launch
     result(x)
   }
   NextMethod()

@@ -104,6 +104,10 @@
    workers, e.g. when using `parallel::mcparallel()` while there were
    active `multicore` futures.
 
+ * `resolved()` on a lazy `sequential` future gave an error, instead of
+   returning `TRUE`, if the future had been canceled after it was
+   resolved, or if it had failed to launch.
+
  * Tweaking an already tweaked future strategy, e.g.
    `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
    `tweaked` twice, which prevented `plan()` from recognizing the
