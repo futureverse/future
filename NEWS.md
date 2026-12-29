@@ -37,6 +37,11 @@
    freed at the very last moment before the timeout, as given by R
    option `future.wait.timeout`.
 
+ * `plan()` would fail to switch to another future backend, and leave
+   the parallel workers running, if polling one of the active futures
+   gave an error, e.g. if a warning was relayed immediately from a
+   parallel worker while R option `warn` was 2.
+
  * Canceled futures, and futures whose parallel worker had crashed or
    been killed, were silently reset to lazy futures if another future
    needed their worker. If this happend, calling `value()` on such a

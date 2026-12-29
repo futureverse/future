@@ -65,7 +65,10 @@ listFutures.MultiprocessFutureBackend <- function(backend, ..., debug = FALSE) {
       if (future[["state"]] == "created") {
         resolved <- FALSE
       } else {
-        resolved <- resolved(future)
+        ## resolved() might signal an error, e.g. if the worker sent something
+        ## unexpected, or if a relayed condition is turned into an error.
+        ## That must not prevent stopWorkers() from stopping all workers
+        resolved <- tryCatch(resolved(future), error = function(ex) FALSE)
       }
       
       data.frame(
