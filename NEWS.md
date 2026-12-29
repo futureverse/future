@@ -133,6 +133,11 @@
    `RNGkind(normal.kind = "Box-Muller")`. Now the future uses the same
    method as the main R session.
 
+ * Restoring a previously used `cluster` or `multisession` plan, e.g.
+   `oplan <- plan(sequential); plan(oplan)`, would leave its parallel
+   workers running, and their connections open, when later changing to
+   another plan.
+
  * Tweaking an already tweaked future strategy, e.g.
    `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
    `tweaked` twice, which prevented `plan()` from recognizing the

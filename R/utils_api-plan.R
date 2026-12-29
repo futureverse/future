@@ -237,7 +237,18 @@ all.equal.FutureStrategyList <- function(target, current, ..., debug = FALSE) {
     init <- attr(evaluator, "init", exact = TRUE)
     if (debug) mdebugf("init: %s", deparse(init))
     if (identical(init, "done")) {
-      if (debug) mdebug("Already inititated. Skipping")
+      ## Has the backend been shut down? This happens when restoring a
+      ## previously used plan, e.g. oplan <- plan(sequential); plan(oplan).
+      ## If so, a new backend is needed. The old one must not be reused,
+      ## because then there would be no one shutting down its workers.
+      backend <- attr(evaluator, "backend", exact = TRUE)
+      if (inherits(backend, "FutureBackend") && isTRUE(backend[["stopped"]])) {
+        if (debug) mdebug("Already initiated, but the backend has been shut down. Creating a new one")
+        attr(evaluator, "backend") <- NULL
+        init <- TRUE
+      } else {
+        if (debug) mdebug("Already initiated. Skipping")
+      }
     }
     
     if (identical(init, TRUE)) {
