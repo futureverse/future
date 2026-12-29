@@ -541,6 +541,23 @@ assertOwner <- local({
 })
 
 
+## Record the error of a future that failed to launch, so that resolved(),
+## result(), and value() can report on it also when called again.
+## If the future already has a result, or if it was handed over to a worker,
+## that is, it is registered, then it has to be collected as usual.
+recordLaunchError <- function(future, error) {
+  if (!is.null(future[["result"]])) return(invisible(future))
+
+  reg <- future[["backend"]][["reg"]]
+  if (!is.null(reg) && FutureRegistry(reg, action = "contains", future = future, earlySignal = FALSE)) {
+    return(invisible(future))
+  }
+
+  future[["result"]] <- error
+  invisible(future)
+}
+
+
 #' Run a future
 #'
 #' @usage
@@ -622,6 +639,8 @@ run.Future <- function(future, ...) {
     }, FutureError = function(ex) {
       if (future[["state"]] != "finished") future[["state"]] <- "failed"
       ## Known error caught by the future backend
+      ## Note, this error is caught by the 'error' handler below, because
+      ## tryCatch() nests its handlers
       stop(ex)
     }, error = function(ex) {
       ## Early-signaled runtime error from an already-finished future
@@ -633,7 +652,9 @@ run.Future <- function(future, ...) {
       label <- sQuoteLabel(future)
       msg <- sprintf("Caught an unexpected error of class %s when trying to launch future (%s) on backend of class %s. The reason was: %s", class(ex)[1], label, class(backend)[1], msg)
       future[["state"]] <- "failed"
-      stop(FutureLaunchError(msg, future = future))
+      ex <- FutureLaunchError(msg, future = future)
+      recordLaunchError(future, ex)
+      stop(ex)
     })
     if (debug) mdebug_pop()
     if (debug) mdebug("Future launched: ", commaq(class(future2)))

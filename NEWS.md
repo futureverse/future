@@ -88,9 +88,13 @@
    `x %<-% 42 %plan% my_plan`, unless they were also available in the
    global environment.
 
+ * If a future failed to launch (e.g. because all workers were busy
+   until the timeout was reached), then the first call to `value()`
+   gave an informative error, whereas following ones did not.
+
  * `plan(multicore, workers = 1, ...)` ignored argument
    `maxSizeOfObjects` and `plan(multisession, workers = 1, ...)`
-   ignored arguments `interrupts`.
+   ignored argument `interrupts`.
 
  * Tweaking an already tweaked future strategy, e.g.
    `tweak(tweak(multicore, workers = 2), gc = TRUE)`, added class
