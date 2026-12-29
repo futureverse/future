@@ -275,21 +275,21 @@ GlobalEnvMisuseFutureCondition <- function(message = NULL, call = NULL, ..., dif
   }
   cond <- FutureCondition(message = message, call = call, ..., uuid = uuid, future = future)
   cond[["differences"]] <- differences
-  prepend_class(cond, "GlobalEnvMisuseFutureCondition")
+  prepend_class(cond, c("GlobalEnvMisuseFutureCondition", "MisuseFutureCondition"))
 }
 
 #' @rdname FutureCondition
 #' @export
 GlobalEnvMisuseFutureWarning <- function(...) {
   cond <- GlobalEnvMisuseFutureCondition(...)
-  prepend_class(cond, c("GlobalEnvMisuseFutureWarning", "FutureWarning", "warning"))
+  prepend_class(cond, c("GlobalEnvMisuseFutureWarning", "MisuseFutureWarning", "FutureWarning", "warning"))
 }
 
 #' @rdname FutureCondition
 #' @export
 GlobalEnvMisuseFutureError <- function(...) {
   cond <- GlobalEnvMisuseFutureCondition(...)
-  prepend_class(cond, c("GlobalEnvMisuseFutureError", "FutureError", "error"))
+  prepend_class(cond, c("GlobalEnvMisuseFutureError", "MisuseFutureError", "FutureError", "error"))
 }
 
 
