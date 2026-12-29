@@ -10,7 +10,7 @@ whichIndex <- function(I, dim, dimnames = NULL) {
     for (kk in 1:ndim) {
       idxs <- I[[kk]]
       if (is.numeric(idxs)) {
-        if (any(idxs < 1 | idxs > dim[kk])) {
+        if (anyNA(idxs) || any(idxs < 1 | idxs > dim[kk])) {
           stop("Index out of range")
         }
       } else {
@@ -28,7 +28,7 @@ whichIndex <- function(I, dim, dimnames = NULL) {
   } else if (is.numeric(I)) {
     for (kk in 1:ndim) {
       idxs <- I[, kk]
-      if (any(idxs < 1 | idxs > dim[kk])) {
+      if (anyNA(idxs) || any(idxs < 1 | idxs > dim[kk])) {
         stop("Index out of range")
       }
     }
