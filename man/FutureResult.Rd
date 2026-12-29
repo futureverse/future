@@ -26,7 +26,7 @@ FutureResult(
 \arguments{
 \item{value}{The value of the future expression.
 If the expression was not fully resolved (e.g. an error) occurred,
-the the value is \code{NULL}.}
+the value is \code{NULL}.}
 
 \item{visible}{If TRUE, the value was visible, otherwise invisible.}
 
