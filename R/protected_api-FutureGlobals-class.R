@@ -75,9 +75,14 @@ as.FutureGlobals.list <- function(x, ...) {
 `[.FutureGlobals` <- function(x, i) {
   resolved <- attr(x, "resolved", exact = TRUE)
   size <- attr(x, "total_size", exact = TRUE)
+  names <- names(x)
   x <- NextMethod()
   attr(x, "resolved") <- resolved
+
+  ## The total size is unknown, if the set of elements changed
+  if (!identical(names(x), names)) size <- NA_real_
   attr(x, "total_size") <- size
+
   x
 }
 

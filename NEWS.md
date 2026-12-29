@@ -51,6 +51,11 @@
    error that made the future fail, if there was also a misuse and,
    for instance, R option `future.connections.onMisuse` was `"error"`.
 
+ * Subsetting a `FutureGlobals` object with known total size kept the
+   size of the full set. This could result in an error on too large
+   globals, when limited by R option `future.globals.maxSize`,
+   although the subset was small enough.
+
  * Canceled futures, and futures whose parallel worker had crashed or
    been killed, were silently reset to lazy futures if another future
    needed their worker. If this happend, calling `value()` on such a

@@ -36,6 +36,28 @@ print(fg_unique)
 fg_resolved <- resolve(fg)
 print(fg_resolved)
 
+message("- FutureGlobals() - subsetting and total size ...")
+fg <- as.FutureGlobals(list(small = 1, large = rnorm(1e5)))
+attr(fg, "total_size") <- 8e5
+
+## Same set of elements
+stopifnot(identical(attr(fg[], "total_size"), 8e5))
+stopifnot(identical(attr(fg[1:2], "total_size"), 8e5))
+
+## Not the same set of elements
+stopifnot(is.na(attr(fg["small"], "total_size")))
+stopifnot(is.na(attr(fg[-2], "total_size")))
+
+## A small subset of too large globals can be used
+oopts <- options(future.globals.maxSize = 1e5)
+plan(cluster, workers = 1L)
+f <- future(small, globals = fg["small"])
+stopifnot(value(f) == 1)
+res <- tryCatch(future(large, globals = fg["large"]), error = identity)
+stopifnot(inherits(res, "FutureError"))
+plan(sequential)
+options(oopts)
+
 message("- FutureGlobals() - exceptions ...")
 
 res <- tryCatch(g <- FutureGlobals(NULL), error = identity)
