@@ -394,4 +394,5 @@ stopWorkers.FutureBackend <- function(backend, interrupt = TRUE, ...) {
     void <- lapply(futures, FUN = cancel, interrupt = interrupt, ...)
   }
   warning(FutureWarning(sprintf("%s does not implement stopWorkers()", sQuote(class(backend)[1]))))
+  FALSE
 }
