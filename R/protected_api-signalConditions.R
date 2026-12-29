@@ -301,6 +301,9 @@ make_signalConditionsASAP <- function(nx, stdout = TRUE, signal = TRUE, force = 
 
 
 muffleCondition <- function(cond, pattern = "^muffle") {
+  ## Nothing to muffle?
+  if (length(pattern) == 0L) return(FALSE)
+
   muffled <- FALSE
   if (inherits(cond, "message")) {
     muffled <- grepl(pattern, "muffleMessage")
@@ -309,18 +312,16 @@ muffleCondition <- function(cond, pattern = "^muffle") {
     muffled <- grepl(pattern, "muffleWarning")
     if (muffled) tryInvokeRestart("muffleWarning")
   } else if (inherits(cond, "condition")) {
-    if (!is.null(pattern)) {
-      ## If there is a "muffle" restart for this condition,
-      ## then invoke that restart, i.e. "muffle" the condition
-      restarts <- computeRestarts(cond)
-      for (restart in restarts) {
-        name <- restart[["name"]]
-        if (is.null(name)) next
-        if (!grepl(pattern, name)) next
-        tryInvokeRestart(restart)
-        muffled <- TRUE
-        break
-      }
+    ## If there is a "muffle" restart for this condition,
+    ## then invoke that restart, i.e. "muffle" the condition
+    restarts <- computeRestarts(cond)
+    for (restart in restarts) {
+      name <- restart[["name"]]
+      if (is.null(name)) next
+      if (!grepl(pattern, name)) next
+      tryInvokeRestart(restart)
+      muffled <- TRUE
+      break
     }
   }
 
