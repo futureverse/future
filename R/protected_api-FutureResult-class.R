@@ -83,6 +83,9 @@ FutureResult <- local({
       uuid         = uuid, 
       session_uuid = session_uuid(),
       r_info       = r_info,
+      ## Version of 'future' that produced the results, i.e. the version on
+      ## the worker. Missing if produced by future (<= 1.83.0)
+      future_version = .package[["version"]],
       version      = version
     ), class = structure("FutureResult", package = .packageName))
   }
