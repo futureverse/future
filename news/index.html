@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">future</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.83.0-9062</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.83.0-9066</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,6 +87,10 @@
 <ul><li>Parallel random number generation may produce different random numbers than with previous versions of <strong>future</strong> for the same <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code>, but only if the main R session uses <code>RNGkind("L'Ecuyer-CMRG")</code> together with a non-default <code>normal.kind</code>, e.g. <code>RNGkind("L'Ecuyer-CMRG", normal.kind = "Box-Muller")</code>. This affects, for instance, <code>lapply(...) |&gt; futurize(rng = TRUE)</code>. It is a side effect of fixing <code>future(..., seed = TRUE)</code>, which gave an error for non-default <code>normal.kind</code> settings. Results are the same as before with the default <code>normal.kind</code>.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="new-features-development-version">New Features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<ul><li>If one or more packages that a future needs are not installed on the parallel worker, then the error message now lists all of them. Previously, only the first one was reported.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <div class="section level4">
 <h4 id="random-number-generation-development-version">Random Number Generation<a class="anchor" aria-label="anchor" href="#random-number-generation-development-version"></a></h4>
@@ -129,7 +133,8 @@
 </ul></div>
 <div class="section level4">
 <h4 id="backends-and-parallel-workers-development-version">Backends and Parallel Workers<a class="anchor" aria-label="anchor" href="#backends-and-parallel-workers-development-version"></a></h4>
-<ul><li><p>Calling <code><a href="../reference/resolved.html">resolved()</a></code> or <code><a href="../reference/value.html">value()</a></code> on a <code>cluster</code> or a <code>multisession</code> future whose backend had since been shut down, e.g. by a new <code><a href="../reference/plan.html">plan()</a></code>, could close a connection that belonged to someone else.</p></li>
+<ul><li><p>Errors from futures that failed to launch reported on the future as <code>&lt;unnamed&gt;</code> with most backends, although it had a label. Now they specify the label and the ID of the future, regardless of backend.</p></li>
+<li><p>Calling <code><a href="../reference/resolved.html">resolved()</a></code> or <code><a href="../reference/value.html">value()</a></code> on a <code>cluster</code> or a <code>multisession</code> future whose backend had since been shut down, e.g. by a new <code><a href="../reference/plan.html">plan()</a></code>, could close a connection that belonged to someone else.</p></li>
 <li><p>Creating a future when all parallel workers were busy could give a <code>TIMEOUT: All ... are still occupied</code> error, although a worker was freed at the very last moment before the timeout, as given by R option <code>future.wait.timeout</code>.</p></li>
 <li><p><code><a href="../reference/value.html">value()</a></code> on a <code>multicore</code> future whose parallel worker had just terminated abruptly would sometimes signal a plain <code>FutureError</code> instead of a <code>FutureInterruptError</code>. It would also not release the worker.</p></li>
 <li><p><code><a href="../reference/nbrOfWorkers.html">nbrOfFreeWorkers()</a></code> for <code>multicore</code> gave an error, instead of returning zero, if there were more forked processes running than workers, e.g. when using <code><a href="https://rdrr.io/r/parallel/mcparallel.html" class="external-link">parallel::mcparallel()</a></code> while there were active <code>multicore</code> futures.</p></li>

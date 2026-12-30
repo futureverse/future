@@ -15,6 +15,12 @@
   for non-default `normal.kind` settings. Results are the same as before
   with the default `normal.kind`.
 
+### New Features
+
+- If one or more packages that a future needs are not installed on the
+  parallel worker, then the error message now lists all of them.
+  Previously, only the first one was reported.
+
 ### Bug Fixes
 
 #### Random Number Generation
@@ -178,6 +184,10 @@
   in R (\>= 4.1.0 && \<= 4.5.3).
 
 #### Backends and Parallel Workers
+
+- Errors from futures that failed to launch reported on the future as
+  `<unnamed>` with most backends, although it had a label. Now they
+  specify the label and the ID of the future, regardless of backend.
 
 - Calling
   [`resolved()`](https://future.futureverse.org/reference/resolved.md)
