@@ -205,6 +205,22 @@ for (kk in 1:2) {
   stopifnot(inherits(res, "error"))
 }
 
+message("- Same type of code as created by the R parser")
+expr <- inject_assert_worker_requirements(quote(42), list(R = ">= 3.2.0"))
+fcn <- expr[[3]][[4]][[2]][[1]][[2]]
+print(fcn[1:2])
+stopifnot(
+  identical(fcn[[1]], as.name("function")),
+  length(fcn) == length(quote(function(x) x))
+)
+if (requireNamespace("rlang", quietly = TRUE)) {
+  expr <- inject_assert_worker_requirements(quote(rlang::abort("boom")), list(R = ">= 3.2.0"))
+  ## As when evaluated by a future, the code must be part of the call stack
+  res <- tryCatch(eval(bquote(identity(.(expr)))), error = identity)
+  print(conditionMessage(res))
+  stopifnot(inherits(res, "rlang_error"), identical(conditionMessage(res), "boom"))
+}
+
 message("- Visibility is preserved")
 expr <- inject_assert_worker_requirements(quote(invisible(42)), list(R = ">= 3.2.0"))
 print(expr)

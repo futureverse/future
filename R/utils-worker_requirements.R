@@ -230,7 +230,10 @@ inject_assert_worker_requirements <- local({
         code <- NULL
       } else {
         ## The function as an expression, i.e. (function(requirements, ...) { ... })
-        fcn <- call("(", call("function", formals(assert_worker_requirements), body(assert_worker_requirements)))
+        ## Note, the parser creates 'function' calls with four elements, where
+        ## the last one is the 'srcref'. Without it, rlang (<= 1.3.0) gives
+        ## error "bad value" when it records a call stack with this code
+        fcn <- call("(", call("function", formals(assert_worker_requirements), body(assert_worker_requirements), NULL))
         code <- as.list(bquote_apply(tmpl_expr))
       }
 
