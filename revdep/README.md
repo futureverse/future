@@ -10,7 +10,7 @@
 |collate  |en_US.UTF-8                                                            |
 |ctype    |en_US.UTF-8                                                            |
 |tz       |America/Los_Angeles                                                    |
-|date     |2026-12-27                                                             |
+|date     |2026-12-29                                                             |
 |pandoc   |3.14 @ /wynton/home/cbi/shared/software/CBI/pandoc-3.14/bin/pandoc     |
 |quarto   |1.11.9 @ /wynton/home/cbi/shared/software/CBI/quarto-1.11.9/bin/quarto |
 
@@ -18,7 +18,7 @@
 
 |package    |old    |new         |Δ  |
 |:----------|:------|:-----------|:--|
-|future     |1.83.0 |1.83.0-9029 |*  |
+|future     |1.83.0 |1.83.0-9062 |*  |
 |codetools  |0.2-20 |0.2-20      |   |
 |globals    |0.20.0 |0.21.0      |*  |
 |listenv    |1.1.0  |1.2.0       |*  |
@@ -248,7 +248,7 @@
 |gsDesignTune                 |0.1.0        |      |        |     |
 |GSEAlens                     |1.0.0        |      |        |     |
 |gstat                        |2.1-7        |      |        |     |
-|GSVA                         |3.0.14       |      |        |     |
+|[GSVA](problems.md#gsva)     |3.0.14       |1     |        |     |
 |gtfs2emis                    |0.2.0        |      |        |     |
 |GWPR.light                   |1.0.0        |      |        |     |
 |gWQS                         |3.0.5        |      |        |     |

@@ -11,7 +11,7 @@ Run `revdepcheck::revdep_details(, "altdoc")` for more info
 *   checking for non-standard things in the check directory ... NOTE
      ```
      Found the following files/directories:
-       ‘testpkg176fbb3c51fca2’
+       ‘testpkg372504597407ba’
      ```
 
 # batchtools (0.10.0)
@@ -27,10 +27,10 @@ Run `revdepcheck::revdep_details(, "batchtools")` for more info
 *   checking dependencies in R code ... NOTE
      ```
      ...
-     dev3.wynton.ucsf.edu:pid1647679.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
-     dev3.wynton.ucsf.edu:pid1647679: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid1647679.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid1647679.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid3714612.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid3714612: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid3714612.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid3714612.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      No OpenFabrics connection schemes reported that they were able to be
      used on a specific port.  As such, the openib BTL (OpenFabrics
@@ -41,9 +41,9 @@ Run `revdepcheck::revdep_details(, "batchtools")` for more info
        Local port:           1
        CPCs attempted:       rdmacm, udcm
      --------------------------------------------------------------------------
-     dev3.wynton.ucsf.edu:pid1647679: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid1647679.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid1647679.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid3714612: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid3714612.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid3714612.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
      unusual; your job may behave unpredictably (and/or abort) after this.
@@ -383,6 +383,45 @@ Run `revdepcheck::revdep_details(, "googleTagManageR")` for more info
        All declared Imports should be used.
      ```
 
+# GSVA (3.0.14)
+
+* GitHub: <https://github.com/rcastelo/GSVA>
+* Email: <mailto:robert.castelo@upf.edu>
+
+Run `revdepcheck::revdep_details(, "GSVA")` for more info
+
+## In both
+
+*   checking tests ...
+     ```
+     ...
+       ERROR in test_rowNormAuto: Error in .check_viewport(viewport, sink) : 
+         object 'stop_if_viewport_on_2D_sink_is_not_full_height' not found
+       ERROR in test_inputdatacontainers: Error in .check_viewport(viewport, sink) : 
+         object 'stop_if_viewport_on_2D_sink_is_not_full_height' not found
+       ERROR in test_load_sparse_by_blocks: Error in .check_viewport(viewport, sink) : 
+         object 'stop_if_viewport_on_2D_sink_is_not_full_height' not found
+       
+       Test files with failing tests
+       
+          test_blockgrids.R 
+            test_ondisk_mem_factors 
+       
+          test_gsvaRowNorm.R 
+            test_rowNormAuto 
+       
+          test_inputdatacontainers.R 
+            test_inputdatacontainers 
+       
+          test_ondisk.R 
+            test_load_sparse_by_blocks 
+       
+       
+       Error in BiocGenerics:::testPackage("GSVA") : 
+         unit tests failed for package GSVA
+       Execution halted
+     ```
+
 # infercnv (1.30.0)
 
 * GitHub: <https://github.com/broadinstitute/inferCNV>
@@ -559,10 +598,10 @@ Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
 *   checking dependencies in R code ... NOTE
      ```
      ...
-     dev3.wynton.ucsf.edu:pid3798682.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
-     dev3.wynton.ucsf.edu:pid3798682: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid3798682.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid3798682.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1771501.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1771501: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid1771501.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid1771501.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      No OpenFabrics connection schemes reported that they were able to be
      used on a specific port.  As such, the openib BTL (OpenFabrics
@@ -573,9 +612,9 @@ Run `revdepcheck::revdep_details(, "mlr3resampling")` for more info
        Local port:           1
        CPCs attempted:       rdmacm, udcm
      --------------------------------------------------------------------------
-     dev3.wynton.ucsf.edu:pid3798682: PSM3 can't open nic unit: 0 (err=23)
-     dev3.wynton.ucsf.edu:pid3798682.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
-     dev3.wynton.ucsf.edu:pid3798682.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
+     dev3.wynton.ucsf.edu:pid1771501: PSM3 can't open nic unit: 0 (err=23)
+     dev3.wynton.ucsf.edu:pid1771501.R: Unable to create send CQ of size 5080 on mlx5_0: Cannot allocate memory
+     dev3.wynton.ucsf.edu:pid1771501.R: Unable to initialize verbs NIC /sys/class/infiniband/mlx5_0 (unit 0:0)
      --------------------------------------------------------------------------
      Open MPI failed an OFI Libfabric library call (fi_endpoint).  This is highly
      unusual; your job may behave unpredictably (and/or abort) after this.
@@ -796,9 +835,9 @@ Run `revdepcheck::revdep_details(, "sdmTMB")` for more info
 *   checking tests ...
      ```
      ...
-         'test-truncated-dists.R:2:3', 'test-truncated-dists.R:41:3',
-         'test-truncated-dists.R:80:3', 'test-truncated-dists.R:105:3',
-         'test-truncated-dists.R:130:3', 'test-zero-one-map.R:203:3'
+         'test-truncated-dists.R:130:3', 'test-waywiser.R:2:3',
+         'test-waywiser.R:41:3', 'test-waywiser.R:71:3', 'test-waywiser.R:95:3',
+         'test-zero-one-map.R:203:3', 'test-without-spatial.R:2:3'
        • {sdmTMBextra} is not installed (1): 'test-rtmb-fields.R:240:3'
        
        ══ Failed tests ════════════════════════════════════════════════════════════════
