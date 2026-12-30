@@ -1,5 +1,5 @@
 Package: future
-Version: 1.83.0-9063
+Version: 1.83.0-9064
 Title: Unified Parallel and Distributed Processing in R for Everyone
 Depends:
     R (>= 3.2.0)
@@ -108,6 +108,7 @@ Collate:
     'utils-tweakExpression.R'
     'utils-uuid.R'
     'utils-whichIndex.R'
+    'utils-worker_requirements.R'
     'utils_api-backtrace.R'
     'utils_api-capture_journals.R'
     'utils_api-futureCall.R'
