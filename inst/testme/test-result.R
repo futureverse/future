@@ -105,3 +105,33 @@ local({
 })
 
 message("*** result() - with journal ... DONE")
+
+
+message("*** result() - version of 'future' on worker ...")
+
+for (strategy in c("sequential", "multisession")) {
+  message("- plan: ", strategy)
+  if (strategy == "sequential") {
+    plan(sequential)
+  } else {
+    plan(multisession, workers = 2L)
+  }
+  ## Also when there is an error
+  fs <- list(
+    future(getNamespaceVersion("future")[[1]]),
+    future(stop("boom"))
+  )
+  for (f in fs) {
+    version <- result(f)[["future_version"]]
+    print(version)
+    stopifnot(
+      inherits(version, "package_version"),
+      length(version) == 1L,
+      version >= "1.83.0"
+    )
+  }
+  stopifnot(result(fs[[1]])[["future_version"]] == value(fs[[1]]))
+}
+plan(sequential)
+
+message("*** result() - version of 'future' on worker ... DONE")
