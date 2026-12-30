@@ -278,6 +278,20 @@ for (strategy in c("sequential", "cluster")) {
   assert_unmet(res, "package 'non.existing.pkgA' is required, but it is not installed; package 'non.existing.pkgB' is required")
   stopifnot(!grepl("'tools'", conditionMessage(res)), !file.exists(file))
 
+  ## The error specifies which future failed
+  for (label in list(NULL, "my-label")) {
+    f <- future(42, packages = "non.existing.pkg", label = label, lazy = TRUE)
+    res <- tryCatch(value(f), error = identity)
+    print(res)
+    stopifnot(
+      identical(class(res)[1], "FutureLaunchError"),
+      identical(attr(res, "uuid"), f[["uuid"]]),
+      identical(attr(res, "label"), label),
+      length(gregexpr("[future ", conditionMessage(res), fixed = TRUE)[[1]]) == 1L,
+      is.null(label) || grepl(paste("[future", sQuote(label)), conditionMessage(res), fixed = TRUE)
+    )
+  }
+
   ## The worker is still functional
   stopifnot(identical(value(future(42)), 42))
 }

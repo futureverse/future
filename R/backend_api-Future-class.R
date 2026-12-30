@@ -649,6 +649,10 @@ run.Future <- function(future, ...) {
       }
       ## Unexpected error
       msg <- conditionMessage(ex)
+      ## Don't report on the same future twice
+      if (inherits(ex, "FutureLaunchError") && identical(attr(ex, "uuid", exact = TRUE), future[["uuid"]])) {
+        msg <- ex[["message"]]
+      }
       label <- sQuoteLabel(future)
       msg <- sprintf("Caught an unexpected error of class %s when trying to launch future (%s) on backend of class %s. The reason was: %s", class(ex)[1], label, class(backend)[1], msg)
       future[["state"]] <- "failed"
@@ -930,6 +934,7 @@ getFutureContext <- function(future, mc.cores = NULL, local = TRUE, ..., debug =
   ## Create a future context
   context <- list(
     uuid            = future[["uuid"]],
+    label           = future[["label"]],
     threads         = NA_integer_,
     strategiesR     = strategiesR,
     backendPackages = backendPackages,

@@ -153,6 +153,10 @@
 
 ### Backends and Parallel Workers
 
+ * Errors from futures that failed to launch reported on the future as
+   `<unnamed>` with most backends, although it had a label. Now they
+   specify the label and the ID of the future, regardless of backend.
+
  * Calling `resolved()` or `value()` on a `cluster` or a `multisession`
    future whose backend had since been shut down, e.g. by a new
    `plan()`, could close a connection that belonged to someone else.

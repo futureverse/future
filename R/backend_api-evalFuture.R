@@ -428,11 +428,24 @@ evalFuture <- function(
     try(grmall(), silent = TRUE)
     on.exit(try(grmall(), silent = TRUE))
   }
+
+  ## Create a FutureLaunchError that specifies which future it is for.
+  ## Note, FutureLaunchError() cannot be used here, because 'future' might not
+  ## be installed on the worker
+  launchError <- function(msg) {
+    structure(
+      list(message = msg, call = NULL),
+      class = structure(c("FutureLaunchError", "FutureError", "error", "FutureCondition", "condition"), package = "future"),
+      uuid = data[["context"]][["uuid"]],
+      label = data[["context"]][["label"]]
+    )
+  }
+
   tryCatch({
     evalFutureInternal(data)
   }, FutureLaunchError = function(ex) {
     ## Already informative, e.g. from assert_worker_requirements()
-    ex
+    launchError(ex[["message"]])
   }, error = function(ex) {
     ## Wrap up in a FutureError
     msg <- sprintf("future::evalFuture() failed on %s (pid %s) at %s", Sys.info()[["nodename"]], Sys.getpid(), format(Sys.time(), "%FT%T"))
@@ -453,9 +466,7 @@ evalFuture <- function(
       call <- paste(call, collapse = " -> ")
       msg <- sprintf("%s [in %s]", msg, call)
     }
-    ex <- simpleError(msg)
-    class(ex) <- structure(c("FutureLaunchError", "FutureError", class(ex)), package = "future")
-    ex
+    launchError(msg)
   })
 } ## evalFuture()
 
