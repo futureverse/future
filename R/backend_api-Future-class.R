@@ -102,6 +102,7 @@ Future <- function(expr = NULL, envir = parent.frame(), substitute = TRUE, stdou
   if (is.null(seed)) {
   } else if (isFALSE(seed)) {
   } else {
+    assert_not_box_muller(seed)
     rng_config <- parallel_rng_kind()
     if (rng_config[["is_seed"]](seed)) {
     } else {

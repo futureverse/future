@@ -168,6 +168,39 @@ as_lecyer_cmrg_seed <- function(seed) {
 }
 
 
+## Box-Muller generates normal random numbers in pairs. The second one is
+## kept internally by R, i.e. it is not part of '.Random.seed', and it is not
+## cleared when '.Random.seed' is assigned. Because of this, setting the
+## random seed is not enough to get reproducible random numbers.
+#
+# @param seed A logical, an integer, a L'Ecuyer-CMRG seed, or a list of
+# `.Random.seed` seeds. If a logical or a single integer, then the seed will
+# be generated using the current RNG kind.
+#
+#' @rdname random_seed_utils
+#' @noRd
+assert_not_box_muller <- function(seed) {
+  ## .Random.seed[1] = kind + 100 * normal.kind + 10000 * sample.kind,
+  ## where normal.kind = 2 is Box-Muller
+  is_box_muller <- function(code) (code %/% 100L) %% 100L == 2L
+
+  if (is.list(seed)) {
+    codes <- vapply(seed, FUN = function(s) s[1], FUN.VALUE = NA_integer_)
+    unsupported <- any(is_box_muller(codes))
+  } else if (is_lecyer_cmrg_seed(seed)) {
+    unsupported <- is_box_muller(seed[1])
+  } else {
+    unsupported <- identical(RNGkind()[2], "Box-Muller")
+  }
+
+  if (unsupported) {
+    stop("Parallel random number generation does not support RNGkind(normal.kind = \"Box-Muller\"). This is because Box-Muller generates normal random numbers in pairs, where R keeps the second one internally and not as part of the random seed. Because of this, results would not be reproducible, e.g. they could depend on how the work is split up among parallel workers. Please use another method, e.g. RNGkind(normal.kind = \"Inversion\"), which is the default in R", call. = FALSE)
+  }
+
+  invisible(seed)
+}
+
+
 # @param kind ...
 # @param set_kind ...
 # @param next_stream ...
@@ -296,6 +329,8 @@ make_rng_seeds <- function(count, seed = FALSE, rng_config = parallel_rng_kind()
       stopf("The list in argument 'seed' does not seem to hold elements that are valid .Random.seed values: %s", capture.output(str(seeds[[1]])))
     }
 
+    assert_not_box_muller(seeds)
+
     if (debug) {
       mdebugf("Using a pre-define stream of %d random seeds ... DONE", count)
       mdebug("Generating random seeds ... DONE")
@@ -305,6 +340,8 @@ make_rng_seeds <- function(count, seed = FALSE, rng_config = parallel_rng_kind()
   }
 
   
+  assert_not_box_muller(seed)
+
   if (debug) mdebugf("Generating random seed streams for %d elements ...", count)
 
   

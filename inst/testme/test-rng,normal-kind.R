@@ -8,7 +8,7 @@ message("*** future(..., seed = <seed>) with non-default 'normal.kind' ...")
 okind <- RNGkind()
 oseed <- globalenv()[[".Random.seed"]]
 
-normal_kinds <- c("Inversion", "Kinderman-Ramage", "Ahrens-Dieter", "Box-Muller")
+normal_kinds <- c("Inversion", "Kinderman-Ramage", "Ahrens-Dieter")
 
 values <- list()
 for (strategy in c("sequential", "cluster")) {
@@ -55,6 +55,71 @@ for (strategy in c("sequential", "cluster")) {
   plan(sequential)
   message(sprintf("- plan('%s') ... done", strategy))
 }
+
+message("- Box-Muller is not supported ...")
+
+make_rng_seeds <- future:::make_rng_seeds
+
+assert_not_supported <- function(expr) {
+  oseed <- globalenv()[[".Random.seed"]]
+  res <- tryCatch(expr, error = identity)
+  print(res)
+  stopifnot(
+    inherits(res, "error"),
+    grepl("does not support RNGkind(normal.kind = \"Box-Muller\")", conditionMessage(res), fixed = TRUE),
+    ## The RNG state is not affected
+    identical(globalenv()[[".Random.seed"]], oseed),
+    identical(RNGkind()[2], normal_kind)
+  )
+}
+
+for (kind in c("Mersenne-Twister", "L'Ecuyer-CMRG")) {
+  RNGkind(kind, normal.kind = "Box-Muller")
+  normal_kind <- "Box-Muller"
+  set.seed(42)
+  for (seed in list(TRUE, 42L)) {
+    assert_not_supported(future(rnorm(1), seed = seed))
+    assert_not_supported(future(rnorm(1), seed = seed, lazy = TRUE))
+    assert_not_supported(make_rng_seeds(2L, seed = seed))
+  }
+
+  ## Also when there is no random seed
+  rm(list = ".Random.seed", envir = globalenv(), inherits = FALSE)
+  assert_not_supported(future(rnorm(1), seed = TRUE))
+
+  ## Futures that do not use parallel random number generation still work
+  stopifnot(
+    identical(value(future(42)), 42),
+    identical(value(future(42, seed = NULL)), 42),
+    is.null(make_rng_seeds(2L, seed = FALSE)),
+    is.null(make_rng_seeds(2L, seed = NULL))
+  )
+}
+
+## Box-Muller seeds are not supported, regardless of the current RNG kind
+RNGkind("L'Ecuyer-CMRG", normal.kind = "Box-Muller")
+set.seed(42)
+bm_seed <- globalenv()[[".Random.seed"]]
+RNGkind("L'Ecuyer-CMRG", normal.kind = "Inversion")
+set.seed(42)
+ok_seed <- globalenv()[[".Random.seed"]]
+normal_kind <- "Inversion"
+assert_not_supported(future(rnorm(1), seed = bm_seed))
+assert_not_supported(make_rng_seeds(2L, seed = bm_seed))
+assert_not_supported(make_rng_seeds(2L, seed = list(bm_seed, bm_seed)))
+assert_not_supported(make_rng_seeds(2L, seed = list(ok_seed, bm_seed)))
+
+## ... whereas other seeds are, also when the current RNG kind is Box-Muller
+RNGkind(normal.kind = "Box-Muller")
+v <- value(future(rnorm(1), seed = ok_seed))
+stopifnot(
+  is.numeric(v),
+  identical(make_rng_seeds(1L, seed = list(ok_seed)), list(ok_seed)),
+  length(make_rng_seeds(2L, seed = ok_seed)) == 2L
+)
+
+message("- Box-Muller is not supported ... done")
+
 
 ## Undo
 suppressWarnings(do.call(RNGkind, args = as.list(okind)))

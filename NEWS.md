@@ -12,11 +12,19 @@
    `set.seed()`, but only if the main R session uses
    `RNGkind("L'Ecuyer-CMRG")` together with a non-default
    `normal.kind`, e.g. `RNGkind("L'Ecuyer-CMRG", normal.kind =
-   "Box-Muller")`. This affects, for instance, `lapply(...) |>
+   "Ahrens-Dieter")`. This affects, for instance, `lapply(...) |>
    futurize(rng = TRUE)`. It is a side effect of fixing `future(...,
    seed = TRUE)`, which gave an error for non-default `normal.kind`
    settings. Results are the same as before with the default
    `normal.kind`.
+
+ * Parallel random number generation, e.g. `future(..., seed = TRUE)`
+   and `lapply(...) |> futurize(rng = TRUE)`, now gives an informative
+   error if `RNGkind(normal.kind = "Box-Muller")` is used, which is not
+   supported. Box-Muller generates normal random numbers in pairs, where
+   R keeps the second one internally and not as part of the random seed.
+   Because of this, the results could depend on how the work was split
+   up among parallel workers.
 
 ## New Features
 
@@ -37,7 +45,7 @@
  * `future(..., seed = TRUE)` and `future(..., seed = <integer>)` gave
    a `FutureLaunchError`, if the method for generating normal random
    numbers had been changed in the main R session, e.g.
-   `RNGkind(normal.kind = "Box-Muller")`. Now the future uses the same
+   `RNGkind(normal.kind = "Ahrens-Dieter")`. Now the future uses the same
    method as the main R session.
 
 ### Values, Output, and Conditions
