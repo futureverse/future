@@ -42,6 +42,20 @@ attachPackages <- function(packages) {
 } ## attachPackages()
 
 
+## Assert that packages are installed before attaching them, which unlike
+## attachPackages() reports on all missing packages, not only the first one
+assertPackages <- function(packages) {
+  ## Skip already attached packages, cf. attachPackages()
+  packages <- setdiff(packages, sub("^package:", "", search()))
+  if (length(packages) == 0L) return()
+
+  requirements <- rep(list(character(0L)), times = length(packages))
+  names(requirements) <- packages
+  requirements <- parse_worker_requirements(list(packages = requirements))
+  assert_worker_requirements(requirements)
+} ## assertPackages()
+
+
 ## Load packages without attaching them. Packages that cannot be loaded are
 ## ignored, because the future might not need them, e.g. when the worker runs
 ## in another environment where they are not installed.
@@ -416,6 +430,9 @@ evalFuture <- function(
   }
   tryCatch({
     evalFutureInternal(data)
+  }, FutureLaunchError = function(ex) {
+    ## Already informative, e.g. from assert_worker_requirements()
+    ex
   }, error = function(ex) {
     ## Wrap up in a FutureError
     msg <- sprintf("future::evalFuture() failed on %s (pid %s) at %s", Sys.info()[["nodename"]], Sys.getpid(), format(Sys.time(), "%FT%T"))
@@ -725,6 +742,7 @@ evalFutureInternal <- function(data) {
   ...future.mc.cores.old <- getOption("mc.cores")
 
   ## Load and attached packages
+  assertPackages(packages)
   res <- withCallingHandlers({
     attachPackages(packages)
   }, condition = onEvalCondition)

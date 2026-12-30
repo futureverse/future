@@ -13,6 +13,12 @@
    settings. Results are the same as before with the default
    `normal.kind`.
 
+## New Features
+
+ * If one or more packages that a future needs are not installed on the
+   parallel worker, then the error message now lists all of them.
+   Previously, only the first one was reported.
+
 ## Bug Fixes
 
 ### Random Number Generation

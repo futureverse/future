@@ -269,6 +269,15 @@ for (strategy in c("sequential", "cluster")) {
     stopifnot(!file.exists(file))
   }
 
+  ## Packages are asserted before they are attached
+  f <- future({ a + 1 }, packages = c("tools", "utils", "tools"))
+  stopifnot(identical(value(f), 3))
+  f <- future(file.create(file), packages = c("tools", "non.existing.pkgA", "non.existing.pkgB"), lazy = TRUE)
+  res <- tryCatch(value(f), error = identity)
+  print(res)
+  assert_unmet(res, "package 'non.existing.pkgA' is required, but it is not installed; package 'non.existing.pkgB' is required")
+  stopifnot(!grepl("'tools'", conditionMessage(res)), !file.exists(file))
+
   ## The worker is still functional
   stopifnot(identical(value(future(42)), 42))
 }
