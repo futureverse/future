@@ -72,7 +72,7 @@ assert_worker_requirements <- function(requirements, reason = NULL) {
   unmet <- find_unmet(requirements)
   if (base::length(unmet) > 0L) {
     msg <- base::sprintf(
-      "The future was not evaluated, because the parallel worker (%s; pid %s) does not meet all requirements: %s",
+      "The future was not evaluated, because the R process (%s; pid %s) does not meet all requirements: %s",
       base::Sys.info()[["nodename"]], base::Sys.getpid(),
       base::paste(unmet, collapse = "; ")
     )

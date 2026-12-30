@@ -2,6 +2,11 @@
 
 ## Significant Changes
 
+ * With `sequential`, a future that fails to launch, e.g. because a
+   package is not installed, no longer gives an error already when it
+   is created by `future()`. Instead, the error is signaled by
+   `value()`, as for other backends.
+
  * Parallel random number generation may produce different random
    numbers than with previous versions of **future** for the same
    `set.seed()`, but only if the main R session uses

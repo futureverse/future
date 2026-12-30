@@ -69,12 +69,16 @@ launchFuture.SequentialFutureBackend <- function(backend, future, ...) {
   ## Assert result is for the expected future
   assertFutureResult(future)
 
-  ## Always signal immediateCondition:s and as soon as possible.
-  ## They will always be signaled if they exist.
-  signalImmediateConditions(future)
+  ## If the future failed to launch, then the error is signaled when the
+  ## result is collected, e.g. by value(), as for other backends
+  if (!inherits(result, "FutureLaunchError")) {
+    ## Always signal immediateCondition:s and as soon as possible.
+    ## They will always be signaled if they exist.
+    signalImmediateConditions(future)
 
-  ## Signal conditions early, iff specified for the given future
-  signalEarly(future)
+    ## Signal conditions early, iff specified for the given future
+    signalEarly(future)
+  }
 
   if (isTRUE(backend[["hooks"]])) {
     for (hook in getHook("future::launchFuture::end")) {

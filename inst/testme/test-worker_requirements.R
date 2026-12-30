@@ -278,6 +278,19 @@ for (strategy in c("sequential", "cluster")) {
   assert_unmet(res, "package 'non.existing.pkgA' is required, but it is not installed; package 'non.existing.pkgB' is required")
   stopifnot(!grepl("'tools'", conditionMessage(res)), !file.exists(file))
 
+  ## The error is signaled by value(), not by future(), regardless of backend
+  for (lazy in c(FALSE, TRUE)) {
+    f <- future(42, packages = "non.existing.pkg", lazy = lazy)
+    stopifnot(inherits(f, "Future"), is.logical(resolved(f)))
+    for (kk in 1:2) {
+      res <- tryCatch(value(f), error = identity)
+      stopifnot(
+        identical(class(res)[1], "FutureLaunchError"),
+        grepl("^The future was not evaluated, because the R process ", conditionMessage(res))
+      )
+    }
+  }
+
   ## The error specifies which future failed
   for (label in list(NULL, "my-label")) {
     f <- future(42, packages = "non.existing.pkg", label = label, lazy = TRUE)
