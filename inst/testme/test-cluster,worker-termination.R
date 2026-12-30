@@ -28,7 +28,7 @@ cl <- NULL
 for (type in types) {
   message(sprintf("Cluster type %s ...", sQuote(type)))
   
-  cl <- parallel::makeCluster(1L, type = type, timeout = 60)
+  cl <- parallel::makeCluster(1L, type = type, timeout = 60, port = parallelly::freePort())
   print(cl)
 
   ## Crashing FORK:ed processes seems too harsh on R (< 3.3.0)
@@ -56,7 +56,7 @@ for (type in types) {
     # parallel::stopCluster(cl)
   
     ## Verify that the reset worked
-    cl <- parallel::makeCluster(1L, type = type, timeout = 60)
+    cl <- parallel::makeCluster(1L, type = type, timeout = 60, port = parallelly::freePort())
     print(cl)
     plan(cluster, workers = cl, .skip = FALSE)
     x %<-% 43L

@@ -26,7 +26,7 @@ stopifnot(!any(c("..leak_assign..", "..leak_superassign..") %in% vars))
 
 ## Objects already on the worker, e.g. exported before the first
 ## future, must not be visible to the future
-cl <- parallel::makeCluster(1L)
+cl <- parallel::makeCluster(1L, port = parallelly::freePort())
 parallel::clusterCall(cl, function() assign("..preexisting..", 1, envir = globalenv()))
 plan(cluster, workers = cl)
 f <- future(exists("..preexisting..", envir = globalenv(), inherits = FALSE))

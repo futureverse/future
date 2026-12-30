@@ -19,7 +19,7 @@ message("all.equal() for cluster backend ...")
 
 for (kk in 1:3) {
   message("Iteration #", kk)
-  cl <- parallel::makeCluster(1)
+  cl <- parallel::makeCluster(1, port = parallelly::freePort())
   plan(cluster, workers = cl)
   
   fs <- lapply(1:2, FUN = future)

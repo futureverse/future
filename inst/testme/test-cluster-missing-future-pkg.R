@@ -20,7 +20,7 @@ setupClusterWithoutPkgs <- function(type = "PSOCK", withouts = c("future"), debu
     on.exit(message("setupClusterWithoutPkgs() ... done"))
   }
   
-  cl <- parallel::makeCluster(1L, type = type, timeout = 60)
+  cl <- parallel::makeCluster(1L, type = type, timeout = 60, port = parallelly::freePort())
   if (debug) print(cl)
   
   ## Emulate a worker that does not have 'future' installed.
