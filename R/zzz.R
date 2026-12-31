@@ -72,11 +72,17 @@
 
   if (debug) {
     mdebugf("R process uuid: %s", id)
-    mdebug("Setting plan('default')")
+    mdebug("Deferring plan('default') until first plan() call")
   }
   
-  ## NOTE: Don't initiate during startup - it might hang / give an error
-  plan("default", .init = FALSE)
+  ## NOTE: Defer plan('default') until after the package has finished loading,
+  ## because R_FUTURE_PLAN / option 'future.plan' may refer to another package
+  ## (e.g. "future.callr::callr") that imports 'future', which would otherwise
+  ## trigger a cyclic namespace dependency error in loadNamespace().
+  if (!is.null(environment(plan)[["stack"]])) {
+    plan("reset", .init = FALSE)
+    environment(plan)[["stack"]] <- NULL
+  }
 
   ## Register future::FUTURE
   registerClusterTypes()
