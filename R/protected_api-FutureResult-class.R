@@ -2,7 +2,7 @@
 #'
 #' @param value The value of the future expression.
 #' If the expression was not fully resolved (e.g. an error) occurred,
-#' the the value is `NULL`.
+#' the value is `NULL`.
 #'
 #' @param visible If TRUE, the value was visible, otherwise invisible.
 #' 
